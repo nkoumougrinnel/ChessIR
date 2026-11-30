@@ -6,7 +6,7 @@ import { useChampionship } from '../state/championship'
 import { useChristmas } from '../hooks/useChristmas'
 import { useTeamStandings } from './TeamsTab'
 import { CROWN_PHASES, countdownLabel, daysUntil, phaseIndex } from '../lib/phases'
-import { EVENT_NAME, KINGS_COUNT, PRINCES_COUNT, type Tie } from '../lib/christmas'
+import { EVENT_NAME, type Tie } from '../lib/christmas'
 import { SUBSTITUTE_RANK } from '../lib/teams'
 import { Avatar, cx } from './ui'
 import { ddmm } from '../lib/format'
@@ -81,8 +81,10 @@ const Embedded = createContext(false)
 export function MyPhaseCard({ embedded = false }: { embedded?: boolean }) {
   const { tournament, me } = useChampionship()
   if (!me) return null
+  // Qualifications : rien de plus que la carte « Moi » (pas de projection sur les groupes de Noël).
   const body =
-    tournament?.phase === 'teams' ? <TeamsPhase /> : tournament?.phase === 'christmas' ? <ChristmasPhase /> : tournament?.phase === 'crowns' ? <CrownsPhase /> : <QualifPhase />
+    tournament?.phase === 'teams' ? <TeamsPhase /> : tournament?.phase === 'christmas' ? <ChristmasPhase /> : tournament?.phase === 'crowns' ? <CrownsPhase /> : null
+  if (!body) return null
   return <Embedded.Provider value={embedded}>{body}</Embedded.Provider>
 }
 
@@ -112,20 +114,6 @@ function Shell({ icon: Icon, kicker, title, children, to = '/classement' }: { ic
       </div>
       <ChevronRight size={18} className="mt-3 shrink-0 text-faint" />
     </Link>
-  )
-}
-
-function QualifPhase() {
-  const { participants, me } = useChampionship()
-  const ranked = participants.filter((p) => p.status === 'active').sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
-  const rank = ranked.findIndex((p) => p.id === me!.id) + 1
-  const tier = rank <= KINGS_COUNT ? 'Rois' : rank <= KINGS_COUNT + PRINCES_COUNT ? 'Princes' : 'Challengers'
-  return (
-    <Shell icon={Crown} kicker="Tournois de Noël (21 → 25/12)" title={<>Aujourd'hui : <span className="text-gold-gradient">{tier}</span></>}>
-      {rank}
-      <sup>{rank === 1 ? 're' : 'e'}</sup> note sur {ranked.length} · au 20/12, top {KINGS_COUNT} = Rois, {KINGS_COUNT + 1}e à{' '}
-      {KINGS_COUNT + PRINCES_COUNT}e = Princes, ensuite Challengers.
-    </Shell>
   )
 }
 

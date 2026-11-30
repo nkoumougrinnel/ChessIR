@@ -32,7 +32,7 @@ import {
 } from '../lib/format'
 import { ChesscomMatchBlock, DeclarationMismatch } from '../components/chesscom'
 import { stageLabel } from '../lib/christmas'
-import { ratingStakes, signed } from '../lib/rating'
+import { kFor, ratingStakes, signed } from '../lib/rating'
 import { ChallengeButton, ChallengeStatus } from '../components/challenge'
 import { useShareActions } from '../hooks/useShareActions'
 import { Avatar, EmptyState, ErrorBox, PageHeader, PageLoader, PieceColor, Spinner, StatusBadge, cx, useToast } from '../components/ui'
@@ -110,7 +110,7 @@ export default function MatchDetailPage() {
   const oppP = meP && match ? participantById.get(match.white_id === meP.id ? match.black_id : match.white_id) : null
   const stakes =
     match && match.status === 'scheduled' && match.stage !== 'tiebreak' && meP?.rating != null && oppP?.rating != null
-      ? ratingStakes(meP.rating, oppP.rating)
+      ? ratingStakes(meP.rating, oppP.rating, kFor(weekById.get(roundById.get(match.round_id)?.week_id ?? '')?.number))
       : null
 
   return (

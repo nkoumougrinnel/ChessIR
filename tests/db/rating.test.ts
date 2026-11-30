@@ -67,12 +67,14 @@ describe('note Chess IR', () => {
     expect((await ratingOf(d)).rating).toBe(400)
   })
 
-  it('victoire validée entre deux joueurs à 1000 : +16 / -16', async () => {
+  it('semaine 1 (K = 60) : victoire entre deux joueurs à 1000 : +30 / -30', async () => {
     await rpc(a.client, 'declare_result', { p_match: matchAB, p_result: 'white_win' })
     expect((await ratingOf(a)).rating).toBe(1000) // en attente : pas encore de changement
     await rpc(b.client, 'respond_result', { p_match: matchAB, p_accept: true, p_comment: null })
-    expect(await ratingOf(a)).toEqual({ rating: 1016, rating_games: 1 })
-    expect(await ratingOf(b)).toEqual({ rating: 984, rating_games: 1 })
+    expect(await ratingOf(a)).toEqual({ rating: 1030, rating_games: 1 })
+    expect(await ratingOf(b)).toEqual({ rating: 970, rating_games: 1 })
+    const { data: rc } = await service.from('rating_changes').select('k_factor, white_delta').eq('match_id', matchAB).single()
+    expect(rc).toEqual({ k_factor: 60, white_delta: 30 })
   })
 
   it("l'outsider qui gagne prend plus de points", async () => {
@@ -80,8 +82,9 @@ describe('note Chess IR', () => {
     await rpc(adminU.client, 'admin_resolve_match', { p_match: matchCD, p_action: 'set', p_result: 'black_win', p_comment: 'test' })
     const rc = await ratingOf(c)
     const rd = await ratingOf(d)
-    expect(rd.rating - 400).toBe(32)
-    expect(1200 - rc.rating).toBe(32)
+    // K = 60 en semaine 1 : 60 × (1 − 1/101) ≈ 59
+    expect(rd.rating - 400).toBe(59)
+    expect(1200 - rc.rating).toBe(59)
   })
 
   it("correction par l'admin : l'effet précédent est retiré avant le nouveau calcul", async () => {
@@ -96,5 +99,30 @@ describe('note Chess IR', () => {
   it('la note apparaît dans le classement', async () => {
     const { data } = await a.client.from('standings').select('display_name, rating').eq('tournament_id', tournamentId)
     expect(data!.every((r) => typeof r.rating === 'number')).toBe(true)
+  })
+
+  it('semaine 2 (K = 32) et correction : l’effet enregistré (K = 60 ou 32) est retiré exactement', async () => {
+    // Semaine 1 : C/D déjà joué ; on clôture la semaine (les autres matchs passent « non joués »).
+    const { data: w1 } = await service.from('weeks').select('id').eq('tournament_id', tournamentId).eq('number', 1).single()
+    await rpc(adminU.client, 'close_week', { p_week: w1!.id })
+    const [pa, pb, pc, pd] = [a, b, c, d].map((u) => pid.get(u.id)!)
+    const rounds = [
+      { round: 1, pairings: [{ white: pb, black: pa }, { white: pd, black: pc }], bye: null },
+      { round: 2, pairings: [{ white: pc, black: pa }, { white: pd, black: pb }], bye: null },
+      { round: 3, pairings: [{ white: pd, black: pa }, { white: pc, black: pb }], bye: null },
+    ]
+    const week2 = await rpc(adminU.client, 'publish_week', { p_tournament: tournamentId, p_start_date: '2031-03-10', p_draw: { rounds } })
+    const { data: ms } = await service.from('matches').select('id, white_id, black_id, rounds!inner(week_id)').eq('rounds.week_id', week2)
+    const m = ms!.find((x) => x.white_id === pb && x.black_id === pa)!.id
+    const before = { a: (await ratingOf(a)).rating, b: (await ratingOf(b)).rating }
+    expect(before).toEqual({ a: 1000, b: 1000 })
+    await rpc(adminU.client, 'admin_resolve_match', { p_match: m, p_action: 'set', p_result: 'white_win', p_comment: 'semaine 2' })
+    expect((await ratingOf(b)).rating).toBe(1016) // K = 32 : +16
+    const { data: rc } = await service.from('rating_changes').select('k_factor').eq('match_id', m).single()
+    expect(rc!.k_factor).toBe(32)
+    // Correction : le +16 est retiré, puis la nulle (±0) appliquée.
+    await rpc(adminU.client, 'admin_resolve_match', { p_match: m, p_action: 'set', p_result: 'draw', p_comment: 'correction' })
+    expect((await ratingOf(a)).rating).toBe(1000)
+    expect((await ratingOf(b)).rating).toBe(1000)
   })
 })
