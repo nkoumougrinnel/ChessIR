@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { generateWeekDraw, pairKey, type PairingHistory, type PairingPlayer, type WeekDraw } from '../src/lib/pairing'
+import { generateWeekDraw, hardGames, HARD_GAP_THRESHOLD, MAX_HARD_GAMES_PER_WEEK, pairKey, type PairingHistory, type PairingPlayer, type WeekDraw } from '../src/lib/pairing'
 
 const makePlayers = (n: number, points: (i: number) => number = () => 0): PairingPlayer[] =>
   Array.from({ length: n }, (_, i) => ({ id: `p${String(i + 1).padStart(2, '0')}`, points: points(i), rank: i + 1 }))
@@ -175,7 +175,7 @@ describe('appariement optimal', () => {
     expect(Math.max(...gaps(true))).toBeLessThanOrEqual(350)
   })
 
-  it('couleurs : 20 joueurs notés, chacun 1 ou 2 fois les Blancs sur la semaine (50 tirages)', () => {
+  it('couleurs : 20 joueurs notés, chacun 1 ou 2 fois les Blancs sur la semaine (50 tirages)', { timeout: 60_000 }, () => {
     const notes = [1353, 1288, 1117, 1112, 994, 788, 739, 467, 428, 400, 400, 400, 335, 327, 278, 244, 243, 200, 161, 100]
     const ps = notes.map((n, i) => ({ id: `q${i}`, points: 0, rank: i + 1, rating: n }))
     let worstGap = 0
@@ -190,5 +190,19 @@ describe('appariement optimal', () => {
       for (const q of ps) expect([1, 2]).toContain(whites.get(q.id) ?? 0)
     }
     expect(worstGap).toBeLessThan(400)
+  })
+
+  it('règle des 250 points : avec les notes de DECEMBER CROWN, personne n’a 2 adversaires notés 250+ au-dessus', { timeout: 60_000 }, () => {
+    const notes = [1353, 1288, 1117, 1112, 994, 788, 739, 467, 428, 400, 400, 400, 335, 327, 278, 244, 243, 200, 161, 100]
+    const ps = notes.map((n, i) => ({ id: `q${i}`, points: 0, rank: i + 1, rating: n }))
+    for (let seed = 1; seed <= 30; seed++) {
+      const draw = generateWeekDraw(ps, { games: [], byes: [] }, { random: false, optimal: true, seed })
+      const rounds = draw.rounds.map((r) => ({ pairs: r.pairings.map((p) => [p.white, p.black] as [string, string]) }))
+      const hard = hardGames(rounds, new Map(ps.map((p) => [p.id, p.rating])), HARD_GAP_THRESHOLD)
+      for (const n of hard.values()) expect(n).toBeLessThanOrEqual(MAX_HARD_GAMES_PER_WEEK)
+      // Toujours aucune paire répétée dans la semaine.
+      const keys = rounds.flatMap((r) => r.pairs.map(([a, b]) => [a, b].sort().join('-')))
+      expect(new Set(keys).size).toBe(keys.length)
+    }
   })
 })

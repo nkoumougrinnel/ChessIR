@@ -59,7 +59,16 @@ export interface DrawOptions {
    * Évite qu'il ne reste en fin de ronde deux joueurs très éloignés.
    */
   optimal?: boolean
+  /**
+   * Règle dure (tirages notés) : un joueur n'affronte pas plus de `maxHardGamesPerWeek`
+   * adversaires notés plus de `hardGapThreshold` points au-dessus de lui dans la semaine.
+   */
+  hardGapThreshold?: number
+  maxHardGamesPerWeek?: number
 }
+
+export const HARD_GAP_THRESHOLD = 250
+export const MAX_HARD_GAMES_PER_WEEK = 1
 
 /* ------------------------------------------------------------------ */
 /* Utilitaires                                                         */
@@ -235,6 +244,31 @@ function assignColors(a: string, b: string, colors: Map<string, ColorState>, coi
   return coin() < 0.5 ? { white: a, black: b } : { white: b, black: a }
 }
 
+/** Pile ou face figé pour une paire et une ronde (impartial, reproductible). */
+function pairCoin(a: string, b: string, round: number, salt: number): () => number {
+  const [x, y] = a < b ? [a, b] : [b, a]
+  let h = 2166136261 ^ salt
+  for (const ch of `${x}|${y}|${round}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  const v = ((h >>> 0) % 1000) / 1000
+  return () => (a < b ? v : 1 - v)
+}
+
+/** Couleurs de toute la semaine pour des paires données (même règle que le tirage final). */
+function colorWeek(
+  week: Array<Array<[string, string]>>,
+  start: () => Map<string, ColorState>,
+  salt: number,
+): Array<Pairing[]> {
+  const colors = start()
+  return week.map((pairs, r) =>
+    pairs.map(([a, b]) => {
+      const p = assignColors(a, b, colors, pairCoin(a, b, r, salt))
+      recordColors(p, colors)
+      return p
+    }),
+  )
+}
+
 function recordColors(p: Pairing, colors: Map<string, ColorState>) {
   const w = colors.get(p.white)!
   const b = colors.get(p.black)!
@@ -304,10 +338,12 @@ export function generateWeekDraw(
 
   const withRatings = players.every((p) => typeof p.rating === 'number')
   const ratingOf = withRatings ? new Map(players.map((p) => [p.id, p.rating as number])) : undefined
-  const ctx: RoundContext = { order, ratingOf, scoreOf, indexOf, historyCount, weekPairs: new Set(), colors }
+  // Couleurs provisoires pendant l'appariement (coût de conflit) ; recalculées à la fin.
+  const cloneColors = () => new Map([...colors].map(([id, c]) => [id, { ...c }]))
+  const tmpColors = cloneColors()
+  const ctx: RoundContext = { order, ratingOf, scoreOf, indexOf, historyCount, weekPairs: new Set(), colors: tmpColors }
   const match = options.optimal ? matchRoundOptimal : matchRound
-  const rounds: RoundDraw[] = []
-  const repeats: WeekDraw['repeats'] = []
+  const raw: Array<{ round: number; pairs: Array<[string, string]>; bye: string | null }> = []
   const byesThisWeek = new Set<string>()
 
   for (let r = 1; r <= roundsCount; r++) {
@@ -335,16 +371,156 @@ export function generateWeekDraw(
     }
     if (!pairs) throw new Error(`Impossible d'apparier la ronde ${r}`)
 
-    const pairings: Pairing[] = pairs.map(([a, b]) => {
-      const key = pairKey(a, b)
-      if ((historyCount.get(key) ?? 0) > 0 || ctx.weekPairs.has(key)) repeats.push({ a, b, round: r })
-      const p = assignColors(a, b, colors, rng)
-      recordColors(p, colors)
-      ctx.weekPairs.add(key)
-      return p
-    })
-    rounds.push({ round: r, pairings, bye })
+    for (const [a, b] of pairs) {
+      recordColors(assignColors(a, b, tmpColors, rng), tmpColors)
+      ctx.weekPairs.add(pairKey(a, b))
+    }
+    raw.push({ round: r, pairs, bye })
   }
 
+  // --- Optimisation de la semaine entière (tirages notés) ---
+  const salt = Math.floor(rng() * 1e9)
+  if (options.optimal && ratingOf && order.length >= 4) {
+    optimizeWeek(raw, ctx, rng, {
+      threshold: options.hardGapThreshold ?? HARD_GAP_THRESHOLD,
+      max: options.maxHardGamesPerWeek ?? MAX_HARD_GAMES_PER_WEEK,
+      startColors: cloneColors,
+      salt,
+    })
+  }
+
+  // --- Couleurs (recalculées sur les paires définitives) et répétitions ---
+  const colored = colorWeek(raw.map((r) => r.pairs), cloneColors, salt)
+  const seen = new Set<string>()
+  const repeats: WeekDraw['repeats'] = []
+  const rounds: RoundDraw[] = raw.map(({ round, pairs, bye }, k) => {
+    for (const [a, b] of pairs) {
+      const key = pairKey(a, b)
+      if ((historyCount.get(key) ?? 0) > 0 || seen.has(key)) repeats.push({ a, b, round })
+      seen.add(key)
+    }
+    return { round, pairings: colored[k], bye }
+  })
   return { rounds, repeats }
+}
+
+/* ------------------------------------------------------------------ */
+/* Optimisation de la semaine (recherche locale sur les 3 rondes)       */
+/* ------------------------------------------------------------------ */
+
+/** Nombre de « gros » adversaires (notés plus de `threshold` au-dessus) par joueur sur la semaine. */
+export function hardGames(rounds: Array<{ pairs: Array<[string, string]> }>, ratingOf: Map<string, number>, threshold: number) {
+  const count = new Map<string, number>()
+  for (const r of rounds)
+    for (const [a, b] of r.pairs) {
+      const ra = ratingOf.get(a)!
+      const rb = ratingOf.get(b)!
+      if (rb - ra > threshold) count.set(a, (count.get(a) ?? 0) + 1)
+      if (ra - rb > threshold) count.set(b, (count.get(b) ?? 0) + 1)
+    }
+  return count
+}
+
+/**
+ * Améliore les paires de toute la semaine par échanges dans une même ronde :
+ * (a-b, c-d) → (a-c, b-d) ou (a-d, b-c). Priorité : moins de violations de la règle dure,
+ * puis plus petite somme des coûts au carré. Plusieurs départs perturbés, on garde le meilleur.
+ * Contraintes conservées : pas deux fois la même paire dans la semaine.
+ */
+function optimizeWeek(
+  raw: Array<{ round: number; pairs: Array<[string, string]>; bye: string | null }>,
+  ctx: RoundContext,
+  rng: () => number,
+  rule: { threshold: number; max: number; startColors: () => Map<string, ColorState>; salt: number },
+) {
+  const ratingOf = ctx.ratingOf!
+  const base = (a: string, b: string) => {
+    const hist = ctx.historyCount.get(pairKey(a, b)) ?? 0
+    const scoreGap = Math.abs((ctx.scoreOf.get(a) ?? 0) - (ctx.scoreOf.get(b) ?? 0))
+    const gap = Math.abs(ratingOf.get(a)! - ratingOf.get(b)!) / 50
+    return (scoreGap * 10 + gap + hist * 1000) ** 2
+  }
+  type Week = Array<Array<[string, string]>>
+  const score = (w: Week): [number, number, number] => {
+    let violations = 0
+    for (const n of hardGames(w.map((pairs) => ({ pairs })), ratingOf, rule.threshold).values()) violations += Math.max(0, n - rule.max)
+    // Couleurs : écart Blancs/Noirs de la semaine au-delà de 1 (ex. 3 Noirs sur 3).
+    const bal = new Map<string, number>()
+    for (const round of colorWeek(w, rule.startColors, rule.salt))
+      for (const p of round) {
+        bal.set(p.white, (bal.get(p.white) ?? 0) + 1)
+        bal.set(p.black, (bal.get(p.black) ?? 0) - 1)
+      }
+    let colorBad = 0
+    for (const v of bal.values()) colorBad += Math.max(0, Math.abs(v) - 1)
+    let cost = 0
+    for (const pairs of w) for (const [a, b] of pairs) cost += base(a, b)
+    return [violations, colorBad, cost]
+  }
+  const better = (x: [number, number, number], y: [number, number, number]) =>
+    x[0] < y[0] || (x[0] === y[0] && (x[1] < y[1] || (x[1] === y[1] && x[2] < y[2] - 1e-9)))
+  const used = (w: Week, skipRound: number) => {
+    const s = new Set<string>()
+    w.forEach((pairs, r) => r !== skipRound && pairs.forEach(([a, b]) => s.add(pairKey(a, b))))
+    return s
+  }
+  /** Échanges possibles dans la ronde r entre les paires i et j. */
+  const swaps = (w: Week, r: number, i: number, j: number, elsewhere = used(w, r)): Array<Array<[string, string]>> => {
+    const [a, b] = w[r][i]
+    const [c, d] = w[r][j]
+    return [
+      [[a, c], [b, d]],
+      [[a, d], [b, c]],
+    ].filter((opt) => opt.every(([x, y]) => !elsewhere.has(pairKey(x, y)))) as Array<Array<[string, string]>>
+  }
+  const apply = (w: Week, r: number, i: number, j: number, opt: Array<[string, string]>): Week =>
+    w.map((pairs, k) => (k !== r ? pairs : pairs.map((p, idx) => (idx === i ? opt[0] : idx === j ? opt[1] : p))))
+
+  const descend = (start: Week): Week => {
+    let w = start
+    let cur = score(w)
+    for (let improved = true; improved; ) {
+      improved = false
+      for (let r = 0; r < w.length; r++) {
+        let elsewhere = used(w, r)
+        for (let i = 0; i < w[r].length; i++)
+          for (let j = i + 1; j < w[r].length; j++)
+            for (const opt of swaps(w, r, i, j, elsewhere)) {
+              const cand = apply(w, r, i, j, opt)
+              const s = score(cand)
+              if (better(s, cur)) {
+                w = cand
+                cur = s
+                improved = true
+                elsewhere = used(w, r)
+                break
+              }
+            }
+      }
+    }
+    return w
+  }
+
+  let best = descend(raw.map((r) => r.pairs))
+  let bestScore = score(best)
+  for (let start = 0; start < 12; start++) {
+    // Départ perturbé : quelques échanges aléatoires valides, puis descente.
+    let w: Week = best
+    for (let k = 0; k < 6; k++) {
+      const r = Math.floor(rng() * w.length)
+      if (w[r].length < 2) continue
+      const i = Math.floor(rng() * w[r].length)
+      let j = Math.floor(rng() * (w[r].length - 1))
+      if (j >= i) j++
+      const opts = swaps(w, r, Math.min(i, j), Math.max(i, j))
+      if (opts.length) w = apply(w, r, Math.min(i, j), Math.max(i, j), opts[Math.floor(rng() * opts.length)])
+    }
+    const cand = descend(w)
+    const s = score(cand)
+    if (better(s, bestScore)) {
+      best = cand
+      bestScore = s
+    }
+  }
+  best.forEach((pairs, k) => (raw[k].pairs = pairs))
 }
