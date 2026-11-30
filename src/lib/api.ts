@@ -13,11 +13,14 @@ import type {
   Round,
   Snapshot,
   StandingRow,
+  Team,
   Tournament,
+  TournamentPhase,
   Week,
   WeekStandingRow,
 } from './types'
 import type { WeekDraw } from './pairing'
+import type { NewXMatch } from './christmas'
 import type { ChesscomGame, ChesscomProfile, MatchChallenge } from './types'
 
 /* ----------------------------- Lectures ----------------------------- */
@@ -148,7 +151,42 @@ export async function markNotificationsRead() {
 
 /* ----------------------------- Admin ----------------------------- */
 
+export async function fetchTeams(tournamentId: string): Promise<Team[]> {
+  return unwrap(await supabase.from('teams').select('*').eq('tournament_id', tournamentId).order('number'))
+}
+
+/** Nom d'équipe : le capitaine (rang 1) ou l'administrateur. */
+export async function renameTeam(teamId: string, name: string) {
+  unwrap(await supabase.rpc('rename_team', { p_team: teamId, p_name: name }))
+}
+
 export const admin = {
+  async saveTeams(tournamentId: string, teams: Array<{ number: number; name: string; members: Array<{ id: string; rank: number }> }>) {
+    unwrap(await supabase.rpc('save_teams', { p_tournament: tournamentId, p_teams: teams }))
+  },
+  async setPhase(tournamentId: string, phase: TournamentPhase) {
+    unwrap(await supabase.rpc('set_tournament_phase', { p_tournament: tournamentId, p_phase: phase }))
+  },
+  async startChristmas(tournamentId: string, startDate: string, kings: string[], princes: string[], challengers: string[]) {
+    return unwrap(
+      await supabase.rpc('start_christmas', {
+        p_tournament: tournamentId,
+        p_start_date: startDate,
+        p_kings: kings,
+        p_princes: princes,
+        p_challengers: challengers,
+      }),
+    ) as string
+  },
+  async startCrowns(tournamentId: string) {
+    unwrap(await supabase.rpc('start_crowns', { p_tournament: tournamentId }))
+  },
+  async addChristmasMatches(weekId: string, round: number, matches: NewXMatch[]) {
+    unwrap(await supabase.rpc('add_christmas_matches', { p_week: weekId, p_round: round, p_matches: matches }))
+  },
+  async setFeePaid(participantId: string, paid: boolean) {
+    unwrap(await supabase.rpc('set_fee_paid', { p_participant: participantId, p_paid: paid }))
+  },
   async createTournament(name: string, byePoints: number) {
     return unwrap(await supabase.rpc('create_tournament', { p_name: name, p_bye_points: byePoints })) as string
   },
@@ -205,12 +243,12 @@ export const admin = {
       }),
     )
   },
-  async publishWeek(tournamentId: string, startDate: string, draw: WeekDraw) {
+  async publishWeek(tournamentId: string, startDate: string, draw: WeekDraw, kind: 'swiss' | 'teams' = 'swiss') {
     return unwrap(
       await supabase.rpc('publish_week', {
         p_tournament: tournamentId,
         p_start_date: startDate,
-        p_draw: { rounds: draw.rounds },
+        p_draw: { kind, rounds: draw.rounds },
       }),
     ) as string
   },

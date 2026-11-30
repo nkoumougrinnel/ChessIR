@@ -31,20 +31,22 @@ import {
   type Outcome,
 } from '../lib/format'
 import { ChesscomMatchBlock, DeclarationMismatch } from '../components/chesscom'
+import { stageLabel } from '../lib/christmas'
+import { ratingStakes, signed } from '../lib/rating'
 import { ChallengeButton, ChallengeStatus } from '../components/challenge'
 import { useShareActions } from '../hooks/useShareActions'
 import { Avatar, EmptyState, ErrorBox, PageHeader, PageLoader, PieceColor, Spinner, StatusBadge, cx, useToast } from '../components/ui'
 
 const OPTIONS: Array<{ value: Outcome; title: string; sub: string; icon: typeof Trophy; style: string }> = [
-  { value: 'win', title: 'Victoire', sub: '+3 points', icon: Trophy, style: 'border-win/60 bg-win/10 text-win' },
-  { value: 'draw', title: 'Match nul', sub: '+1 point chacun', icon: Handshake, style: 'border-draw/60 bg-draw/10 text-draw' },
-  { value: 'loss', title: 'Défaite', sub: '+0 point', icon: X, style: 'border-loss/60 bg-loss/10 text-loss' },
+  { value: 'win', title: 'Victoire', sub: '+3 pts', icon: Trophy, style: 'border-win/60 bg-win/10 text-win' },
+  { value: 'draw', title: 'Nul', sub: '+1 pt chacun', icon: Handshake, style: 'border-draw/60 bg-draw/10 text-draw' },
+  { value: 'loss', title: 'Défaite', sub: '0 pt', icon: X, style: 'border-loss/60 bg-loss/10 text-loss' },
 ]
 
 export default function MatchDetailPage() {
   const { id } = useParams()
   const { profile } = useAuth()
-  const { loading, matches, roundById, weekById, participantById, profileOf, nameOf, reload } = useChampionship()
+  const { loading, matches, roundById, weekById, participantById, profileOf, nameOf, reload, me } = useChampionship()
   const [log, setLog] = useState<MatchLog[]>([])
   const [choice, setChoice] = useState<Outcome | null>(null)
   const [contesting, setContesting] = useState(false)
@@ -104,6 +106,13 @@ export default function MatchDetailPage() {
   const resultText = (r: MatchResult) =>
     myColor ? OUTCOME_LABEL[outcomeFor(r, myColor)] + ' (pour vous)' : r === 'draw' ? 'Match nul' : `Victoire de ${nameOf(r === 'white_win' ? match.white_id : match.black_id)}`
 
+  const meP = me && match && (match.white_id === me.id || match.black_id === me.id) ? me : null
+  const oppP = meP && match ? participantById.get(match.white_id === meP.id ? match.black_id : match.white_id) : null
+  const stakes =
+    match && match.status === 'scheduled' && match.stage !== 'tiebreak' && meP?.rating != null && oppP?.rating != null
+      ? ratingStakes(meP.rating, oppP.rating)
+      : null
+
   return (
     <>
       <PageHeader title={myColor ? 'Mon match' : 'Match'} back />
@@ -118,6 +127,7 @@ export default function MatchDetailPage() {
           />
           <p className="relative mb-4 text-center text-[13px] text-muted">
             Semaine {week.number} · {dayName(round.play_date)} {ddmm(round.play_date)} · Ronde {round.number}
+            {stageLabel(match) && <span className="mt-1 block font-semibold text-gold-300">{stageLabel(match)}</span>}
           </p>
           <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <PlayerSide participantId={match.white_id} color="white" isMe={myColor === 'white'} />
@@ -127,12 +137,22 @@ export default function MatchDetailPage() {
           <div className="relative mt-4 flex justify-center">
             <StatusBadge status={match.status} />
           </div>
+          {stakes && (
+            <div className="relative mt-4 rounded-xl bg-white/[0.04] px-3 py-2.5 text-center">
+              <p className="text-[11px] font-semibold tracking-wide text-faint uppercase">Enjeu pour ta note Chess IR</p>
+              <p className="mt-1 flex justify-center gap-4 text-[14px] font-semibold tabular-nums">
+                <span className="text-win">Victoire {signed(stakes.win)}</span>
+                <span className="text-draw">Nul {signed(stakes.draw)}</span>
+                <span className="text-loss">Défaite {signed(stakes.loss)}</span>
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Raccourcis Chess.com */}
         {myColor && match.status === 'scheduled' && (
           <div className="grid grid-cols-2 gap-3">
-            <ChallengeButton match={match} />
+            <ChallengeButton match={match} primary />
             <button onClick={announce} className="btn-ghost whitespace-nowrap px-3 text-[14px]">
               <Megaphone size={16} /> Annoncer au groupe
             </button>
@@ -173,25 +193,25 @@ export default function MatchDetailPage() {
         {myColor && match.status === 'scheduled' && weekOpen && (
           <section className="space-y-2.5 animate-rise">
             <h2 className="section-title text-ink">Déclarer le résultat</h2>
-            {OPTIONS.map((o) => (
-              <button
-                key={o.value}
-                onClick={() => setChoice(o.value)}
-                aria-pressed={choice === o.value}
-                className={cx(
-                  'card flex w-full items-center gap-4 px-4 py-3.5 text-left transition-all duration-150',
-                  choice === o.value ? cx('border-2', o.style) : 'hover:border-white/15',
-                )}
-              >
-                <o.icon size={30} className={choice === o.value ? '' : 'text-muted'} />
-                <span>
-                  <span className="block font-display text-[19px] font-semibold text-ink">{o.title}</span>
-                  <span className="text-[13px] text-muted">{o.sub}</span>
-                </span>
-              </button>
-            ))}
+            <div className="grid grid-cols-3 gap-2">
+              {OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  onClick={() => setChoice(o.value)}
+                  aria-pressed={choice === o.value}
+                  className={cx(
+                    'card flex flex-col items-center gap-1 px-2 py-3 text-center transition-all duration-150',
+                    choice === o.value ? cx('border-2', o.style) : 'hover:border-white/15',
+                  )}
+                >
+                  <o.icon size={24} className={choice === o.value ? '' : 'text-muted'} />
+                  <span className="font-display text-[16px] font-semibold text-ink">{o.title}</span>
+                  <span className="text-[11px] text-muted">{o.sub}</span>
+                </button>
+              ))}
+            </div>
             <button
-              className="btn-gold mt-2 w-full"
+              className="btn-gold w-full"
               disabled={!choice || busy}
               onClick={() =>
                 run(() => api.declareResult(match.id, resultFor(choice!, myColor)), 'Résultat envoyé à votre adversaire')
@@ -199,9 +219,8 @@ export default function MatchDetailPage() {
             >
               {busy ? <Spinner className="text-night-950" /> : 'Confirmer'}
             </button>
-            <p className="flex items-center justify-center gap-2 text-center text-[12px] text-faint">
-              <ShieldCheck size={15} className="text-gold-400" /> Le résultat sera envoyé pour confirmation à votre
-              adversaire.
+            <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-faint">
+              <ShieldCheck size={14} className="text-gold-400" /> Votre adversaire devra le confirmer.
             </p>
           </section>
         )}
@@ -356,14 +375,16 @@ function logLabel(l: MatchLog, who: (id: string | null) => string) {
 }
 
 function PlayerSide({ participantId, color, isMe }: { participantId: string; color: 'white' | 'black'; isMe: boolean }) {
-  const { profileOf, avatarOf } = useChampionship()
+  const { profileOf, avatarOf, participantById } = useChampionship()
   const p = profileOf(participantId)
+  const rating = participantById.get(participantId)?.rating
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
       <Link to={`/joueurs/${participantId}`} className="flex min-w-0 max-w-full flex-col items-center gap-2">
         <Avatar name={p?.display_name ?? '?'} color={p?.avatar_color} size={64} ring={isMe} src={avatarOf(p?.id)} />
         <span className="max-w-full truncate font-display text-[18px] font-semibold">{isMe ? 'Vous' : p?.display_name}</span>
       </Link>
+      {rating != null && <span className="-mt-1.5 text-[12px] text-muted">Note {rating}</span>}
       <PieceColor color={color} label />
       {p?.chesscom_username && (
         <a

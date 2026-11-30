@@ -58,7 +58,7 @@ export function useMatchChallenge(match: Match) {
 }
 
 /** Bouton principal : Défier / J'y vais / Retour sur Chess.com. */
-export function ChallengeButton({ match, className }: { match: Match; className?: string }) {
+export function ChallengeButton({ match, className, primary = false }: { match: Match; className?: string; primary?: boolean }) {
   const { me, profileOf, reload } = useChampionship()
   const { state, mine, remaining } = useMatchChallenge(match)
   const [error, setError] = useState<string | null>(null)
@@ -90,7 +90,7 @@ export function ChallengeButton({ match, className }: { match: Match; className?
       }}
       className={cx(
         'whitespace-nowrap px-3 text-[14px]',
-        incoming ? 'btn-gold animate-pulse-soft' : 'btn-ghost',
+        incoming ? 'btn-gold animate-pulse-soft' : primary && state !== 'live' ? 'btn-gold' : 'btn-ghost',
         className,
       )}
     >

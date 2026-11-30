@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Flag, Lock, Play, ShieldAlert, Shuffle, Trash2, UserPlus, Users } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Flag, Lock, Play, ShieldAlert, Shuffle, Trash2, Trophy, UserPlus, Users } from 'lucide-react'
 import { useChampionship } from '../state/championship'
 import { admin } from '../lib/api'
 import { ErrorBox, PageLoader, Spinner, cx } from '../components/ui'
 import { AdminCard } from './AdminLayout'
+import { isCrownEvent } from '../lib/phases'
 import { weekLabel, weekRange } from '../lib/format'
 import { TIME_CLASS_LABEL } from '../components/chesscom'
 
@@ -75,6 +76,19 @@ export default function AdminDashboard() {
   const settled = n('validated') + n('unplayed')
   const isDraft = tournament.status === 'draft'
 
+  // DECEMBER CROWN : après chaque phase, l'étape suivante n'est pas un tirage classique.
+  const closedOf = (kind: string) => weeks.filter((w) => w.kind === kind && w.status === 'closed').length
+  const crownStep =
+    !tournament || !isCrownEvent(tournament)
+      ? null
+      : tournament.phase === 'qualifications' && closedOf('swiss') > 0
+        ? { title: 'Former les équipes', text: 'Les qualifications sont terminées : formez les 4 équipes par note, puis passez à la Guerre des Équipes.', to: '/admin/equipes', cta: 'Onglet Équipes', finish: false }
+        : tournament.phase === 'teams' && closedOf('teams') >= 2
+          ? { title: 'Lancer les Tournois de Noël', text: 'La Guerre des Équipes est terminée : la qualification Rois / Challengers se fait par note.', to: '/admin/noel', cta: 'Onglet Noël', finish: false }
+          : (tournament.phase === 'christmas' || tournament.phase === 'crowns') && closedOf('christmas') > 0
+            ? { title: 'DECEMBER CROWN est terminé', text: 'Décernez les titres et badges (onglet Noël) avant de terminer le championnat.', to: '/admin/noel', cta: '', finish: true }
+            : null
+
   return (
     <div className="space-y-4">
       {/* En-tête du championnat */}
@@ -131,19 +145,42 @@ export default function AdminDashboard() {
             {busy ? <Spinner className="text-night-950" /> : <Play size={18} />} Démarrer le championnat
           </button>
         </NextStep>
+      ) : !activeWeek && crownStep ? (
+        <NextStep title={crownStep.title}>
+          <p className="text-[14px] text-muted">{crownStep.text}</p>
+          {crownStep.finish ? (
+            <button
+              className="btn-gold mt-4 w-full"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm('Terminer définitivement DECEMBER CROWN ? Le classement et les récompenses seront figés.')) void run(() => admin.finishTournament(tournament.id))
+              }}
+            >
+              <Trophy size={18} /> Terminer le championnat
+            </button>
+          ) : (
+            <Link to={crownStep.to} className="btn-gold mt-4 w-full">
+              <ChevronRight size={18} /> {crownStep.cta}
+            </Link>
+          )}
+        </NextStep>
       ) : !activeWeek ? (
         <NextStep title={`Publier le tirage de la ${weekLabel(weeks.length + 1)}`}>
           <p className="text-[14px] text-muted">
-            {weeks.length === 0
-              ? 'Première semaine : tirage au sort intégral. Les joueurs seront notifiés.'
-              : 'La semaine précédente est clôturée. Prévisualisez le tirage suisse, puis publiez-le.'}
+            {tournament.phase === 'teams'
+              ? 'Guerre des Équipes : chaque joueur affronte le joueur de même rang d\'une équipe adverse (couleurs inversées en semaine B).'
+              : tournament.phase === 'christmas' || tournament.phase === 'crowns'
+                ? 'Les Tournois de Noël et la Course aux Couronnes se gèrent dans l\'onglet Noël.'
+                : weeks.length === 0
+                  ? 'Tirage par note Chess IR : chacun affronte des adversaires de niveau proche. Prévisualisez, puis publiez : les joueurs seront notifiés.'
+                  : 'La semaine précédente est clôturée. Prévisualisez le tirage par note, puis publiez-le.'}
           </p>
           <Link to="/admin/semaines" className="btn-gold mt-4 w-full">
             <Shuffle size={18} /> Préparer le tirage
           </Link>
         </NextStep>
       ) : (
-        <NextStep title={`${weekLabel(activeWeek.number)} en cours`} subtitle={weekRange(activeWeek.start_date)}>
+        <NextStep title={`${weekLabel(activeWeek.number)} en cours`} subtitle={weekRange(activeWeek.start_date, activeWeek.kind)}>
           <div>
             <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
               <span className="text-muted">Matchs réglés</span>

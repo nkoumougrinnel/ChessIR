@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { BadgeCheck, ChevronRight, ExternalLink, History, KeyRound, LogOut, Pencil, Shield, UserX } from 'lucide-react'
+import { BadgeCheck, ChevronRight, Crown, ExternalLink, History, KeyRound, LogOut, Pencil, Settings, Shield, Swords, UserX } from 'lucide-react'
 import { useAuth } from '../state/auth'
 import { useChampionship } from '../state/championship'
 import { HistoryRow, useGamesOf } from '../components/matches'
@@ -22,6 +22,7 @@ export default function ProfilePage() {
   const isMine = !!profile && profile.id === myProfile?.id
 
   const games = useGamesOf(participant?.id, isMine ? myProfile?.id : undefined)
+  const playedGames = games.filter((g) => g.match.status !== 'scheduled')
   const progress = useProgress(participant?.id)
   const awards = usePlayerAchievements({ participantId: participant?.id })
 
@@ -65,7 +66,7 @@ export default function ProfilePage() {
           <Avatar name={profile.display_name} color={profile.avatar_color} size={96} ring src={avatarOf(profile.id)} />
           <h2 className="mt-3 font-display text-[26px] font-bold uppercase tracking-wide">{profile.display_name}</h2>
           <p className="font-display text-[18px] text-gold-300">
-            Elo initial : {participant?.initial_elo ?? profile.declared_elo ?? 'non renseigné'}
+            {participant?.rating != null ? `Note Chess IR : ${participant.rating}` : `Elo initial : ${participant?.initial_elo ?? profile.declared_elo ?? 'non renseigné'}`}
           </p>
           {profile.chesscom_username ? (
             <a
@@ -84,6 +85,7 @@ export default function ProfilePage() {
               </Link>
             )
           )}
+          <PhaseChips participantId={participant?.id} />
           {participant?.status === 'suspended' && (
             <span className="mt-2 rounded-full bg-loss/15 px-3 py-0.5 text-[12px] text-loss">Participation suspendue</span>
           )}
@@ -103,7 +105,7 @@ export default function ProfilePage() {
               {winRate !== null && ` · ${winRate} % de victoires`}
             </p>
 
-            {progress.points.length > 0 && (
+            {progress.points.length > 1 && (
               <section className="card px-4 pt-3.5 pb-2 animate-rise [animation-delay:120ms]">
                 <h3 className="font-display text-[17px] font-semibold">Progression</h3>
                 <ProgressChart data={progress.points} />
@@ -135,19 +137,21 @@ export default function ProfilePage() {
 
             <section className="space-y-2.5">
               <h3 className="section-title">Historique des matchs</h3>
-              {games.length === 0 ? (
-                <EmptyState icon={History} title="Aucun match pour l'instant" />
+              {playedGames.length === 0 ? (
+                <p className="card flex items-center gap-2 px-4 py-3 text-[13px] text-muted">
+                  <History size={16} className="text-faint" /> Aucun match joué pour l'instant.
+                </p>
               ) : (
                 <>
-                  {games.slice(0, 5).map((g) => (
+                  {playedGames.slice(0, 3).map((g) => (
                     <HistoryRow key={g.match.id} game={g} />
                   ))}
-                  {games.length > 5 && (
+                  {playedGames.length > 3 && (
                     <Link
                       to={isMine ? '/matchs?vue=historique' : `/joueurs/${participant.id}/historique`}
                       className="flex items-center justify-center gap-1 py-2 text-[14px] text-gold-300 hover:underline"
                     >
-                      Voir tout l'historique ({games.length} matchs) <ChevronRight size={16} />
+                      Voir tout l'historique ({playedGames.length} matchs) <ChevronRight size={16} />
                     </Link>
                   )}
                 </>
@@ -163,14 +167,23 @@ export default function ProfilePage() {
 
         {isMine && (
           <div className="space-y-2.5 pt-2">
-            <PushCard placement="settings" />
-            <SoundSetting />
-            <Link to="/nouveau-mot-de-passe" className="card flex items-center gap-3 px-4 py-3.5">
-              <KeyRound size={20} className="text-gold-400" />
-              <span className="flex-1 text-[15px] font-medium">Changer mon mot de passe</span>
-              <ChevronRight size={18} className="text-faint" />
-            </Link>
-            <InstallCard />
+            <details className="group">
+              <summary className="card flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                <Settings size={20} className="text-gold-400" />
+                <span className="flex-1 text-[15px] font-medium">Réglages</span>
+                <ChevronRight size={18} className="text-faint transition group-open:rotate-90" />
+              </summary>
+              <div className="mt-2.5 space-y-2.5">
+                <PushCard placement="settings" />
+                <SoundSetting />
+                <Link to="/nouveau-mot-de-passe" className="card flex items-center gap-3 px-4 py-3.5">
+                  <KeyRound size={20} className="text-gold-400" />
+                  <span className="flex-1 text-[15px] font-medium">Changer mon mot de passe</span>
+                  <ChevronRight size={18} className="text-faint" />
+                </Link>
+              </div>
+            </details>
+            <InstallCard dismissible />
             {myProfile?.role === 'admin' && (
               <Link to="/admin" className="btn-ghost w-full">
                 <Shield size={18} /> Espace administrateur
@@ -183,5 +196,30 @@ export default function ProfilePage() {
         )}
       </div>
     </>
+  )
+}
+
+/** Équipe et compétition de Noël du joueur (DECEMBER CROWN). */
+function PhaseChips({ participantId }: { participantId?: string }) {
+  const { participantById, teams } = useChampionship()
+  const p = participantId ? participantById.get(participantId) : undefined
+  if (!p) return null
+  const team = teams.find((t) => t.id === p.team_id)
+  const role = p.team_rank === 1 ? 'capitaine' : p.team_rank === 6 ? 'remplaçant' : `rang ${p.team_rank}`
+  if (!team && !p.christmas_event) return null
+  return (
+    <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+      {team && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[12px] text-ink">
+          <Shield size={12} className="text-gold-400" /> {team.name} · {role}
+        </span>
+      )}
+      {p.christmas_event && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-gold-400/15 px-2.5 py-0.5 text-[12px] text-gold-200">
+          {p.christmas_event === 'kings' ? <Crown size={12} /> : <Swords size={12} />}
+          {p.christmas_event === 'kings' ? 'Tournoi des Rois' : 'Coupe des Challengers'} · tête de série {p.christmas_seed}
+        </span>
+      )}
+    </div>
   )
 }

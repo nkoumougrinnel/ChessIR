@@ -3,7 +3,7 @@ import { PartyPopper, PenLine, Sparkles } from 'lucide-react'
 import { ChallengeButton, ChallengeStatus } from './challenge'
 import { useChampionship } from '../state/championship'
 import type { MyGame } from './matches'
-import { Avatar, PieceColor } from './ui'
+import { Avatar, PieceColor, cx } from './ui'
 import { dayName, dayShort, ddmm } from '../lib/format'
 import { parseDay, toIsoDay } from '../lib/format'
 
@@ -12,7 +12,7 @@ import { parseDay, toIsoDay } from '../lib/format'
  * depuis l'accueil (défier sur Chess.com, puis déclarer le résultat).
  */
 export function NextMatchCard({ games, weekOpen }: { games: MyGame[]; weekOpen: boolean }) {
-  const { profileOf, avatarOf, gamesOfMatch } = useChampionship()
+  const { profileOf, avatarOf, gamesOfMatch, participantById, tournament } = useChampionship()
   if (!weekOpen || games.length === 0) return null
   const next = games.filter((g) => g.match.status === 'scheduled').sort((a, b) => a.round.number - b.round.number)[0]
 
@@ -20,7 +20,11 @@ export function NextMatchCard({ games, weekOpen }: { games: MyGame[]; weekOpen: 
     return (
       <div className="card flex items-center gap-3 px-4 py-3.5 animate-rise">
         <PartyPopper size={22} className="text-gold-400" />
-        <p className="text-[14px]">Tous vos matchs de la semaine sont déclarés. Rendez-vous au prochain tirage !</p>
+        <p className="text-[14px]">
+          {tournament?.phase === 'christmas' || tournament?.phase === 'crowns'
+            ? 'Tous vos matchs publiés sont joués. Les prochains apparaîtront ici dès leur publication.'
+            : 'Tous vos matchs de la semaine sont déclarés. Rendez-vous au prochain tirage !'}
+        </p>
       </div>
     )
   }
@@ -51,6 +55,9 @@ export function NextMatchCard({ games, weekOpen }: { games: MyGame[]; weekOpen: 
           <p className="truncate font-display text-[21px] font-bold">vs {opp?.display_name}</p>
           <div className="flex items-center gap-3">
             <PieceColor color={next.color} label />
+            {participantById.get(next.opponentId)?.rating != null && (
+              <span className="text-[12px] text-muted">Note {participantById.get(next.opponentId)?.rating}</span>
+            )}
             <span className="text-[12px] text-faint">Ronde {next.round.number}</span>
           </div>
         </div>
@@ -61,8 +68,8 @@ export function NextMatchCard({ games, weekOpen }: { games: MyGame[]; weekOpen: 
         </p>
       )}
       <div className="relative mt-3.5 grid grid-cols-2 gap-2.5">
-        <ChallengeButton match={next.match} className="py-2.5" />
-        <Link to={`/matchs/${next.match.id}`} className="btn-gold whitespace-nowrap px-3 py-2.5 text-[14px]">
+        <ChallengeButton match={next.match} className="py-2.5" primary={!found} />
+        <Link to={`/matchs/${next.match.id}`} className={cx(found ? 'btn-gold' : 'btn-ghost', 'whitespace-nowrap px-3 py-2.5 text-[14px]')}>
           <PenLine size={16} /> {found ? 'Confirmer' : 'Déclarer'}
         </Link>
       </div>

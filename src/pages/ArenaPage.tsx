@@ -1,10 +1,13 @@
+import { isChristmasSeason } from '../lib/season'
+import { Garland } from '../components/Festive'
 import { Link } from 'react-router-dom'
 import { Crown, ExternalLink, Eye, Flame, Megaphone, Swords, Trophy } from 'lucide-react'
 import { useShareActions } from '../hooks/useShareActions'
 import { useChampionship } from '../state/championship'
 import { challengeState, ChallengeButton, countdown, liveSince, LiveDot, useNow } from '../components/challenge'
-import { Avatar, EmptyState, PageHeader, PageLoader, PieceColor, cx } from '../components/ui'
-import { chessComProfile } from '../lib/format'
+import { Avatar, PageHeader, PageLoader, PieceColor, cx } from '../components/ui'
+import { chessComProfile, dayName, ddmm, toIsoDay } from '../lib/format'
+import { useState } from 'react'
 import type { Match, MatchChallenge, MatchResult } from '../lib/types'
 
 /**
@@ -48,6 +51,7 @@ export default function ArenaPage() {
   return (
     <>
       <PageHeader title="Arène" icon={Flame} />
+      {isChristmasSeason() && <Garland />}
       <div className="space-y-6">
         {incoming.map((c) => (
           <IncomingCard key={c.id} challenge={c} match={matchOf(c)!} now={now} />
@@ -78,9 +82,15 @@ export default function ArenaPage() {
         )}
 
         {nothingLive && (
-          <EmptyState icon={Swords} title="Aucun match en direct">
-            Quand deux joueurs lancent leur match depuis l'application, il apparaît ici en direct.
-          </EmptyState>
+          <div className="card flex items-center gap-3 px-4 py-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-gold-400">
+              <Swords size={18} />
+            </span>
+            <p className="text-[13px] leading-snug text-muted">
+              <strong className="block text-[14px] text-ink">Aucun match en direct</strong>
+              Un match lancé avec « Défier » s'affiche ici.
+            </p>
+          </div>
         )}
 
         {finished.length > 0 && (
@@ -104,17 +114,18 @@ export default function ArenaPage() {
 /* ------------------------------------------------------------------ */
 
 function usePlayer(participantId: string) {
-  const { profileOf, avatarOf, standings } = useChampionship()
+  const { profileOf, avatarOf, standings, participantById } = useChampionship()
   const p = profileOf(participantId)
   return {
     profile: p,
+    rating: participantById.get(participantId)?.rating ?? null,
     avatar: avatarOf(p?.id),
     rank: standings.find((s) => s.participant_id === participantId)?.rank ?? null,
   }
 }
 
 function Fighter({ participantId, color, side }: { participantId: string; color: 'white' | 'black'; side: 'left' | 'right' }) {
-  const { profile, avatar, rank } = usePlayer(participantId)
+  const { profile, avatar, rank, rating } = usePlayer(participantId)
   return (
     <Link
       to={`/joueurs/${participantId}`}
@@ -129,7 +140,7 @@ function Fighter({ participantId, color, side }: { participantId: string; color:
         )}
       </div>
       <p className="mt-2.5 w-full truncate font-display text-[17px] font-bold">{profile?.display_name}</p>
-      <p className="text-[12px] text-muted">{profile?.declared_elo ? `Elo ${profile.declared_elo}` : '—'}</p>
+      <p className="text-[12px] text-muted">{rating != null ? `Note ${rating}` : '—'}</p>
       <div className="mt-1">
         <PieceColor color={color} label />
       </div>
@@ -313,28 +324,60 @@ function Confetti() {
 }
 
 function ToPlay({ weekId, roundOf }: { weekId: string; roundOf: (m: Match) => number }) {
-  const { matches, roundById, nameOf } = useChampionship()
+  const { matches, roundById, nameOf, me, participantById } = useChampionship()
+  const [all, setAll] = useState(false)
   const todo = matches
     .filter((m) => m.status === 'scheduled' && roundById.get(m.round_id)?.week_id === weekId)
     .sort((a, b) => roundOf(a) - roundOf(b))
   if (todo.length === 0) return null
+  // Regroupés par jour ; on montre d'abord le prochain jour, le reste sur demande.
+  const days = [...new Map(todo.map((m) => [m.round_id, roundById.get(m.round_id)!])).values()]
+  const shown = all ? days : days.slice(0, 1)
+  const today = toIsoDay(new Date())
   return (
     <section>
       <h2 className="section-title mb-3">
         À jouer cette semaine <span className="text-faint">· {todo.length}</span>
       </h2>
-      <ul className="card divide-y divide-white/[0.06]">
-        {todo.slice(0, 12).map((m) => (
-          <li key={m.id}>
-            <Link to={`/matchs/${m.id}`} className="flex items-center gap-3 px-4 py-2.5 text-[14px]">
-              <span className="w-8 shrink-0 text-[12px] text-faint">R{roundOf(m)}</span>
-              <span className="min-w-0 flex-1 truncate">
-                {nameOf(m.white_id)} <span className="text-faint">vs</span> {nameOf(m.black_id)}
-              </span>
-            </Link>
-          </li>
+      <div className="space-y-3">
+        {shown.map((r) => (
+          <div key={r.id}>
+            <p className="mb-1.5 px-1 text-[12px] font-semibold tracking-wide text-faint uppercase">
+              {dayName(r.play_date)} {ddmm(r.play_date)} · ronde {r.number}
+              {r.play_date === today && <span className="ml-2 normal-case text-gold-300">aujourd'hui</span>}
+            </p>
+            <ul className="card divide-y divide-white/[0.06]">
+              {todo
+                .filter((m) => m.round_id === r.id)
+                .map((m) => {
+                  const mine = me && (m.white_id === me.id || m.black_id === me.id)
+                  const note = (id: string) => participantById.get(id)?.rating
+                  return (
+                    <li key={m.id}>
+                      <Link
+                        to={`/matchs/${m.id}`}
+                        className={cx('flex items-center gap-2 px-4 py-2.5 text-[14px] hover:bg-white/[0.03]', mine && 'bg-gold-400/10')}
+                      >
+                        <span className="min-w-0 flex-1 truncate">
+                          {nameOf(m.white_id)} <span className="text-[11px] text-faint">{note(m.white_id)}</span>
+                        </span>
+                        <span className="shrink-0 text-[11px] text-faint">vs</span>
+                        <span className="min-w-0 flex-1 truncate text-right">
+                          <span className="text-[11px] text-faint">{note(m.black_id)}</span> {nameOf(m.black_id)}
+                        </span>
+                      </Link>
+                    </li>
+                  )
+                })}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
+      {days.length > 1 && (
+        <button className="mt-2 w-full py-2 text-[13px] text-gold-300" onClick={() => setAll((v) => !v)}>
+          {all ? 'Voir moins' : `Voir les ${days.length - 1} autres jours`}
+        </button>
+      )}
     </section>
   )
 }

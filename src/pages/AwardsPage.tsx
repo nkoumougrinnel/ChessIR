@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import { Rocket, Share2 } from 'lucide-react'
 import { useShareActions } from '../hooks/useShareActions'
 import { useChampionship } from '../state/championship'
 import { AchievementBadge, achievementIcon, usePlayerAchievements } from '../components/achievements'
-import { Avatar, PageHeader, PageLoader } from '../components/ui'
+import { Avatar, PageHeader, PageLoader, cx } from '../components/ui'
+import type { Achievement } from '../lib/types'
 import { weekLabel } from '../lib/format'
 
 export default function AwardsPage() {
@@ -69,22 +71,38 @@ export default function AwardsPage() {
         )}
 
         {me && (
-          <section>
-            <h3 className="section-title mb-3 text-ink">Mes badges</h3>
-            <div className="card grid grid-cols-3 gap-x-2 gap-y-5 px-3 py-5">
-              {achievements.map((a) => (
-                <AchievementBadge key={a.id} achievement={a} unlocked={myCounts.has(a.id)} count={myCounts.get(a.id)} />
-              ))}
-            </div>
-            <p className="mt-3 flex items-center justify-center gap-2 text-[13px] text-muted">
+          <>
+            <BadgeBlock
+              festive
+              title="DECEMBER CROWN 2026"
+              subtitle="Édition spéciale de décembre"
+              groups={[
+                { label: 'Titres', list: achievements.filter((a) => a.edition && a.kind === 'distinction') },
+                { label: 'Badges de décembre', list: achievements.filter((a) => a.edition && a.kind === 'badge') },
+              ]}
+              counts={myCounts}
+            />
+            <BadgeBlock
+              title="Distinctions de la semaine"
+              subtitle="Décernées à chaque clôture de semaine"
+              groups={[{ list: achievements.filter((a) => !a.edition && a.kind === 'distinction' && (a.active !== false || myCounts.has(a.id))) }]}
+              counts={myCounts}
+            />
+            <BadgeBlock
+              title="Badges permanents"
+              subtitle="Valables dans tous les championnats"
+              groups={[{ list: achievements.filter((a) => !a.edition && a.kind === 'badge' && (a.active !== false || myCounts.has(a.id))) }]}
+              counts={myCounts}
+            />
+            <p className="-mt-2 flex items-center justify-center gap-2 text-[13px] text-muted">
               <Rocket size={16} className="text-gold-400" />
-              {mine.length === 0 ? 'Jouez votre première partie pour débloquer un badge !' : 'Continue sur cette lancée !'}
+              {mine.length === 0 ? 'Touchez un badge pour savoir comment l’obtenir.' : 'Continue sur cette lancée !'}
             </p>
-          </section>
+          </>
         )}
 
         <section>
-          <h3 className="section-title mb-3">Distinctions de la semaine</h3>
+          <h3 className="section-title mb-3">Palmarès des semaines</h3>
           {distinctionsByWeek.length === 0 ? (
             <p className="card px-4 py-4 text-center text-[14px] text-muted">
               Les distinctions sont attribuées à la clôture de chaque semaine.
@@ -124,27 +142,74 @@ export default function AwardsPage() {
           )}
         </section>
 
-        <section>
-          <h3 className="section-title mb-3 text-ink">Comment les obtenir</h3>
-          <ul className="card divide-y divide-white/[0.06]">
-            {achievements.map((a) => {
-              const Icon = achievementIcon(a.icon)
-              return (
-                <li key={a.id} className="flex items-start gap-3 px-4 py-3">
-                  <Icon size={18} className="mt-0.5 shrink-0 text-gold-400" />
-                  <div>
-                    <p className="text-[14px] font-medium">
-                      {a.name}{' '}
-                      <span className="text-[11px] text-faint">{a.kind === 'distinction' ? '· hebdomadaire' : '· badge'}</span>
-                    </p>
-                    <p className="text-[13px] text-muted">{a.description}</p>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
       </div>
     </>
+  )
+}
+
+/** Un bloc de récompenses : groupes de badges, compteur, description du badge touché. */
+function BadgeBlock({
+  title,
+  subtitle,
+  groups,
+  counts,
+  festive = false,
+}: {
+  title: string
+  subtitle: string
+  groups: Array<{ label?: string; list: Achievement[] }>
+  counts: Map<string, number>
+  festive?: boolean
+}) {
+  const [picked, setPicked] = useState<string | null>(null)
+  const all = groups.flatMap((g) => g.list)
+  if (all.length === 0) return null
+  const got = all.filter((a) => counts.has(a.id)).length
+  const sel = all.find((a) => a.id === picked)
+  return (
+    <section className={cx('card relative overflow-hidden px-3 py-4', festive && 'border-xmas-red/30')}>
+      {festive && <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-br from-xmas-red/[0.10] via-transparent to-xmas-green/[0.10]" />}
+      <div className="relative mb-3 flex items-end justify-between px-1">
+        <div>
+          <h3 className={cx('font-display text-[18px] font-bold tracking-wide', festive ? 'text-gold-gradient' : 'text-gold-300')}>
+            {festive && '🎄 '}
+            {title}
+          </h3>
+          <p className="text-[12px] text-faint">{subtitle}</p>
+        </div>
+        <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[12px] font-semibold text-muted">
+          {got}/{all.length}
+        </span>
+      </div>
+      <div className="relative space-y-4">
+        {groups.map((g, i) =>
+          g.list.length === 0 ? null : (
+            <div key={i}>
+              {g.label && <p className="mb-2 px-1 text-[11px] font-semibold tracking-wide text-faint uppercase">{g.label}</p>}
+              <div className="grid grid-cols-4 gap-x-0.5 gap-y-2">
+                {g.list.map((a) => (
+                  <AchievementBadge
+                    key={a.id}
+                    achievement={a}
+                    size={52}
+                    unlocked={counts.has(a.id)}
+                    count={counts.get(a.id)}
+                    selected={picked === a.id}
+                    onSelect={() => setPicked((p) => (p === a.id ? null : a.id))}
+                  />
+                ))}
+              </div>
+              {sel && g.list.includes(sel) && (
+                <p className="mt-2 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[13px] leading-snug animate-fade">
+                  <strong className="text-ink">{sel.name}</strong>
+                  {counts.has(sel.id) ? <span className="text-win"> · obtenu</span> : <span className="text-faint"> · à débloquer</span>}
+                  <span className="block text-muted">{sel.description}</span>
+                </p>
+              )}
+            </div>
+          ),
+        )}
+      </div>
+    </section>
   )
 }

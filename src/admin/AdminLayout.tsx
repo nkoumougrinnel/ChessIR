@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
-import { ArrowLeft, Award, BarChart3, CalendarDays, LayoutDashboard, Shield, Swords, Users } from 'lucide-react'
+import { ArrowLeft, Award, BarChart3, CalendarDays, Gift, LayoutDashboard, Shield, Swords, Users } from 'lucide-react'
 import { cx } from '../components/ui'
 import { useChampionship } from '../state/championship'
 
@@ -8,6 +8,8 @@ const TABS = [
   { to: '/admin', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: '/admin/joueurs', label: 'Joueurs', icon: Users },
   { to: '/admin/semaines', label: 'Semaines & tirage', icon: CalendarDays },
+  { to: '/admin/equipes', label: 'Équipes', icon: Shield },
+  { to: '/admin/noel', label: 'Noël', icon: Gift },
   { to: '/admin/matchs', label: 'Matchs', icon: Swords },
   { to: '/admin/classements', label: 'Classements', icon: BarChart3 },
   { to: '/admin/recompenses', label: 'Récompenses', icon: Award },

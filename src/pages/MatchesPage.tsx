@@ -30,7 +30,7 @@ export default function MatchesPage() {
 
   return (
     <>
-      <PageHeader title="Confrontations" right={<BellButton />} />
+      <PageHeader title="Mes matchs" right={<BellButton />} />
       {!me ? (
         <EmptyState icon={Swords} title="Pas encore de confrontations">
           Vous apparaîtrez ici dès que l'administrateur vous aura inscrit et publié un tirage.
@@ -50,7 +50,7 @@ export default function MatchesPage() {
             <div className="space-y-3">
               {week && (
                 <p className="-mt-1 text-center text-[13px] text-muted">
-                  {weekRange(week.start_date)} · {week.status === 'active' ? 'en cours' : 'clôturée'}
+                  {weekRange(week.start_date, week.kind)} · {week.status === 'active' ? 'en cours' : 'clôturée'}
                 </p>
               )}
               {weekItems.length === 0 ? (
@@ -72,8 +72,8 @@ export default function MatchesPage() {
                 )
               )}
               <InfoBox icon={Info}>
-                Les matchs se jouent sur Chess.com. Annoncez la partie dans le groupe avant de commencer, puis
-                déclarez le résultat ici : votre adversaire le confirmera.
+                Rapide classé sur Chess.com, avec la couleur indiquée. Touchez <strong className="text-ink">Défier</strong> : la
+                partie est retrouvée automatiquement, il reste à confirmer.
               </InfoBox>
             </div>
           )}

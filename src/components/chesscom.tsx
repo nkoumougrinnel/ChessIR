@@ -336,7 +336,9 @@ export function ChesscomStatsCard({ profileId, isMine }: { profileId: string; is
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold tracking-wide text-[#b9c8ff] uppercase">Sur Chess.com</p>
+          <p className="truncate text-[11px] font-semibold tracking-wide text-[#b9c8ff] uppercase">
+            Chess.com <span className="font-normal normal-case text-faint">· hors championnat</span>
+          </p>
           <p className="flex items-center gap-1.5 truncate font-display text-[18px] font-semibold">
             @{cc?.username ?? profile.chesscom_username}
             {cc?.status === 'verified' && <BadgeCheck size={16} className="shrink-0 text-win" aria-label="Compte vérifié" />}
@@ -354,7 +356,7 @@ export function ChesscomStatsCard({ profileId, isMine }: { profileId: string; is
         </a>
       </div>
 
-      <div className="px-4 pt-3 pb-4">
+      <div className="px-4 pt-2.5 pb-3">
         {!cc && <p className="text-[13px] text-muted">Pas encore synchronisé.</p>}
 
         {cc?.status === 'not_found' && (
@@ -366,22 +368,21 @@ export function ChesscomStatsCard({ profileId, isMine }: { profileId: string; is
         {cc?.status === 'verified' && (
           <>
             {/* Cadence du championnat, mise en avant */}
-            <div className="rounded-xl bg-white/[0.04] p-3.5">
+            <div className="rounded-xl bg-white/[0.04] p-3">
               <div className="flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-[12px] text-muted">Elo {TIME_CLASS_LABEL[main]}</p>
-                  <p className="font-display text-[34px] leading-none font-bold">{r?.current ?? '—'}</p>
-                </div>
+                <p className="flex items-baseline gap-2">
+                  <span className="font-display text-[26px] leading-none font-bold">{r?.current ?? '—'}</span>
+                  <span className="text-[12px] text-muted">Elo {TIME_CLASS_LABEL[main].toLowerCase()}</span>
+                </p>
                 {r?.best && (
-                  <p className="pb-0.5 text-right text-[12px] text-muted">
-                    Meilleur
-                    <span className="block font-display text-[17px] font-semibold text-gold-300">{r.best}</span>
+                  <p className="text-right text-[12px] text-muted">
+                    meilleur <span className="font-semibold text-gold-300">{r.best}</span>
                   </p>
                 )}
               </div>
               {total > 0 ? (
                 <>
-                  <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden>
+                  <div className="mt-2.5 flex h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden>
                     <div className="bg-win" style={{ width: `${share(r!.win)}%` }} />
                     <div className="bg-draw" style={{ width: `${share(r!.draw)}%` }} />
                     <div className="bg-loss" style={{ width: `${share(r!.loss)}%` }} />
@@ -410,7 +411,7 @@ export function ChesscomStatsCard({ profileId, isMine }: { profileId: string; is
           </>
         )}
 
-        <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-faint">
+        <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-faint">
           <span className="min-w-0 truncate">
             {cc?.joined_at && `Membre depuis ${new Date(cc.joined_at).getFullYear()} · `}
             {cc?.last_online && `vu ${relativeTime(cc.last_online)} · `}
@@ -429,9 +430,6 @@ export function ChesscomStatsCard({ profileId, isMine }: { profileId: string; is
         {(failed || cc?.last_error) && (
           <p className="mt-1 text-[11px] text-warn">Chess.com ne répond pas pour le moment, réessayez plus tard.</p>
         )}
-        <p className="mt-2 border-t border-white/[0.06] pt-2 text-[11px] text-faint">
-          Activité globale sur Chess.com : n'entre ni dans les points ni dans le classement du championnat.
-        </p>
       </div>
     </section>
   )

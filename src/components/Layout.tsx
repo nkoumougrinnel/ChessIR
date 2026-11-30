@@ -7,6 +7,8 @@ import { cx } from './ui'
 import { challengeState, IncomingChallengeBanner, useNow } from './challenge'
 import { play } from '../lib/sound'
 import logo from '../assets/logo.png'
+import { isChristmasSeason } from '../lib/season'
+import { SantaHat, Snowfall } from './Festive'
 
 const TABS = [
   { to: '/', label: 'Accueil', icon: Home, end: true },
@@ -17,7 +19,13 @@ const TABS = [
 ]
 
 export function Logo({ size = 28 }: { size?: number }) {
-  return <img src={logo} alt="" width={size} height={size} className="rounded-[22%]" />
+  if (!isChristmasSeason()) return <img src={logo} alt="" width={size} height={size} className="rounded-[22%]" />
+  return (
+    <span className="relative inline-block" style={{ width: size, height: size }}>
+      <img src={logo} alt="" width={size} height={size} className="rounded-[22%]" />
+      <SantaHat size={size} />
+    </span>
+  )
 }
 
 export function Brand() {
@@ -123,10 +131,16 @@ export default function Layout() {
     if (arena.incoming > 0 && location.pathname === '/') navigate('/arene')
   }, [loading, arena.incoming, location.pathname, navigate])
 
+  const xmas = isChristmasSeason()
+  useEffect(() => {
+    document.documentElement.classList.toggle('xmas', xmas)
+  }, [xmas])
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
+      {xmas && (location.pathname === '/' || location.pathname === '/arene') && <Snowfall />}
       <IncomingChallengeBanner />
-      <main key={location.pathname} className="flex-1 px-4 pb-28 animate-fade">
+      <main key={location.pathname} className="relative z-10 flex-1 px-4 pb-28 animate-fade">
         <Outlet />
       </main>
 

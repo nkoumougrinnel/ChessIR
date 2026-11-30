@@ -14,6 +14,8 @@ export interface PairingPlayer {
   points: number
   /** Rang au classement général (1 = leader). Sert de départage d'ordre. */
   rank: number
+  /** Note Chess IR : si tous les joueurs en ont une, l'écart de note remplace l'écart de rang. */
+  rating?: number | null
 }
 
 export interface PastGame {
@@ -51,6 +53,12 @@ export interface DrawOptions {
   random?: boolean
   /** Graine pour un tirage reproductible (tests, prévisualisation). */
   seed?: number
+  /**
+   * Appariement optimal de chaque ronde : minimise la somme des écarts (au carré)
+   * sur toute la ronde, au lieu de servir les joueurs un par un depuis le haut.
+   * Évite qu'il ne reste en fin de ronde deux joueurs très éloignés.
+   */
+  optimal?: boolean
 }
 
 /* ------------------------------------------------------------------ */
@@ -93,10 +101,12 @@ interface ColorState {
 
 interface RoundContext {
   order: string[] // joueurs triés (meilleur classement d'abord)
+  ratingOf?: Map<string, number> // note Chess IR, si tous les joueurs en ont une
   scoreOf: Map<string, number>
   indexOf: Map<string, number>
   historyCount: Map<string, number> // rencontres avant cette semaine
   weekPairs: Set<string> // paires déjà formées cette semaine
+  colors?: Map<string, ColorState> // équilibre des couleurs (Blancs − Noirs) avant la ronde
 }
 
 /** Coût d'une paire : écart de score, écart de classement, répétitions. */
@@ -106,10 +116,19 @@ function pairCost(ctx: RoundContext, a: string, b: string, allowHistoryRepeat: b
   const hist = ctx.historyCount.get(key) ?? 0
   if (hist > 0 && !allowHistoryRepeat) return Infinity
   const scoreGap = Math.abs((ctx.scoreOf.get(a) ?? 0) - (ctx.scoreOf.get(b) ?? 0))
-  const rankGap = Math.abs((ctx.indexOf.get(a) ?? 0) - (ctx.indexOf.get(b) ?? 0))
-  return scoreGap * 10 + rankGap + hist * 1000
+  const rankGap = ctx.ratingOf
+    ? Math.abs(ctx.ratingOf.get(a)! - ctx.ratingOf.get(b)!) / 50 // 1 « rang » = 50 points de note
+    : Math.abs((ctx.indexOf.get(a) ?? 0) - (ctx.indexOf.get(b) ?? 0))
+  // Conflit de couleurs : deux joueurs qui « doivent » tous deux avoir les Blancs (ou les Noirs).
+  // Sans ce coût, le moins bien classé d'une paire à égalité enchaînait les Noirs.
+  const ba = ctx.colors?.get(a)?.balance ?? 0
+  const bb = ctx.colors?.get(b)?.balance ?? 0
+  const colorClash = ba !== 0 && Math.sign(ba) === Math.sign(bb) ? Math.min(Math.abs(ba), Math.abs(bb)) * COLOR_WEIGHT : 0
+  return scoreGap * 10 + rankGap + colorClash + hist * 1000
 }
 
+/** Poids du conflit de couleurs (en « rangs » de 50 points) : 0,5 équilibre les couleurs sans élargir les écarts. */
+const COLOR_WEIGHT = 0.5
 const MAX_NODES = 200_000
 
 /**
@@ -148,11 +167,55 @@ function matchRound(ctx: RoundContext, players: string[], allowHistoryRepeat: bo
   return solve() ? result : null
 }
 
+/**
+ * Appariement optimal (programmation dynamique sur les sous-ensembles) : minimise
+ * la somme des coûts au carré, ce qui pénalise fortement les gros écarts.
+ * Exact jusqu'à 22 joueurs (au-delà, repli sur la recherche gloutonne).
+ */
+function matchRoundOptimal(ctx: RoundContext, players: string[], allowHistoryRepeat: boolean): Array<[string, string]> | null {
+  const n = players.length
+  if (n > 22) return matchRound(ctx, players, allowHistoryRepeat)
+  const full = (1 << n) - 1
+  const cost: number[][] = players.map((a) => players.map((b) => (a === b ? Infinity : pairCost(ctx, a, b, allowHistoryRepeat) ** 2)))
+  const best = new Float64Array(1 << n).fill(NaN)
+  const choice = new Int8Array(1 << n).fill(-1)
+  const solve = (mask: number): number => {
+    if (mask === full) return 0
+    if (!Number.isNaN(best[mask])) return best[mask]
+    let i = 0
+    while (mask & (1 << i)) i++
+    let res = Infinity
+    let pick = -1
+    for (let j = i + 1; j < n; j++) {
+      if (mask & (1 << j) || !Number.isFinite(cost[i][j])) continue
+      const c = cost[i][j] + solve(mask | (1 << i) | (1 << j))
+      if (c < res) {
+        res = c
+        pick = j
+      }
+    }
+    best[mask] = res
+    choice[mask] = pick
+    return res
+  }
+  if (!Number.isFinite(solve(0))) return null
+  const out: Array<[string, string]> = []
+  let mask = 0
+  while (mask !== full) {
+    let i = 0
+    while (mask & (1 << i)) i++
+    const j = choice[mask]
+    out.push([players[i], players[j]])
+    mask |= (1 << i) | (1 << j)
+  }
+  return out
+}
+
 /* ------------------------------------------------------------------ */
 /* Couleurs                                                            */
 /* ------------------------------------------------------------------ */
 
-function assignColors(a: string, b: string, colors: Map<string, ColorState>, aIsHigher: boolean): Pairing {
+function assignColors(a: string, b: string, colors: Map<string, ColorState>, coin: () => number): Pairing {
   const ca = colors.get(a)!
   const cb = colors.get(b)!
   // 1. Celui qui a joué le moins souvent avec les Blancs prend les Blancs.
@@ -168,8 +231,8 @@ function assignColors(a: string, b: string, colors: Map<string, ColorState>, aIs
     if (la === 'w') return { white: b, black: a }
     if (lb === 'w') return { white: a, black: b }
   }
-  // 3. À égalité parfaite, le mieux classé prend les Blancs.
-  return aIsHigher ? { white: a, black: b } : { white: b, black: a }
+  // 3. À égalité parfaite : tirage au sort (avant : toujours le mieux classé, au détriment des derniers).
+  return coin() < 0.5 ? { white: a, black: b } : { white: b, black: a }
 }
 
 function recordColors(p: Pairing, colors: Map<string, ColorState>) {
@@ -239,7 +302,10 @@ export function generateWeekDraw(
   const byeCount = new Map<string, number>(order.map((id) => [id, 0]))
   for (const id of history.byes) if (byeCount.has(id)) byeCount.set(id, byeCount.get(id)! + 1)
 
-  const ctx: RoundContext = { order, scoreOf, indexOf, historyCount, weekPairs: new Set() }
+  const withRatings = players.every((p) => typeof p.rating === 'number')
+  const ratingOf = withRatings ? new Map(players.map((p) => [p.id, p.rating as number])) : undefined
+  const ctx: RoundContext = { order, ratingOf, scoreOf, indexOf, historyCount, weekPairs: new Set(), colors }
+  const match = options.optimal ? matchRoundOptimal : matchRound
   const rounds: RoundDraw[] = []
   const repeats: WeekDraw['repeats'] = []
   const byesThisWeek = new Set<string>()
@@ -261,18 +327,18 @@ export function generateWeekDraw(
     const active = order.filter((id) => id !== bye)
 
     // --- Appariement : d'abord sans aucune répétition, puis en tolérant l'historique ---
-    let pairs = matchRound(ctx, active, false) ?? matchRound(ctx, active, true)
+    let pairs = match(ctx, active, false) ?? match(ctx, active, true)
     if (!pairs) {
       // Moins de 4 joueurs : on ne peut pas éviter une répétition dans la semaine.
       const relaxed: RoundContext = { ...ctx, weekPairs: new Set() }
-      pairs = matchRound(relaxed, active, true)
+      pairs = match(relaxed, active, true)
     }
     if (!pairs) throw new Error(`Impossible d'apparier la ronde ${r}`)
 
     const pairings: Pairing[] = pairs.map(([a, b]) => {
       const key = pairKey(a, b)
       if ((historyCount.get(key) ?? 0) > 0 || ctx.weekPairs.has(key)) repeats.push({ a, b, round: r })
-      const p = assignColors(a, b, colors, indexOf.get(a)! < indexOf.get(b)!)
+      const p = assignColors(a, b, colors, rng)
       recordColors(p, colors)
       ctx.weekPairs.add(key)
       return p

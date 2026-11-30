@@ -27,6 +27,18 @@ export interface Tournament {
   created_at: string
   started_at: string | null
   finished_at: string | null
+  /** Phase de DECEMBER CROWN (les tournois précédents restent en « qualifications »). */
+  phase: TournamentPhase
+}
+
+export type TournamentPhase = 'qualifications' | 'teams' | 'christmas' | 'crowns'
+
+export interface Team {
+  id: string
+  tournament_id: string
+  number: number
+  name: string
+  created_at: string
 }
 
 export interface Participant {
@@ -36,6 +48,16 @@ export interface Participant {
   status: 'active' | 'suspended'
   initial_elo: number | null
   joined_at: string
+  /** Note Chess IR (Elo interne) ; vide pour les tournois antérieurs à décembre 2026. */
+  rating: number | null
+  rating_games: number
+  team_id: string | null
+  /** Rang dans l'équipe : 1 = capitaine … 5 ; 6 = remplaçant. */
+  team_rank: number | null
+  fee_paid: boolean
+  /** Tournois de Noël : compétition et tête de série. */
+  christmas_event: 'kings' | 'princes' | 'challengers' | null
+  christmas_seed: number | null
 }
 
 export interface Week {
@@ -46,6 +68,8 @@ export interface Week {
   status: 'active' | 'closed'
   published_at: string
   closed_at: string | null
+  /** 'teams' : semaine de la Guerre des Équipes. */
+  kind: 'swiss' | 'teams' | 'christmas'
 }
 
 export interface Round {
@@ -72,6 +96,11 @@ export interface Match {
   chesscom_game_id: string | null
   declaration_source: 'manual' | 'chesscom' | null
   chesscom_checked_at: string | null
+  /** Tournois de Noël : compétition, étape, manche et confrontation. */
+  event: 'kings' | 'princes' | 'challengers' | 'clash' | null
+  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | null
+  leg: number | null
+  tie_key: string | null
 }
 
 export interface Bye {
@@ -125,6 +154,8 @@ export interface StandingRow {
   points: number
   buchholz?: number
   rank: number
+  /** Note Chess IR (Elo interne), si le tournoi en utilise une. */
+  rating?: number | null
   display_name: string
   avatar_color: AvatarColor
   chesscom_username: string | null
@@ -161,6 +192,10 @@ export interface Achievement {
   description: string
   icon: string
   sort_order: number
+  /** Badge encore attribuable (les anciens désactivés restent visibles chez ceux qui les ont). */
+  active: boolean
+  /** Édition spéciale (ex. « dec2026 » pour DECEMBER CROWN) ; null = badge permanent. */
+  edition: string | null
 }
 
 export interface PlayerAchievement {

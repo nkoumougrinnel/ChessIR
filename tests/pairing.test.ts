@@ -140,3 +140,55 @@ describe('generateWeekDraw', () => {
     expect(() => generateWeekDraw([...p, p[0]], empty)).toThrow()
   })
 })
+
+describe('tirage par note Chess IR (DECEMBER CROWN)', () => {
+  // 19 joueurs, notes de 1500 à 600 : ordre de référence = note décroissante.
+  const notes = Array.from({ length: 19 }, (_, i) => 1500 - i * 50)
+  const players = notes.map((n, i) => ({ id: `p${i}`, points: 0, rank: i + 1, rating: n }))
+  const noteOf = new Map(players.map((p, i) => [p.id, notes[i]]))
+  const draw = generateWeekDraw(players, { games: [], byes: [] }, { random: false, optimal: true, seed: 7 })
+
+  it('chacun affronte des joueurs de note proche', () => {
+    const gaps = draw.rounds.flatMap((r) => r.pairings.map((p) => Math.abs(noteOf.get(p.white)! - noteOf.get(p.black)!)))
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(250)
+    expect(gaps.reduce((a, b) => a + b, 0) / gaps.length).toBeLessThanOrEqual(120)
+  })
+
+  it('jamais deux fois le même adversaire, un exempt différent par ronde (les moins bien notés)', () => {
+    expect(draw.repeats).toHaveLength(0)
+    const byes = draw.rounds.map((r) => r.bye)
+    expect(new Set(byes).size).toBe(3)
+    for (const b of byes) expect(Number(b!.slice(1))).toBeGreaterThanOrEqual(16)
+  })
+})
+
+describe('appariement optimal', () => {
+  it("n'abandonne pas un écart énorme en fin de ronde (cas réel du 29/11)", () => {
+    const N = [1353, 1288, 1117, 1112, 994, 788, 739, 467, 428, 400, 400, 335, 327, 278, 244, 243, 200, 161, 100]
+    const players = N.map((n, i) => ({ id: `j${i}`, points: 0, rank: i + 1, rating: n }))
+    const note = new Map(players.map((p) => [p.id, p.rating]))
+    const gaps = (optimal: boolean) =>
+      generateWeekDraw(players, { games: [], byes: [] }, { random: false, optimal, seed: 42 }).rounds.flatMap((r) =>
+        r.pairings.map((p) => Math.abs(note.get(p.white)! - note.get(p.black)!)),
+      )
+    expect(Math.max(...gaps(true))).toBeLessThan(Math.max(...gaps(false)))
+    expect(Math.max(...gaps(true))).toBeLessThanOrEqual(350)
+  })
+
+  it('couleurs : 20 joueurs notés, chacun 1 ou 2 fois les Blancs sur la semaine (50 tirages)', () => {
+    const notes = [1353, 1288, 1117, 1112, 994, 788, 739, 467, 428, 400, 400, 400, 335, 327, 278, 244, 243, 200, 161, 100]
+    const ps = notes.map((n, i) => ({ id: `q${i}`, points: 0, rank: i + 1, rating: n }))
+    let worstGap = 0
+    for (let seed = 1; seed <= 50; seed++) {
+      const draw = generateWeekDraw(ps, { games: [], byes: [] }, { random: false, optimal: true, seed })
+      const whites = new Map<string, number>()
+      for (const r of draw.rounds)
+        for (const p of r.pairings) {
+          whites.set(p.white, (whites.get(p.white) ?? 0) + 1)
+          worstGap = Math.max(worstGap, Math.abs(notes[+p.white.slice(1)] - notes[+p.black.slice(1)]))
+        }
+      for (const q of ps) expect([1, 2]).toContain(whites.get(q.id) ?? 0)
+    }
+    expect(worstGap).toBeLessThan(400)
+  })
+})

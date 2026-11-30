@@ -2,10 +2,11 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, Coffee } from 'lucide-react'
 import { useChampionship, useMatchViews, type MatchView } from '../state/championship'
-import { dayName, ddmm, dayShort, outcomeFor, OUTCOME_LABEL, OUTCOME_POINTS, type Outcome } from '../lib/format'
+import { toIsoDay, dayName, ddmm, dayShort, outcomeFor, OUTCOME_LABEL, OUTCOME_POINTS, type Outcome } from '../lib/format'
 import { Avatar, OutcomePill, PieceColor, StatusBadge, cx } from './ui'
 import type { Bye } from '../lib/types'
 import { GameLinkIcon } from './chesscom'
+import { stageLabel } from '../lib/christmas'
 
 export interface MyGame extends MatchView {
   color: 'white' | 'black'
@@ -51,14 +52,17 @@ export function useByesOf(participantId: string | null | undefined, weekId?: str
 
 /** Carte d'un match de la semaine (vue « Matchs »). */
 export function WeekMatchCard({ game, index = 0 }: { game: MyGame; index?: number }) {
-  const { nameOf, profileOf, avatarOf } = useChampionship()
+  const { nameOf, profileOf, avatarOf, participantById } = useChampionship()
   const opp = profileOf(game.opponentId)
+  const oppRating = participantById.get(game.opponentId)?.rating
   const { round, match } = game
+  const today = round.play_date === toIsoDay(new Date()) && match.status === 'scheduled'
   return (
     <Link
       to={`/matchs/${match.id}`}
       className={cx(
         'card card-hover block p-4 animate-rise',
+        today && 'border-gold-400/50 shadow-[0_0_0_1px_rgba(245,184,61,0.25)]',
         game.needsMyAnswer && 'border-violet/50 shadow-[0_0_0_1px_rgba(124,108,255,0.3)]',
       )}
       style={{ animationDelay: `${index * 60}ms` }}
@@ -67,6 +71,8 @@ export function WeekMatchCard({ game, index = 0 }: { game: MyGame; index?: numbe
         <span className="font-display text-[16px] font-semibold">
           {dayName(round.play_date)} · Ronde {round.number}
           <span className="ml-2 text-[13px] font-normal text-faint">{ddmm(round.play_date)}</span>
+          {today && <span className="ml-2 rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-200">Aujourd'hui</span>}
+          {stageLabel(match) && <span className="block text-[12px] font-medium text-gold-300">{stageLabel(match)}</span>}
         </span>
         <ChevronRight size={18} className="text-faint" />
       </div>
@@ -76,6 +82,7 @@ export function WeekMatchCard({ game, index = 0 }: { game: MyGame; index?: numbe
           <p className="truncate font-display text-[18px] font-semibold">vs {nameOf(game.opponentId)}</p>
           <div className="mt-0.5 flex items-center gap-3">
             <PieceColor color={game.color} label />
+            {oppRating != null && <span className="text-[12px] text-muted">Note {oppRating}</span>}
             {opp?.chesscom_username && <span className="truncate text-[12px] text-faint">@{opp.chesscom_username}</span>}
           </div>
         </div>
@@ -128,6 +135,7 @@ export function HistoryRow({ game, showWeek = true }: { game: MyGame; showWeek?:
         <p className="text-[12px] text-faint">
           {dayShort(game.round.play_date)} {ddmm(game.round.play_date)}
           {showWeek && ` · S${game.week.number}`}
+          {stageLabel(game.match) && ` · ${stageLabel(game.match)}`}
         </p>
         <p className="truncate font-display text-[17px] font-semibold">vs {nameOf(game.opponentId)}</p>
       </div>

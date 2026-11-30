@@ -169,9 +169,11 @@ describe('cycle complet du championnat', () => {
     // Badges « Premier pas » et « Première victoire ».
     const { data: badges } = await service
       .from('player_achievements')
-      .select('achievements(code)')
+      .select('achievements(code, edition)')
       .eq('participant_id', m.white_id)
-    expect(badges!.map((b) => (b.achievements as unknown as { code: string }).code).sort()).toEqual(['first_game', 'first_win'])
+    // Badges permanents seulement (un championnat créé en décembre 2026 reçoit aussi ceux de DECEMBER CROWN).
+    const permanent = badges!.map((b) => b.achievements as unknown as { code: string; edition: string | null }).filter((a) => !a.edition)
+    expect(permanent.map((a) => a.code).sort()).toEqual(['first_game', 'first_win'])
   })
 
   it('les déclarations simultanées ne créent pas de double résultat', async () => {

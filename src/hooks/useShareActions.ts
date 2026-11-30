@@ -84,7 +84,7 @@ export function useShareActions() {
         filename: 'chessir-classement.png',
         build: () =>
           renderStandingsCard({
-            kicker: opts.week ? weekRange(opts.week.start_date) : 'Classement',
+            kicker: opts.week ? weekRange(opts.week.start_date, opts.week.kind) : 'Classement',
             title,
             rows: rows.map((r) => ({
               rank: r.rank,
@@ -127,11 +127,11 @@ export function useShareActions() {
       const weekRounds = rounds.filter((r) => r.week_id === week.id).sort((a, b) => a.number - b.number)
       share({
         title: 'Partager le tirage',
-        text: `🎲 Tirage de la ${weekLabel(week.number).toLowerCase()} (${weekRange(week.start_date)}) : vos 3 adversaires sont connus. Bonne semaine à tous !`,
+        text: `🎲 Tirage de la ${weekLabel(week.number).toLowerCase()} (${weekRange(week.start_date, week.kind)}) : vos 3 adversaires sont connus. Bonne semaine à tous !`,
         filename: `chessir-tirage-semaine-${week.number}.png`,
         build: () =>
           renderDrawCard({
-            kicker: weekRange(week.start_date),
+            kicker: weekRange(week.start_date, week.kind),
             title: `Tirage · ${weekLabel(week.number)}`,
             rounds: weekRounds.map((r) => ({
               label: `${dayName(r.play_date)} · Ronde ${r.number}`,

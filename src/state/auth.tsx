@@ -25,7 +25,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     try {
-      setProfile(await fetchProfile(s.user.id))
+      const p = await fetchProfile(s.user.id)
+      setProfile(p)
+      if (!p) {
+        // Session orpheline (compte supprimé depuis) : on vérifie côté serveur, puis retour à la connexion.
+        const { error } = await supabase.auth.getUser()
+        if (error && (error.status === 401 || error.status === 403 || /does not exist|not found/i.test(error.message))) {
+          await supabase.auth.signOut({ scope: 'local' })
+        }
+      }
     } catch {
       setProfile(null)
     }

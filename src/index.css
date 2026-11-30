@@ -24,6 +24,10 @@
   --color-gold-500: #e09a24;
   --color-gold-600: #b87613;
 
+  /* Noël */
+  --color-xmas-red: #e5484d;
+  --color-xmas-green: #2fa56b;
+
   --color-violet: #7c6cff;
   --color-win: #34d399;
   --color-draw: #7aa2ff;
@@ -106,6 +110,48 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------------- Thème de Noël (classe « xmas » sur <html>) ---------------- */
+html.xmas body {
+  background-image:
+    radial-gradient(120% 60% at 50% -10%, rgba(92, 72, 220, 0.24), transparent 60%),
+    radial-gradient(60% 40% at 0% 30%, rgba(47, 165, 107, 0.1), transparent 70%),
+    radial-gradient(60% 40% at 100% 70%, rgba(229, 72, 77, 0.1), transparent 70%),
+    radial-gradient(80% 50% at 100% 100%, rgba(60, 40, 160, 0.16), transparent 60%);
+}
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -10px, 0); }
+  100% { transform: translate3d(var(--drift, 0px), 105vh, 0); }
+}
+.garland-bulb {
+  display: block;
+  width: 6px;
+  height: 8px;
+  border-radius: 999px 999px 999px 999px;
+  box-shadow: 0 0 8px currentColor;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+.garland-bulb.bg-xmas-red { color: var(--color-xmas-red); }
+.garland-bulb.bg-xmas-green { color: var(--color-xmas-green); }
+.garland-bulb.bg-gold-300 { color: var(--color-gold-300); }
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none; }
+  .garland-bulb { animation: none; }
 }
 
 @utility card {

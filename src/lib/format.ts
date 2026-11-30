@@ -23,10 +23,11 @@ export const ddmm = (iso: string) => {
 
 export const weekLabel = (n: number) => `Semaine ${String(n).padStart(2, '0')}`
 
-export function weekRange(startIso: string): string {
+/** Du lundi au dimanche ; la semaine de Noël de DECEMBER CROWN court jusqu'au 31 (11 jours). */
+export function weekRange(startIso: string, kind?: string): string {
   const start = parseDay(startIso)
   const end = new Date(start)
-  end.setDate(start.getDate() + 6)
+  end.setDate(start.getDate() + (kind === 'christmas' ? 10 : 6))
   return `${ddmm(startIso)} – ${ddmm(toIsoDay(end))}`
 }
 

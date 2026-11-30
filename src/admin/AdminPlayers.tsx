@@ -129,8 +129,8 @@ export default function AdminPlayers() {
                 </p>
                 <p className="truncate text-[12px] text-muted">
                   <ChesscomStatus status={p.chesscom_username ? chesscomProfiles.get(p.id)?.status : undefined} />
-                  {p.chesscom_username ? `@${p.chesscom_username}` : 'pas de pseudo Chess.com'} · Elo{' '}
-                  {part?.initial_elo ?? p.declared_elo ?? '—'}
+                  {p.chesscom_username ? `@${p.chesscom_username}` : 'pas de pseudo Chess.com'} ·{' '}
+                  {part?.rating != null ? `Note ${part.rating}` : `Elo ${part?.initial_elo ?? p.declared_elo ?? '—'}`}
                   {st && ` · ${st.points} pts (#${st.rank}) · ${st.wins}V ${st.draws}N ${st.losses}D`}
                 </p>
               </div>

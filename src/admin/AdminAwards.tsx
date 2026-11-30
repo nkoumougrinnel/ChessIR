@@ -53,9 +53,9 @@ export default function AdminAwards() {
           </select>
           <select className="input" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Distinction">
             <option value="">Distinction ou badge…</option>
-            {achievements.map((a) => (
+            {achievements.filter((a) => a.active !== false).map((a) => (
               <option key={a.id} value={a.code}>
-                {a.name} ({a.kind === 'distinction' ? 'hebdo' : 'badge'})
+                {a.name} ({a.edition ? (a.kind === 'badge' ? 'badge de décembre' : 'titre de décembre') : a.kind === 'badge' ? 'badge' : 'hebdo'})
               </option>
             ))}
           </select>
