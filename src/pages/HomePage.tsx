@@ -160,6 +160,13 @@ export default function HomePage() {
             </Link>
           )}
 
+          {/* Cagnotte : simple rappel discret, tant que la participation n'est pas notée */}
+          {me && isCrownEvent(tournament) && !me.fee_paid && (
+            <p className="px-1 text-center text-[12px] text-faint">
+              💰 Pense à ta participation à la cagnotte · <span className="text-muted">500 FCFA</span> auprès de l'organisateur
+            </p>
+          )}
+
           {me && <PushCard placement="home" />}
           <InstallCard dismissible />
         </div>
