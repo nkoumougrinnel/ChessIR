@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react'
 import { useChampionship } from '../state/championship'
 import { fetchWeekStandings } from '../lib/api'
+import { withoutSuspended } from '../lib/ranking'
 import { computeStandings } from '../lib/scoring'
 import type { StandingRow } from '../lib/types'
 import { PageLoader } from '../components/ui'
@@ -15,7 +16,9 @@ export default function AdminStandings() {
 
   useEffect(() => {
     if (weekId === 'general') return
-    fetchWeekStandings(weekId).then(setWeekRows).catch(() => setWeekRows([]))
+    fetchWeekStandings(weekId)
+      .then((r) => setWeekRows(withoutSuspended(r, (id) => participants.find((p) => p.id === id)?.status === 'suspended')))
+      .catch(() => setWeekRows([]))
   }, [weekId, standings])
 
   if (loading) return <PageLoader />
@@ -30,7 +33,9 @@ export default function AdminStandings() {
       byes.map((b) => ({ participant_id: b.participant_id, points: b.points })),
     )
     const diffs: string[] = []
-    for (const r of recomputed) {
+    // Les suspendus ne figurent pas au classement affiché : on compare sans eux.
+    const suspended = (id: string) => participants.find((p) => p.id === id)?.status === 'suspended'
+    for (const r of withoutSuspended(recomputed, suspended)) {
       const s = standings.find((x) => x.participant_id === r.participant_id)
       if (!s) {
         diffs.push(`${nameOf(r.participant_id)} absent de la vue`)

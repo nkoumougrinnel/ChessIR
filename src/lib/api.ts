@@ -1,3 +1,4 @@
+import { withoutSuspended } from './ranking'
 import { supabase, unwrap } from './supabase'
 import type {
   Achievement,
@@ -58,9 +59,10 @@ export async function fetchRounds(weekIds: string[]): Promise<Round[]> {
 }
 
 export async function fetchStandings(tournamentId: string): Promise<StandingRow[]> {
-  return unwrap(
+  const rows: StandingRow[] = unwrap(
     await supabase.from('standings').select('*').eq('tournament_id', tournamentId).order('rank').order('display_name'),
   )
+  return withoutSuspended(rows, (id) => rows.find((r) => r.participant_id === id)?.participant_status === 'suspended')
 }
 
 export async function fetchWeekStandings(weekId: string): Promise<WeekStandingRow[]> {

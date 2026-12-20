@@ -4,6 +4,7 @@ import { Crown, Trophy, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Share2 } 
 import { useShareActions } from '../hooks/useShareActions'
 import { useChampionship } from '../state/championship'
 import { fetchWeekSnapshots, fetchWeekStandings } from '../lib/api'
+import { withoutSuspended } from '../lib/ranking'
 import type { StandingRow } from '../lib/types'
 import { Avatar, EmptyState, PageHeader, PageLoader, Segmented, Spinner, cx } from '../components/ui'
 import { TeamsTab } from '../components/TeamsTab'
@@ -27,17 +28,21 @@ export default function StandingsPage() {
   const closed = weeks.filter((w) => w.status === 'closed')
   const refWeek = activeWeek ? closed[0] : closed[1]
   const [prevRank, setPrevRank] = useState<Map<string, number>>(new Map())
+  // Les suspendus n'apparaissent pas dans les classements (les rangs sont recalculés).
+  const isSuspended = (id: string) => participants.find((p) => p.id === id)?.status === 'suspended'
   useEffect(() => {
     if (!refWeek) return setPrevRank(new Map())
     fetchWeekSnapshots(refWeek.id)
-      .then((s) => setPrevRank(new Map(s.map((x) => [x.participant_id, x.rank]))))
+      .then((s) => setPrevRank(new Map(withoutSuspended(s, isSuspended).map((x) => [x.participant_id, x.rank]))))
       .catch(() => setPrevRank(new Map()))
   }, [refWeek?.id])
 
   useEffect(() => {
     if (tab !== 'week' || !week) return
     setWeekRows(null)
-    fetchWeekStandings(week.id).then(setWeekRows).catch(() => setWeekRows([]))
+    fetchWeekStandings(week.id)
+      .then((r) => setWeekRows(withoutSuspended(r, isSuspended)))
+      .catch(() => setWeekRows([]))
   }, [tab, week, standings])
 
   if (loading) return <PageLoader />
