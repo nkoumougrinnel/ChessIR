@@ -13,16 +13,16 @@
  */
 import { generateWeekDraw } from './pairing'
 
-export type ChristmasEvent = 'kings' | 'princes' | 'challengers' | 'clash'
+export type ChristmasEvent = 'kings' | 'princes' | 'challengers' | 'clash' | 'survival'
 export type GroupEvent = 'kings' | 'princes'
 export type ChristmasStage =
-  | 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third'
+  | 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage'
 
 /** Rois = 4 meilleures notes, Princes = les 4 suivantes. */
 export const KINGS_COUNT = 4
 export const PRINCES_COUNT = 4
-export const EVENT_PREFIX: Record<Exclude<ChristmasEvent, 'clash'>, string> = { kings: 'K', princes: 'P', challengers: 'C' }
-export const EVENT_NAME: Record<Exclude<ChristmasEvent, 'clash'>, { cup: string; crown: string; champion: string }> = {
+export const EVENT_PREFIX: Record<Exclude<ChristmasEvent, 'clash' | 'survival'>, string> = { kings: 'K', princes: 'P', challengers: 'C' }
+export const EVENT_NAME: Record<Exclude<ChristmasEvent, 'clash' | 'survival'>, { cup: string; crown: string; champion: string }> = {
   kings: { cup: 'Tournoi des Rois', crown: 'Couronne des Rois', champion: 'Roi de Chess IR' },
   princes: { cup: 'Tournoi des Princes', crown: 'Couronne des Princes', champion: 'Champion des Princes' },
   challengers: { cup: 'Coupe des Challengers', crown: 'Couronne des Challengers', champion: 'Champion des Challengers' },
@@ -335,6 +335,7 @@ export function groupCup(seeds: string[], matches: XMatch[], event: GroupEvent):
 export function stageLabel(m: Pick<XMatch, 'event' | 'stage' | 'leg'>): string | null {
   if (!m.event || !m.stage) return null
   const crownStage = m.stage === 'ticket' || m.stage === 'challenge' || m.stage === 'revenge'
+  if (m.event === 'survival') return 'La Survie'
   const ev = m.event === 'clash' ? 'Choc des Couronnes' : crownStage ? EVENT_NAME[m.event].crown : EVENT_NAME[m.event].cup
   const st: Record<ChristmasStage, string> = {
     qf: 'Quart de finale',
@@ -350,7 +351,65 @@ export function stageLabel(m: Pick<XMatch, 'event' | 'stage' | 'leg'>): string |
     clash: '31 décembre',
     rr: 'Mini-championnat',
     third: 'Match pour la 3e place',
+    survival: 'Tour',
+    barrage: 'Barrage',
   }
   const leg = m.leg === 1 ? ' aller' : m.leg === 2 ? ' retour' : ''
   return `${ev} · ${st[m.stage]}${leg}`
+}
+
+/* ------------------------------------------------------------------ */
+/* Élimination directe à 8 (format « la Survie », 24 et 25 décembre)    */
+/* ------------------------------------------------------------------ */
+
+/** Quarts : 1-8, 4-5 (→ demie 1) ; 3-6, 2-7 (→ demie 2). Un match sec par tour. */
+export const KO_ORDER: Array<[number, number]> = [
+  [1, 8],
+  [4, 5],
+  [3, 6],
+  [2, 7],
+]
+
+export interface Knockout8 {
+  qf: Tie[]
+  sf: Tie[]
+  final: Tie
+  third: Tie
+  champion?: string
+}
+
+/** Tableau de 8 (têtes de série dans l'ordre ; `undefined` tant qu'une place n'est pas connue). */
+export function knockout8(prefix: string, seeds: Array<string | undefined>, matches: XMatch[]): Knockout8 {
+  const seedOf = new Map(seeds.map((id, i) => [id, i + 1]))
+  const ordered = (x?: string, y?: string): [string | undefined, string | undefined] =>
+    x && y && (seedOf.get(y) ?? 99) < (seedOf.get(x) ?? 99) ? [y, x] : [x, y]
+  const qf = KO_ORDER.map(([a, b], i) => tieState(`${prefix}-QF${i + 1}`, seeds[a - 1], seeds[b - 1], matches))
+  const sf = [0, 1].map((i) => {
+    const [a, b] = ordered(qf[2 * i].winner, qf[2 * i + 1].winner)
+    return tieState(`${prefix}-SF${i + 1}`, a, b, matches)
+  })
+  const [fa, fb] = ordered(sf[0].winner, sf[1].winner)
+  const [ta, tb] = ordered(sf[0].loser, sf[1].loser)
+  const final = tieState(`${prefix}-F`, fa, fb, matches)
+  return { qf, sf, final, third: tieState(`${prefix}-3`, ta, tb, matches), champion: final.winner }
+}
+
+export interface ChallengersBracket extends Knockout8 {
+  /** Qualifiés d'office (E = 16 − C), dans l'ordre de la Survie. */
+  direct: string[]
+  /** Barrage : meilleur classé contre moins bien classé. */
+  barrage: Tie[]
+  ok: boolean
+}
+
+/** Challengers : barrage (C − 8 matchs) puis tableau de 8 (qualifiés d'office d'abord, puis vainqueurs du barrage). */
+export function challengersBracket(seeds: string[], matches: XMatch[]): ChallengersBracket {
+  const c = seeds.length
+  const ok = c >= 8 && c <= 16
+  const e = Math.max(0, 16 - c)
+  const direct = seeds.slice(0, Math.min(e, c))
+  const pool = ok ? seeds.slice(e, e + 2 * (c - 8)) : []
+  const barrage = Array.from({ length: pool.length / 2 }, (_, i) => tieState(`C-B${i + 1}`, pool[i], pool[pool.length - 1 - i], matches))
+  const qfSeeds = [...direct, ...barrage.map((t) => t.winner)]
+  return { ...knockout8('C', qfSeeds, matches), direct, barrage, ok }
 }

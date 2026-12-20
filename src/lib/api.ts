@@ -21,6 +21,7 @@ import type {
 } from './types'
 import type { WeekDraw } from './pairing'
 import type { NewXMatch } from './christmas'
+import type { SurvivalRow } from './survival'
 import type { ChesscomGame, ChesscomProfile, MatchChallenge } from './types'
 
 /* ----------------------------- Lectures ----------------------------- */
@@ -151,6 +152,11 @@ export async function markNotificationsRead() {
 
 /* ----------------------------- Admin ----------------------------- */
 
+/** Classement brut de la Survie (cœurs calculés côté serveur). */
+export async function fetchSurvivalTable(tournamentId: string): Promise<SurvivalRow[]> {
+  return unwrap(await supabase.rpc('survival_table', { p_tournament: tournamentId })) as SurvivalRow[]
+}
+
 export async function fetchTeams(tournamentId: string): Promise<Team[]> {
   return unwrap(await supabase.from('teams').select('*').eq('tournament_id', tournamentId).order('number'))
 }
@@ -177,6 +183,15 @@ export const admin = {
         p_challengers: challengers,
       }),
     ) as string
+  },
+  async startSurvival(tournamentId: string, startDate: string) {
+    return unwrap(await supabase.rpc('start_survival', { p_tournament: tournamentId, p_start_date: startDate })) as string
+  },
+  async addChristmasRound(weekId: string, round: number, playDate: string, matches: NewXMatch[], bye: string | null = null) {
+    unwrap(await supabase.rpc('add_christmas_round', { p_week: weekId, p_round: round, p_play_date: playDate, p_matches: matches, p_bye: bye }))
+  },
+  async assignChristmasGroups(tournamentId: string, kings: string[], challengers: string[]) {
+    unwrap(await supabase.rpc('assign_christmas_groups', { p_tournament: tournamentId, p_kings: kings, p_challengers: challengers }))
   },
   async startCrowns(tournamentId: string) {
     unwrap(await supabase.rpc('start_crowns', { p_tournament: tournamentId }))

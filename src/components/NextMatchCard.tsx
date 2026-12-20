@@ -4,6 +4,7 @@ import { ChallengeButton, ChallengeStatus } from './challenge'
 import { useChampionship } from '../state/championship'
 import type { MyGame } from './matches'
 import { Avatar, PieceColor, cx } from './ui'
+import { exploitPossible } from '../lib/survival'
 import { dayName, dayShort, ddmm } from '../lib/format'
 import { parseDay, toIsoDay } from '../lib/format'
 
@@ -58,7 +59,10 @@ export function NextMatchCard({ games, weekOpen }: { games: MyGame[]; weekOpen: 
             {participantById.get(next.opponentId)?.rating != null && (
               <span className="text-[12px] text-muted">Note {participantById.get(next.opponentId)?.rating}</span>
             )}
-            <span className="text-[12px] text-faint">Ronde {next.round.number}</span>
+            <span className="text-[12px] text-faint">{next.match.stage === 'survival' ? `Survie · tour ${next.round.number}` : `Ronde ${next.round.number}`}</span>
+            {exploitPossible(next.match, next.color === 'white' ? next.match.white_id : next.match.black_id) && (
+              <span className="rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-200">⚡ Exploit possible</span>
+            )}
           </div>
         </div>
       </Link>

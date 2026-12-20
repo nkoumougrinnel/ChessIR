@@ -1,63 +1,94 @@
-import { Crown, Gift, Swords, Ticket, Trophy, Zap } from 'lucide-react'
+import { Crown, Gift, HeartCrack, Swords, Ticket, Trophy, Zap } from 'lucide-react'
 import { useChampionship } from '../state/championship'
 import { useChristmas } from '../hooks/useChristmas'
-import { EVENT_NAME, type GroupCup, type Tie } from '../lib/christmas'
+import { useSurvival } from '../hooks/useSurvival'
+import { EVENT_NAME, type Tie } from '../lib/christmas'
 import { TICKETS, type CrownState } from '../lib/crowns'
+import { START_HEARTS } from '../lib/survival'
 import { EmptyState, Spinner, cx } from './ui'
 
-/** Onglet « Noël » du classement : Rois, Princes, Challengers, puis la Course aux Couronnes. */
+/** Cœurs restants : ❤️ pleins, 💔 perdus. */
+export function Hearts({ n, small = false }: { n: number; small?: boolean }) {
+  return (
+    <span className={cx('inline-flex shrink-0 gap-0.5', small ? 'text-[11px]' : 'text-[13px]')} aria-label={`${n} cœur${n > 1 ? 's' : ''} sur ${START_HEARTS}`}>
+      {Array.from({ length: START_HEARTS }, (_, i) => (
+        <span key={i} className={i < n ? '' : 'opacity-40 grayscale'}>
+          {i < n ? '❤️' : '💔'}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** Classement de la Survie (cœurs, statut, victoires, note gagnée). */
+export function SurvivalTable() {
+  const { nameOf } = useChampionship()
+  const sv = useSurvival()
+  if (sv.loading) return <Spinner />
+  return (
+    <ol className="rounded-xl bg-white/[0.03] text-[13px]">
+      {sv.ranking.map((r) => (
+        <li key={r.participant_id} className={cx('flex items-center gap-2 border-b border-white/[0.04] px-3 py-1.5 last:border-0', !r.alive && 'text-faint')}>
+          <span className="w-5 text-right text-faint">{r.rank}</span>
+          <span className="min-w-0 flex-1 truncate">{nameOf(r.participant_id)}</span>
+          {r.alive ? (
+            <Hearts n={r.hearts} />
+          ) : (
+            <span className="flex items-center gap-1 text-[11px]">
+              <HeartCrack size={13} /> tour {r.eliminated_round}
+            </span>
+          )}
+          <span className="w-9 text-right text-[12px]">{r.wins}V</span>
+          <span className={cx('w-11 text-right text-[12px]', r.rating_gain > 0 ? 'text-win' : r.rating_gain < 0 ? 'text-loss' : 'text-faint')}>
+            {r.rating_gain > 0 ? '+' : ''}
+            {r.rating_gain}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Onglet « Noël » du classement : la Survie, puis les tableaux et la Course aux Couronnes. */
 export function ChristmasTab() {
   const { nameOf, tournament } = useChampionship()
-  const { started, kingsCup, princesCup, cup, xmatches, crowns } = useChristmas()
+  const { started, groupsAssigned, kingsKo, cup, xmatches, crowns } = useChristmas()
+  const sv = useSurvival()
   const has = (key: string) => xmatches.some((m) => m.tieKey === key && m.stage !== 'tiebreak')
   if (!started) {
     return (
-      <EmptyState icon={Gift} title="Les Tournois de Noël arrivent">
-        Du 21 au 25 décembre, par note Chess IR : les 4 premiers jouent le Tournoi des Rois, les 4 suivants le Tournoi des Princes, les autres
-        la Coupe des Challengers.
+      <EmptyState icon={Gift} title="La Survie arrive">
+        Du 21 au 23 décembre : 6 tours, 3 cœurs chacun. Les 8 derniers debout deviennent les Rois.
       </EmptyState>
     )
   }
   const { clash } = crowns
   return (
     <div className="space-y-5">
-      {[kingsCup, princesCup].map((g) => (
-        <section key={g.event} className="card p-4">
-          <h2 className="mb-3 flex items-center gap-2 font-display text-[18px] font-semibold">
-            <Crown size={18} className={g.event === 'kings' ? 'text-gold-400' : 'text-gold-200'} /> {EVENT_NAME[g.event].cup}
-          </h2>
-          <GroupTableView cup={g} />
-          {has(g.final.key) && (
-            <div className="mt-3">
-              <Bracket title="Match pour la 3e place · 24 décembre" ties={[g.third]} />
-              <Bracket title="Finale · 25 décembre" ties={[g.final]} />
-            </div>
-          )}
-          {g.champion && (
-            <p className="flex items-center gap-2 rounded-xl bg-gold-400/15 px-3 py-2.5 text-[15px] font-semibold text-gold-200">
-              <Trophy size={18} /> {EVENT_NAME[g.event].champion} : {nameOf(g.champion)}
-            </p>
-          )}
-        </section>
-      ))}
-      <section className="card p-4">
-        <h2 className="mb-3 flex items-center gap-2 font-display text-[18px] font-semibold">
-          <Swords size={18} className="text-gold-400" /> Coupe des Challengers
-        </h2>
-        <ChallengersTableView />
-        {has('C-SF1') && (
-          <div className="mt-3">
-            <Bracket title="Demi-finales" ties={cup.semis} />
-            <Bracket title="Matchs de classement" ties={cup.placements} />
-          </div>
-        )}
-        {has('C-F') && <Bracket title="Finale · 25 décembre" ties={[cup.final]} />}
-        {cup.champion && (
-          <p className="flex items-center gap-2 rounded-xl bg-gold-400/15 px-3 py-2.5 text-[15px] font-semibold text-gold-200">
-            <Trophy size={18} /> Champion des Challengers : {nameOf(cup.champion)}
-          </p>
-        )}
-      </section>
+      {groupsAssigned && (
+        <>
+          <section className="card p-4">
+            <h2 className="mb-3 flex items-center gap-2 font-display text-[18px] font-semibold">
+              <Crown size={18} className="text-gold-400" /> Tournoi des Rois
+            </h2>
+            <Bracket title="Quarts · 24 décembre" ties={kingsKo.qf} />
+            {has('K-SF1') && <Bracket title="Demies · 24 au soir" ties={kingsKo.sf} />}
+            {has('K-F') && <Bracket title="Finale · 25 décembre" ties={[kingsKo.final]} />}
+            {has('K-3') && <Bracket title="3e place" ties={[kingsKo.third]} />}
+            {kingsKo.champion && <Winner label="Roi de Chess IR" name={nameOf(kingsKo.champion)} />}
+          </section>
+          <section className="card p-4">
+            <h2 className="mb-3 flex items-center gap-2 font-display text-[18px] font-semibold">
+              <Swords size={18} className="text-gold-400" /> Coupe des Challengers
+            </h2>
+            {cup.barrage.length > 0 && <Bracket title="Barrage · 24 au matin" ties={cup.barrage} />}
+            {has('C-QF1') && <Bracket title="Quarts · 24 au soir" ties={cup.qf} />}
+            {has('C-SF1') && <Bracket title="Demies · 25 au matin" ties={cup.sf} />}
+            {has('C-F') && <Bracket title="Finale · 25 au soir" ties={[cup.final]} />}
+            {cup.champion && <Winner label={EVENT_NAME.challengers.champion} name={nameOf(cup.champion)} />}
+          </section>
+        </>
+      )}
       {tournament?.phase === 'crowns' && (
         <section className="card p-4">
           <h2 className="mb-3 flex items-center gap-2 font-display text-[18px] font-semibold">
@@ -65,45 +96,28 @@ export function ChristmasTab() {
           </h2>
           <div className="space-y-4">
             <CrownRace state={crowns.kings} />
-            <CrownRace state={crowns.princes} />
             <CrownRace state={crowns.challengers} />
-            {clash.semi.legs.length > 0 && <Bracket title="Choc · demie Princes contre Challengers" ties={[clash.semi]} />}
-            {clash.final.legs.length > 0 && <Bracket title="Choc · finale contre le Roi" ties={[clash.final]} />}
-            {clash.winner && (
-              <p className="flex items-center gap-2 rounded-xl bg-gold-400/15 px-3 py-2.5 text-[15px] font-semibold text-gold-200">
-                <Trophy size={18} /> Vainqueur du Choc : {nameOf(clash.winner)}
-              </p>
-            )}
+            {clash.final.legs.length > 0 && <Bracket title="Choc des Couronnes · 31 décembre" ties={[clash.final]} />}
+            {clash.winner && <Winner label="Vainqueur du Choc" name={nameOf(clash.winner)} />}
           </div>
         </section>
       )}
-      <p className="-mt-2 text-center text-[11px] leading-relaxed text-faint">
-        Égalité en finale ou en 3e place : partie décisive en blitz le même jour ; si elle est nulle, le mieux classé l'emporte. Les parties
-        décisives ne comptent ni au classement ni dans la note.
-      </p>
+      <section className="card p-4">
+        <h2 className="mb-1 flex items-center gap-2 font-display text-[18px] font-semibold">❤️ La Survie</h2>
+        <p className="mb-3 text-[12px] text-faint">
+          {sv.lastRound === 0 ? 'Le tour 1 arrive.' : `Tour ${sv.lastRound}/6`} · défaite −1 cœur · ⚡ exploit (adversaire noté 300+ au-dessus) +1 cœur
+        </p>
+        <SurvivalTable />
+      </section>
     </div>
   )
 }
 
-/** Classement du mini-championnat des Rois ou des Princes. */
-export function GroupTableView({ cup }: { cup: GroupCup }) {
-  const { nameOf } = useChampionship()
+function Winner({ label, name }: { label: string; name: string }) {
   return (
-    <div>
-      <p className="mb-1.5 text-[12px] font-semibold tracking-wide text-faint uppercase">Mini-championnat · 21 → 23 décembre</p>
-      <ol className="rounded-xl bg-white/[0.03] text-[13px]">
-        {cup.table.map((r) => (
-          <li key={r.id} className={cx('flex items-center gap-2 border-b border-white/[0.04] px-3 py-1.5 last:border-0', r.rank <= 2 && cup.rrDone && 'text-gold-200')}>
-            <span className="w-5 text-right text-faint">{r.rank}</span>
-            <span className="min-w-0 flex-1 truncate">{nameOf(r.id)}</span>
-            <span className="w-16 text-right text-[12px] text-faint">
-              {r.wins}V {r.draws}N {r.losses}D
-            </span>
-            <span className="w-8 text-right font-semibold">{r.points}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
+    <p className="flex items-center gap-2 rounded-xl bg-gold-400/15 px-3 py-2.5 text-[15px] font-semibold text-gold-200">
+      <Trophy size={18} /> {label} : {name}
+    </p>
   )
 }
 
@@ -134,30 +148,6 @@ export function Bracket({ title, ties, busy, onTiebreak }: { title: string; ties
           </li>
         ))}
       </ul>
-    </div>
-  )
-}
-
-export function ChallengersTableView() {
-  const { nameOf } = useChampionship()
-  const { cup } = useChristmas()
-  return (
-    <div>
-      <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold tracking-wide text-faint uppercase">
-        <Gift size={13} /> Classement après les 3 tours (lun. → mer.)
-      </p>
-      <ol className="rounded-xl bg-white/[0.03] text-[13px]">
-        {cup.table.map((r) => (
-          <li key={r.id} className={cx('flex items-center gap-2 border-b border-white/[0.04] px-3 py-1.5 last:border-0', r.rank <= 4 && cup.swissDone && 'text-gold-200')}>
-            <span className="w-5 text-right text-faint">{r.rank}</span>
-            <span className="min-w-0 flex-1 truncate">{nameOf(r.id)}</span>
-            <span className="w-16 text-right text-[12px] text-faint">
-              {r.wins}V {r.draws}N {r.losses}D
-            </span>
-            <span className="w-8 text-right font-semibold">{r.points}</span>
-          </li>
-        ))}
-      </ol>
     </div>
   )
 }

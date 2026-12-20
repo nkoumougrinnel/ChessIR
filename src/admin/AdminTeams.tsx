@@ -12,17 +12,14 @@ import { RankBadge } from '../components/TeamsTab'
 /** Cotisation DECEMBER CROWN (FCFA) et répartition des prix (part de la cagnotte). */
 export const FEE_FCFA = 500
 export const PRIZES = [
-  { label: 'Porteur de la couronne des Rois (31/12)', share: 0.3 },
-  { label: 'Porteur de la couronne des Challengers (31/12)', share: 0.2 },
-  { label: 'Porteur de la couronne des Princes (31/12)', share: 0.1 },
-  { label: 'Choc · vainqueur de la demie Princes contre Challengers', share: 0.1 },
-  { label: 'Choc · vainqueur de la finale contre le Roi', share: 0.05 },
+  { label: 'Porteur de la couronne des Rois (31/12)', share: 0.4 },
+  { label: 'Porteur de la couronne des Challengers (31/12)', share: 0.25 },
 ]
 
 export const PHASES: Array<{ value: TournamentPhase; label: string; dates: string }> = [
   { value: 'qualifications', label: 'Qualifications', dates: '30/11 → 6/12' },
   { value: 'teams', label: 'La Guerre des Équipes', dates: '7/12 → 20/12' },
-  { value: 'christmas', label: 'Les Tournois de Noël', dates: '21/12 → 25/12' },
+  { value: 'christmas', label: 'La Survie et les tableaux de Noël', dates: '21/12 → 25/12' },
   { value: 'crowns', label: 'La Course aux Couronnes', dates: '26/12 → 31/12' },
 ]
 
@@ -108,11 +105,11 @@ function PhaseCard() {
       )}
       {next?.value === 'christmas' && (
         <p className="text-[13px] text-muted">
-          Après la semaine B, clôturez-la puis lancez les{' '}
+          Après la semaine B, clôturez-la puis lancez{' '}
           <Link to="/admin/noel" className="text-gold-300 underline">
-            Tournois de Noël
+            la Survie
           </Link>{' '}
-          (qualification automatique par note).
+          dans l'onglet Noël.
         </p>
       )}
       {next?.value === 'crowns' && <p className="text-[12px] text-faint">La Course aux Couronnes arrive dans une prochaine mise à jour.</p>}
@@ -347,8 +344,8 @@ function FeesCard() {
           </li>
         ))}
         <li className="flex justify-between gap-2 text-faint">
-          <span>Frais d'organisation · 25 %</span>
-          <span>{fmt(pot * 0.25)}</span>
+          <span>Organisation · 35 %</span>
+          <span>{fmt(pot * 0.35)}</span>
         </li>
       </ul>
       <ErrorBox>{error}</ErrorBox>

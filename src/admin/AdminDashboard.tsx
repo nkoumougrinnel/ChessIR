@@ -84,7 +84,7 @@ export default function AdminDashboard() {
       : tournament.phase === 'qualifications' && closedOf('swiss') > 0
         ? { title: 'Former les équipes', text: 'Les qualifications sont terminées : formez les 4 équipes par note, puis passez à la Guerre des Équipes.', to: '/admin/equipes', cta: 'Onglet Équipes', finish: false }
         : tournament.phase === 'teams' && closedOf('teams') >= 2
-          ? { title: 'Lancer les Tournois de Noël', text: 'La Guerre des Équipes est terminée : la qualification Rois / Challengers se fait par note.', to: '/admin/noel', cta: 'Onglet Noël', finish: false }
+          ? { title: 'Lancer la Survie', text: 'La Guerre des Équipes est terminée : clôturez la semaine B, puis lancez la Survie (6 tours, 3 cœurs) dans l\'onglet Noël.', to: '/admin/noel', cta: 'Onglet Noël', finish: false }
           : (tournament.phase === 'christmas' || tournament.phase === 'crowns') && closedOf('christmas') > 0
             ? { title: 'DECEMBER CROWN est terminé', text: 'Décernez les titres et badges (onglet Noël) avant de terminer le championnat.', to: '/admin/noel', cta: '', finish: true }
             : null
@@ -170,7 +170,7 @@ export default function AdminDashboard() {
             {tournament.phase === 'teams'
               ? 'Guerre des Équipes : chaque joueur affronte le joueur de même rang d\'une équipe adverse (couleurs inversées en semaine B).'
               : tournament.phase === 'christmas' || tournament.phase === 'crowns'
-                ? 'Les Tournois de Noël et la Course aux Couronnes se gèrent dans l\'onglet Noël.'
+                ? 'La Survie, les tableaux de Noël et la Course aux Couronnes se gèrent dans l\'onglet Noël.'
                 : weeks.length === 0
                   ? 'Tirage par note Chess IR : chacun affronte des adversaires de niveau proche. Prévisualisez, puis publiez : les joueurs seront notifiés.'
                   : 'La semaine précédente est clôturée. Prévisualisez le tirage par note, puis publiez-le.'}

@@ -1,48 +1,49 @@
 /**
  * DECEMBER CROWN — phase 4 : La Course aux Couronnes (module pur, testé).
  *
- * Journées de la semaine de Noël prolongée (1 = lundi 21/12) :
- *   6-7  sam. 26 / dim. 27 : manches à tickets des Challengers (éliminés, 2 rondes, note proche)
- *   8    lun. 28 : défis   Rois / Princes : 4e du tournoi      Challengers : tickets 5 puis 4
- *   9    mar. 29 : défis   Rois / Princes : 3e du tournoi      Challengers : tickets 3 puis 2
- *   10   mer. 30 : défis   Rois / Princes : finaliste battu    Challengers : ticket 1 puis finaliste battu
- *   11   jeu. 31 : revanche du champion du 25 (s'il a perdu sa couronne), puis le Choc des Couronnes :
- *                  demie porteur des Princes contre porteur des Challengers, puis le vainqueur contre le porteur des Rois.
- * Règles : file fixée le 26, jamais réinitialisée ; une seule chance par défieur, contre le porteur
- * du moment ; la couronne ne change de main que si le défieur GAGNE (nulle = le porteur la garde).
+ * Deux couronnes : Rois et Challengers (les vainqueurs des tableaux du 25).
+ * Rondes de la semaine de Noël (dates explicites, voir survival.ts) :
+ *   11-12 sam. 26 / dim. 27 : manches à tickets (éliminés de chaque tableau, 2 rondes, note proche)
+ *   13    lun. 28 : défis   Rois : ticket n°2        Challengers : tickets 5 puis 4
+ *   14    mar. 29 : défis   Rois : ticket n°1        Challengers : tickets 3 puis 2
+ *   15    mer. 30 : défis   Rois : finaliste battu   Challengers : ticket 1 puis finaliste battu
+ *   16    jeu. 31 : revanche du champion du 25 (s'il a perdu sa couronne), puis le Choc des Couronnes :
+ *                  porteur des Rois contre porteur des Challengers.
+ * Règles : file fixée après les tickets ; une seule chance par défieur, contre le porteur du moment ;
+ * la couronne ne change de main que si le défieur GAGNE (nulle = le porteur la garde).
  * Couleurs : le défieur a les Blancs ; le champion a les Blancs pour sa revanche ; Choc : tirage au sort.
+ * (« princes » reste dans les types pour l'historique ; ce format ne l'utilise plus.)
  */
 import { generateWeekDraw } from './pairing'
 import { tieState, type NewXMatch, type Tie, type XMatch } from './christmas'
 
 export type CrownEvent = 'kings' | 'princes' | 'challengers'
 
-export const TICKET_ROUNDS = [6, 7]
-export const REVENGE_ROUND = 11
-export const CLASH_ROUND = 11
-/** Seuls les Challengers ont des manches à tickets ; Rois et Princes défient dans l'ordre du classement final. */
-export const TICKETS: Record<CrownEvent, number> = { kings: 0, princes: 0, challengers: 5 }
+export const TICKET_ROUNDS = [11, 12]
+export const REVENGE_ROUND = 16
+export const CLASH_ROUND = 16
+export const TICKETS: Record<CrownEvent, number> = { kings: 2, princes: 0, challengers: 5 }
 
 /** Rang dans la file (du moins bien classé au mieux classé) et journée de chaque défi. */
 export const QUEUE_PLAN: Record<CrownEvent, Array<{ ticket: number | 'finalist'; round: number }>> = {
-  // Rois et Princes : « ticket » n = n-ième de la file fixe (4e, puis 3e du tournoi).
   kings: [
-    { ticket: 1, round: 8 },
-    { ticket: 2, round: 9 },
-    { ticket: 'finalist', round: 10 },
+    { ticket: 2, round: 13 },
+    { ticket: 1, round: 14 },
+    { ticket: 'finalist', round: 15 },
   ],
+  // Historique (format à trois niveaux) : file fixe 4e puis 3e.
   princes: [
-    { ticket: 1, round: 8 },
-    { ticket: 2, round: 9 },
-    { ticket: 'finalist', round: 10 },
+    { ticket: 1, round: 13 },
+    { ticket: 2, round: 14 },
+    { ticket: 'finalist', round: 15 },
   ],
   challengers: [
-    { ticket: 5, round: 8 },
-    { ticket: 4, round: 8 },
-    { ticket: 3, round: 9 },
-    { ticket: 2, round: 9 },
-    { ticket: 1, round: 10 },
-    { ticket: 'finalist', round: 10 },
+    { ticket: 5, round: 13 },
+    { ticket: 4, round: 13 },
+    { ticket: 3, round: 14 },
+    { ticket: 2, round: 14 },
+    { ticket: 1, round: 15 },
+    { ticket: 'finalist', round: 15 },
   ],
 }
 
@@ -135,7 +136,7 @@ export function crownState(
   const champion = final.winner
   const finalist = final.loser
   const eliminated = qualified.filter((id) => id !== champion && id !== finalist)
-  const grouped = event !== 'challengers'
+  const grouped = event === 'princes'
   const table = ticketTable(eliminated, matches, event, ratingOf)
   const ticketMatches = matches.filter((m) => m.event === event && m.stage === 'ticket')
   const ticketsPublished = grouped ? !!champion : ticketMatches.length > 0
@@ -225,18 +226,14 @@ function clashPair(key: string, x: string | undefined, y: string | undefined, ma
 }
 
 export interface Clash {
-  /** Demie : porteur des Princes contre porteur des Challengers (10 % de la cagnotte). */
-  semi: Tie
-  /** Finale : vainqueur de la demie contre porteur des Rois (5 %). */
+  /** Le Choc du 31 : porteur des Rois contre porteur des Challengers. */
   final: Tie
   winner?: string
 }
 
-/** Choc des Couronnes du 31 : le Roi attend le vainqueur de Princes contre Challengers. */
-export function clashState(kings: CrownState, princes: CrownState, challengers: CrownState, matches: XMatch[], ratingOf: Map<string, number>): Clash {
-  const semi = clashPair('CLASH-SF', princes.finalHolder, challengers.finalHolder, matches, ratingOf)
-  const final = clashPair('CLASH', kings.finalHolder, semi.winner, matches, ratingOf)
-  return { semi, final, winner: final.winner }
+export function clashState(kings: CrownState, challengers: CrownState, matches: XMatch[], ratingOf: Map<string, number>): Clash {
+  const final = clashPair('CLASH', kings.finalHolder, challengers.finalHolder, matches, ratingOf)
+  return { final, winner: final.winner }
 }
 
 export function clashMatch(tie: Tie, random: () => number = Math.random): NewXMatch | null {
@@ -255,15 +252,14 @@ export interface PendingAward {
   note: string
 }
 
-export function crownAwards(kings: CrownState, princes: CrownState, challengers: CrownState, clash: Clash): PendingAward[] {
+export function crownAwards(kings: CrownState, challengers: CrownState, clash: Clash): PendingAward[] {
   const out: PendingAward[] = []
   const push = (participantId: string | undefined, code: string, note: string) => participantId && out.push({ participantId, code, note })
   push(kings.champion, 'king_of_chessir', 'Vainqueur du Tournoi des Rois')
-  push(princes.champion, 'princes_champion', 'Vainqueur du Tournoi des Princes')
   push(challengers.champion, 'challengers_champion', 'Vainqueur de la Coupe des Challengers')
-  for (const s of [kings, princes, challengers]) {
-    const crown = s.event === 'kings' ? 'couronne des Rois' : s.event === 'princes' ? 'couronne des Princes' : 'couronne des Challengers'
-    if (s.event === 'challengers') for (const t of s.tickets) push(t, 'golden_ticket', `Ticket pour la ${crown}`)
+  for (const s of [kings, challengers]) {
+    const crown = s.event === 'kings' ? 'couronne des Rois' : 'couronne des Challengers'
+    for (const t of s.tickets) push(t, 'golden_ticket', `Ticket pour la ${crown}`)
     for (const step of s.steps) {
       if (step.outcome === 'taken') push(step.challenger, 'regicide', `A pris la ${crown}`)
       if (step.outcome === 'drawn') push(step.challenger, 'held_the_king', `Nulle contre le porteur de la ${crown}`)

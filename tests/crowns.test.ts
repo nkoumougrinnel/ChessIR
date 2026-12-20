@@ -25,7 +25,7 @@ describe('Course aux Couronnes', () => {
 
   it('tickets puis file : le n°2 défie en premier, le porteur ne change que sur une victoire du défieur', () => {
     let s = crownState('kings', kings, final, tickets, ratingOf, ['k4', 'k3'])
-    expect(s.tickets).toEqual(['k4', 'k3'])
+    expect(s.tickets).toEqual(['k3', 'k4'])
     expect(challengeMatch(s)).toMatchObject({ white: 'k4', black: 'k1', stage: 'challenge', tie_key: 'K-CH1' })
     // k4 fait nulle : k1 garde la couronne ; k3 gagne : il la prend.
     const ch = [m(8, 'k4', 'k1', 'draw', { stage: 'challenge', tieKey: 'K-CH1' }), m(9, 'k3', 'k1', 'white_win', { stage: 'challenge', tieKey: 'K-CH2' })]
@@ -40,9 +40,9 @@ describe('Course aux Couronnes', () => {
     s = crownState('kings', kings, final, all, ratingOf, ['k4', 'k3'])
     expect(s.finalHolder).toBe('k1')
     const empty = { ...s, event: 'challengers' as const, champion: undefined, tickets: [], steps: [], revenge: { needed: false, done: true } }
-    const awards = crownAwards(s, { ...empty, event: 'princes' }, empty, { semi: { key: 'CLASH-SF', scoreA: 0, scoreB: 0, status: 'waiting', legs: [] }, final: { key: 'CLASH', scoreA: 0, scoreB: 0, status: 'waiting', legs: [] } } as const)
+    const awards = crownAwards(s, empty, { final: { key: 'CLASH', scoreA: 0, scoreB: 0, status: 'waiting', legs: [] } } as const)
     const codes = awards.map((a) => `${a.participantId}:${a.code}`)
-    expect(codes).toEqual(expect.arrayContaining(['k1:king_of_chessir', 'k4:held_the_king', 'k3:regicide', 'k1:king_returns']))
+    expect(codes).toEqual(expect.arrayContaining(['k1:king_of_chessir', 'k3:golden_ticket', 'k4:held_the_king', 'k3:regicide', 'k1:king_returns']))
   })
 
   it('le champion qui garde sa couronne ne joue pas de revanche', () => {
@@ -52,27 +52,22 @@ describe('Course aux Couronnes', () => {
     expect(s.finalHolder).toBe('k1')
   })
 
-  it('Choc des Couronnes : demie Princes contre Challengers, puis le vainqueur contre le Roi', () => {
-    const notes = new Map([['k1', 1500], ['p1', 1000], ['c1', 600]])
+  it('Choc des Couronnes : porteur des Rois contre porteur des Challengers, couleurs au sort', () => {
+    const notes = new Map([['k1', 1500], ['c1', 600]])
     const k = { finalHolder: 'k1' } as never
-    const p = { finalHolder: 'p1' } as never
     const c = { finalHolder: 'c1' } as never
-    let clash = clashState(k, p, c, [], notes)
-    expect(clash.semi).toMatchObject({ key: 'CLASH-SF', a: 'p1', b: 'c1' })
-    expect(clash.final.b).toBeUndefined()
-    expect(clashMatch(clash.semi, () => 0.9)).toMatchObject({ white: 'c1', black: 'p1', event: 'clash', tie_key: 'CLASH-SF' })
-    const semi = m(11, 'c1', 'p1', 'white_win', { event: 'clash', stage: 'clash', tieKey: 'CLASH-SF' })
-    clash = clashState(k, p, c, [semi], notes)
+    const clash = clashState(k, c, [], notes)
     expect(clash.final).toMatchObject({ key: 'CLASH', a: 'k1', b: 'c1' })
-    const fin = m(11, 'k1', 'c1', 'black_win', { event: 'clash', stage: 'clash', tieKey: 'CLASH' })
-    expect(clashState(k, p, c, [semi, fin], notes).winner).toBe('c1')
+    expect(clashMatch(clash.final, () => 0.9)).toMatchObject({ white: 'c1', black: 'k1', event: 'clash', tie_key: 'CLASH' })
+    const fin = m(16, 'c1', 'k1', 'white_win', { event: 'clash', stage: 'clash', tieKey: 'CLASH' })
+    expect(clashState(k, c, [fin], notes).winner).toBe('c1')
   })
 
   it('Indéboulonnable : le champion résiste aux 3 défis', () => {
     const ch = [1, 2, 3].map((i) => m(7 + i, i === 3 ? 'k2' : i === 1 ? 'k4' : 'k3', 'k1', 'black_win', { stage: 'challenge', tieKey: `K-CH${i}` }))
     const s = crownState('kings', kings, final, [...tickets, ...ch], ratingOf, ['k4', 'k3'])
     const empty = { ...s, event: 'challengers' as const, champion: undefined, tickets: [], steps: [], revenge: { needed: false, done: true } }
-    const codes = crownAwards(s, { ...empty, event: 'princes' }, empty, { semi: { key: 'CLASH-SF', scoreA: 0, scoreB: 0, status: 'waiting', legs: [] }, final: { key: 'CLASH', scoreA: 0, scoreB: 0, status: 'waiting', legs: [] } } as const).map((a) => `${a.participantId}:${a.code}`)
+    const codes = crownAwards(s, empty, { final: { key: 'CLASH', scoreA: 0, scoreB: 0, status: 'waiting', legs: [] } } as const).map((a) => `${a.participantId}:${a.code}`)
     expect(codes).toContain('k1:unshakeable')
   })
 

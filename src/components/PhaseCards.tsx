@@ -4,6 +4,8 @@ import { ChevronRight, Crown, Gift, Shield, Swords, Ticket, Trophy, TrendingUp }
 import type { LucideIcon } from 'lucide-react'
 import { useChampionship } from '../state/championship'
 import { useChristmas } from '../hooks/useChristmas'
+import { useSurvival } from '../hooks/useSurvival'
+import { Hearts } from './Christmas'
 import { useTeamStandings } from './TeamsTab'
 import { CROWN_PHASES, countdownLabel, daysUntil, phaseIndex } from '../lib/phases'
 import { EVENT_NAME, type Tie } from '../lib/christmas'
@@ -141,8 +143,6 @@ function TeamsPhase() {
   )
 }
 
-const STAGE_NAME: Record<string, string> = { qf: 'quart de finale', sf: 'demi-finale', final: 'finale', semi: 'demi-finale', placement: 'match de classement' }
-
 function tieLine(tie: Tie, meId: string, nameOf: (id: string) => string, fmt: (n: number) => string) {
   const meA = tie.a === meId
   const opp = meA ? tie.b : tie.a
@@ -166,48 +166,52 @@ const fmtScore = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).
 
 function ChristmasPhase() {
   const { me, nameOf } = useChampionship()
-  const { kingsCup, princesCup, cup } = useChristmas()
+  const { groupsAssigned, kingsKo, cup } = useChristmas()
+  const sv = useSurvival()
   const id = me!.id
+  // La Survie (21 → 23) : cœurs et statut.
+  if (!groupsAssigned) {
+    const row = sv.ranking.find((r) => r.participant_id === id)
+    if (!row) return <Shell icon={Gift} kicker="La Survie" title="3 cœurs pour tenir jusqu’au mercredi" />
+    return row.alive ? (
+      <Shell icon={Gift} kicker={`La Survie · ${row.rank}e`} title={<Hearts n={row.hearts} />}>
+        {row.wins} victoire{row.wins > 1 ? 's' : ''} · les 8 derniers debout deviennent les Rois.
+      </Shell>
+    ) : (
+      <Shell icon={Gift} kicker="La Survie" title={`Éliminé au tour ${row.eliminated_round}`}>
+        Tu restes en course : Challengers jeudi et vendredi.
+      </Shell>
+    )
+  }
+  // Élimination directe (24 → 25).
   const ev = me!.christmas_event
-  if (ev === 'kings' || ev === 'princes') {
-    const g = ev === 'kings' ? kingsCup : princesCup
-    const name = EVENT_NAME[ev]
-    for (const [label, tie] of [['Finale', g.final], ['Match pour la 3e place', g.third]] as Array<[string, Tie]>) {
-      if (tie.a !== id && tie.b !== id) continue
-      if (label === 'Finale' && tie.winner === id) return <Shell icon={Trophy} kicker={name.cup} title={`👑 ${name.champion} !`} />
+  const ko = ev === 'kings' ? kingsKo : ev === 'challengers' ? cup : null
+  if (!ko) return null
+  const name = EVENT_NAME[ev as 'kings' | 'challengers']
+  const stages: Array<[string, Tie[]]> = [
+    ['Finale', [ko.final]],
+    ['3e place', [ko.third]],
+    ['Demi-finale', ko.sf],
+    ['Quart de finale', ko.qf],
+    ...(ev === 'challengers' ? ([['Barrage', cup.barrage]] as Array<[string, Tie[]]>) : []),
+  ]
+  for (const [label, ties] of stages) {
+    const tie = ties.find((t) => t.a === id || t.b === id)
+    if (!tie) continue
+    if (label === 'Finale' && tie.winner === id) return <Shell icon={Trophy} kicker={name.cup} title={`👑 ${name.champion} !`} />
+    if (tie.loser === id && label !== 'Finale' && label !== '3e place')
       return (
-        <Shell icon={Crown} kicker={`${name.cup} · 25 déc.`} title={label}>
-          {tieLine(tie, id, nameOf, fmtScore)}
+        <Shell icon={ev === 'kings' ? Crown : Swords} kicker={name.cup} title={`Éliminé en ${label.toLowerCase()}`}>
+          Rendez-vous le 26 : un ticket peut encore te mener à la couronne.
         </Shell>
       )
-    }
-    const row = g.table.find((r) => r.id === id)
     return (
-      <Shell icon={Crown} kicker={name.cup} title={row ? `${row.rank}e du mini-championnat · ${row.points} pts` : 'Qualifié'}>
-        Les 2 premiers jouent la finale le 25, les 2 autres la 3e place le 24.
+      <Shell icon={ev === 'kings' ? Crown : Swords} kicker={name.cup} title={label}>
+        {tieLine(tie, id, nameOf, fmtScore)}
       </Shell>
     )
   }
-  if (ev === 'challengers') {
-    const ko: Array<[string, Tie[]]> = [['final', [cup.final]], ['semi', cup.semis], ['placement', cup.placements]]
-    for (const [stage, ties] of ko) {
-      const tie = ties.find((t) => t.a === id || t.b === id)
-      if (!tie || !tie.legs.length) continue
-      if (stage === 'final' && tie.winner === id) return <Shell icon={Trophy} kicker="Coupe des Challengers" title="🏆 Champion des Challengers !" />
-      return (
-        <Shell icon={Swords} kicker="Coupe des Challengers" title={STAGE_NAME[stage].replace(/^./, (c) => c.toUpperCase())}>
-          {tieLine(tie, id, nameOf, fmtScore)}
-        </Shell>
-      )
-    }
-    const row = cup.table.find((r) => r.id === id)
-    return (
-      <Shell icon={Swords} kicker="Coupe des Challengers" title={row ? `${row.rank}e après ${row.wins + row.draws + row.losses} tour(s)` : 'Qualifié'}>
-        {row && `${row.points} pts · les 4 premiers jouent les demies le 24.`}
-      </Shell>
-    )
-  }
-  return <Shell icon={Gift} kicker="Tournois de Noël" title="Suis les tableaux en direct" />
+  return <Shell icon={ev === 'kings' ? Crown : Swords} kicker={name.cup} title="Qualifié" />
 }
 
 function CrownsPhase() {
@@ -215,16 +219,15 @@ function CrownsPhase() {
   const { crowns } = useChristmas()
   const id = me!.id
   if (crowns.clash.winner === id) return <Shell icon={Trophy} kicker="Choc des Couronnes" title="🔥 Vainqueur du Choc !" />
-  for (const [label, tie] of [['finale contre le Roi', crowns.clash.final], ['demie Princes contre Challengers', crowns.clash.semi]] as Array<[string, Tie]>) {
-    if (tie.a !== id && tie.b !== id) continue
+  const tie = crowns.clash.final
+  if (tie.a === id || tie.b === id)
     return (
-      <Shell icon={Crown} kicker={`Choc des Couronnes · ${label}`} title="Tu joues le Choc du 31">
+      <Shell icon={Crown} kicker="Choc des Couronnes · 31 déc." title="Tu joues le Choc du 31">
         {tieLine(tie, id, nameOf, fmtScore)}
       </Shell>
     )
-  }
   const ev = me!.christmas_event
-  const s = ev === 'kings' || ev === 'princes' || ev === 'challengers' ? crowns[ev] : null
+  const s = ev === 'kings' || ev === 'challengers' ? crowns[ev] : null
   if (!s) return null
   const crownName = EVENT_NAME[s.event].crown.toLowerCase()
   if (s.holder === id)
@@ -244,7 +247,7 @@ function CrownsPhase() {
     const row = s.table.find((r) => r.id === id)
     return (
       <Shell icon={Ticket} kicker="Manches à tickets · 26 et 27 déc." title={row ? `${row.rank}e · ${row.points} pts` : 'Gagne ton ticket'}>
-        Les 5 premiers gagnent un ticket pour défier le porteur.
+        Les {s.event === 'kings' ? 2 : 5} premiers gagnent un ticket pour défier le porteur.
       </Shell>
     )
   }
@@ -258,17 +261,15 @@ function CrownsPhase() {
 /** Palmarès de DECEMBER CROWN : affiché dès que le Choc du 31 est joué. */
 export function CrownPalmares() {
   const { nameOf, teams, avatarOf, profileOf } = useChampionship()
-  const { kingsCup, princesCup, cup, crowns } = useChristmas()
+  const { kingsKo, cup, crowns } = useChristmas()
   const { standings } = useTeamStandings()
   if (crowns.clash.final.status !== 'decided') return null
   const team = teams.find((t) => t.id === standings.find((s) => s.rank === 1 && s.played > 0)?.teamId)
   const rows: Array<{ icon: string; label: string; id?: string; text?: string }> = [
     { icon: '🔥', label: 'Vainqueur du Choc des Couronnes', id: crowns.clash.winner },
-    { icon: '👑', label: 'Roi de Chess IR', id: kingsCup.champion },
-    { icon: '🤴', label: 'Champion des Princes', id: princesCup.champion },
+    { icon: '👑', label: 'Roi de Chess IR', id: kingsKo.champion },
     { icon: '⚔️', label: 'Champion des Challengers', id: cup.champion },
     { icon: '🏰', label: 'Couronne des Rois au 31/12', id: crowns.kings.finalHolder },
-    { icon: '💠', label: 'Couronne des Princes au 31/12', id: crowns.princes.finalHolder },
     { icon: '🛡️', label: 'Couronne des Challengers au 31/12', id: crowns.challengers.finalHolder },
     { icon: '🏳️', label: 'Équipe championne', text: team?.name },
   ]

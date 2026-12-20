@@ -33,6 +33,7 @@ import {
 import { ChesscomMatchBlock, DeclarationMismatch } from '../components/chesscom'
 import { stageLabel } from '../lib/christmas'
 import { kFor, ratingStakes, signed } from '../lib/rating'
+import { exploitPossible } from '../lib/survival'
 import { ChallengeButton, ChallengeStatus } from '../components/challenge'
 import { useShareActions } from '../hooks/useShareActions'
 import { Avatar, EmptyState, ErrorBox, PageHeader, PageLoader, PieceColor, Spinner, StatusBadge, cx, useToast } from '../components/ui'
@@ -127,7 +128,17 @@ export default function MatchDetailPage() {
           />
           <p className="relative mb-4 text-center text-[13px] text-muted">
             Semaine {week.number} · {dayName(round.play_date)} {ddmm(round.play_date)} · Ronde {round.number}
-            {stageLabel(match) && <span className="mt-1 block font-semibold text-gold-300">{stageLabel(match)}</span>}
+            {stageLabel(match) && (
+              <span className="mt-1 block font-semibold text-gold-300">
+                {stageLabel(match)}
+                {match.stage === 'survival' && ` · tour ${round.number}`}
+              </span>
+            )}
+            {exploitPossible(match, me?.id) && (
+              <span className="mt-2 inline-block rounded-full bg-gold-400/15 px-3 py-1 text-[12px] font-semibold text-gold-200">
+                ⚡ Exploit possible : gagne et tu récupères un cœur
+              </span>
+            )}
           </p>
           <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <PlayerSide participantId={match.white_id} color="white" isMe={myColor === 'white'} />

@@ -7,6 +7,7 @@ import { Avatar, OutcomePill, PieceColor, StatusBadge, cx } from './ui'
 import type { Bye } from '../lib/types'
 import { GameLinkIcon } from './chesscom'
 import { stageLabel } from '../lib/christmas'
+import { exploitPossible } from '../lib/survival'
 
 export interface MyGame extends MatchView {
   color: 'white' | 'black'
@@ -72,7 +73,13 @@ export function WeekMatchCard({ game, index = 0 }: { game: MyGame; index?: numbe
           {dayName(round.play_date)} · Ronde {round.number}
           <span className="ml-2 text-[13px] font-normal text-faint">{ddmm(round.play_date)}</span>
           {today && <span className="ml-2 rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-200">Aujourd'hui</span>}
-          {stageLabel(match) && <span className="block text-[12px] font-medium text-gold-300">{stageLabel(match)}</span>}
+          {stageLabel(match) && (
+            <span className="block text-[12px] font-medium text-gold-300">
+              {stageLabel(match)}
+              {match.stage === 'survival' && ` · tour ${round.number}`}
+              {exploitPossible(match, game.color === 'white' ? match.white_id : match.black_id) && <span className="ml-1 inline-flex items-center rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-200">⚡ Exploit possible</span>}
+            </span>
+          )}
         </span>
         <ChevronRight size={18} className="text-faint" />
       </div>

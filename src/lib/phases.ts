@@ -34,11 +34,11 @@ export const CROWN_PHASES: PhaseInfo[] = [
   },
   {
     key: 'christmas',
-    label: 'Tournois de Noël',
+    label: 'La Survie de Noël',
     short: 'Noël',
     start: '2026-12-21',
     end: '2026-12-25',
-    pitch: 'Par note au 20/12 : les 4 premiers jouent le Tournoi des Rois, les 4 suivants le Tournoi des Princes, les autres la Coupe des Challengers. Finales le 25.',
+    pitch: 'La Survie : 6 tours, 3 cœurs chacun. Les 8 derniers debout deviennent les Rois, les autres jouent la Coupe des Challengers. Finales le 25.',
   },
   {
     key: 'crowns',
@@ -46,7 +46,7 @@ export const CROWN_PHASES: PhaseInfo[] = [
     short: 'Couronnes',
     start: '2026-12-26',
     end: '2026-12-31',
-    pitch: 'Les trois champions portent une couronne. Défie le porteur, prends-lui sa couronne. Le 31 : Princes contre Challengers, puis le vainqueur affronte le Roi.',
+    pitch: 'Le Roi et le Champion des Challengers portent une couronne. Gagne un ticket, défie le porteur, prends-la. Le 31 : le Choc entre les deux porteurs.',
   },
 ]
 

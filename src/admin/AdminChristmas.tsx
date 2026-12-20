@@ -1,39 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Crown, Play, Send, Swords, Trophy } from 'lucide-react'
-import { Bracket, ChallengersTableView, CrownRace, GroupTableView } from '../components/Christmas'
+import { Award, Crown, Play, RefreshCw, Send, Shuffle, Swords, Trophy, Zap } from 'lucide-react'
+import { Bracket, CrownRace, Hearts, SurvivalTable } from '../components/Christmas'
 import { useChampionship } from '../state/championship'
 import { useChristmas } from '../hooks/useChristmas'
+import { useSurvival } from '../hooks/useSurvival'
 import { admin } from '../lib/api'
-import {
-  challengersKnockout,
-  challengersSwiss,
-  EVENT_NAME,
-  groupRounds,
-  KINGS_COUNT,
-  PRINCES_COUNT,
-  qualify,
-  ROUND_OF,
-  tieMatches,
-  tiebreakMatch,
-  type ChristmasEvent,
-  type GroupCup,
-  type NewXMatch,
-  type Tie,
-} from '../lib/christmas'
-import {
-  challengeMatch,
-  christmasAwards,
-  clashMatch,
-  crownAwards,
-  loyalAwards,
-  revengeMatch,
-  ticketRounds,
-  CLASH_ROUND,
-  REVENGE_ROUND,
-  TICKET_ROUNDS,
-  type CrownState,
-} from '../lib/crowns'
+import { tieMatches, tiebreakMatch, type ChristmasEvent, type ChristmasStage, type NewXMatch, type Tie } from '../lib/christmas'
+import { challengeMatch, christmasAwards, clashMatch, crownAwards, loyalAwards, revengeMatch, ticketRounds, CLASH_ROUND, REVENGE_ROUND, TICKET_ROUNDS, type CrownState } from '../lib/crowns'
+import { drawSurvivalRound, exploitFor, repartition, roundDate, SURVIVAL_ROUNDS, type SurvivalDraw } from '../lib/survival'
 import { computeTeamStandings, teamEncounters } from '../lib/teams'
 import { ErrorBox, PageLoader, Spinner } from '../components/ui'
 import { AdminCard } from './AdminLayout'
@@ -51,7 +26,14 @@ export default function AdminChristmas() {
       </p>
     )
   }
-  return <div className="space-y-4">{xmas.started ? <Running /> : <Launch />}</div>
+  if (!xmas.started) return <SurvivalLaunch />
+  if (!xmas.groupsAssigned) return <SurvivalAdmin />
+  return (
+    <div className="space-y-4">
+      <KnockoutAdmin />
+      {xmas.kingsKo.champion && xmas.cup.champion && <CrownsAdmin />}
+    </div>
+  )
 }
 
 /** Action asynchrone avec état « occupé », erreur et rechargement. */
@@ -75,183 +57,270 @@ function useRunner() {
   return { busy, error, run }
 }
 
+/** Ajoute des matchs à une ronde de la semaine de Noël, à sa date. */
+function useAddRound() {
+  const { week } = useChristmas()
+  return (round: number, ms: NewXMatch[], bye: string | null = null) => admin.addChristmasRound(week!.id, round, roundDate(week!.start_date, round), ms, bye)
+}
+
 /* ----------------------------- Lancement ----------------------------- */
 
-function Launch() {
-  const { tournament, participants, activeWeek, nameOf } = useChampionship()
-  // DECEMBER CROWN : les Tournois de Noël commencent le lundi 21/12.
+function SurvivalLaunch() {
+  const { tournament, participants, activeWeek } = useChampionship()
   const [startDate, setStartDate] = useState(() => {
     const planned = CROWN_PHASES[2].start
     return isCrownEvent(tournament) && planned >= todayIso() ? planned : nextMonday()
   })
   const { busy, error, run } = useRunner()
-  const active = participants.filter((p) => p.status === 'active')
-  const rated = active.map((p) => ({ id: p.id, rating: p.rating ?? 0 }))
-  const q = qualify(rated)
-  const ratingOf = new Map(rated.map((p) => [p.id, p.rating]))
+  const n = participants.filter((p) => p.status === 'active').length
   const isMonday = parseDay(startDate).getDay() === 1
-
-  const launch = () =>
-    run('launch', async () => {
-      if (!window.confirm('Lancer les Tournois de Noël ? Les 3 journées des mini-championnats et des Challengers seront publiées.')) return
-      const weekId = await admin.startChristmas(tournament!.id, startDate, q.kings, q.princes, q.challengers)
-      const kings = groupRounds(q.kings, 'kings')
-      const princes = groupRounds(q.princes, 'princes')
-      const swiss = challengersSwiss(q.challengers.map((id) => ({ id, rating: ratingOf.get(id) ?? 0 })))
-      for (let r = 0; r < 3; r++) await admin.addChristmasMatches(weekId, r + 1, [...kings[r], ...princes[r], ...(swiss[r] ?? [])])
-    })
-
-  const ready = q.kings.length === KINGS_COUNT && q.princes.length === PRINCES_COUNT && q.challengers.length >= 2
-
   return (
-    <AdminCard title="Lancer les Tournois de Noël">
+    <AdminCard title="Lancer la semaine de Noël : la Survie">
       <p className="mb-3 text-[13px] text-muted">
-        Qualification par note Chess IR : les {KINGS_COUNT} premiers jouent le <strong className="text-ink">Tournoi des Rois</strong>, les{' '}
-        {PRINCES_COUNT} suivants le <strong className="text-ink">Tournoi des Princes</strong>, les autres la{' '}
-        <strong className="text-ink">Coupe des Challengers</strong>. Rois et Princes : mini-championnat (lun. → mer.), 3e place jeudi, finale
-        vendredi.
+        6 tours (2 par jour, du lundi au mercredi). Chaque joueur part avec 3 cœurs : une défaite en coûte un, un exploit (battre un joueur noté
+        300 points de plus) en rend un. Mercredi soir : 8 Rois, les autres Challengers. {n} joueur{n > 1 ? 's' : ''} actif{n > 1 ? 's' : ''}.
       </p>
       {activeWeek && <ErrorBox>Clôturez d'abord la semaine en cours (Semaines & tirage).</ErrorBox>}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <QualList title="Rois" icon={<Crown size={15} className="text-gold-400" />} ids={q.kings} nameOf={nameOf} ratingOf={ratingOf} />
-        <QualList title="Princes" icon={<Crown size={15} className="text-gold-200" />} ids={q.princes} nameOf={nameOf} ratingOf={ratingOf} />
-        <QualList title="Challengers" icon={<Swords size={15} className="text-gold-400" />} ids={q.challengers} nameOf={nameOf} ratingOf={ratingOf} />
-      </div>
-      <label className="mt-3 block">
+      <label className="block">
         <span className="label">Lundi de début</span>
         <input type="date" className="input w-auto" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
       </label>
       {!isMonday && <ErrorBox>La date choisie doit être un lundi.</ErrorBox>}
       <ErrorBox>{error}</ErrorBox>
-      <button className="btn-gold mt-3" disabled={busy !== null || !!activeWeek || !isMonday || !ready} onClick={() => void launch()}>
-        {busy ? <Spinner className="text-night-950" /> : <Play size={17} />} Lancer les Tournois de Noël
+      <button
+        className="btn-gold mt-3"
+        disabled={busy !== null || !!activeWeek || !isMonday}
+        onClick={() => void run('launch', async () => void (await admin.startSurvival(tournament!.id, startDate)))}
+      >
+        {busy ? <Spinner className="text-night-950" /> : <Play size={17} />} Lancer la Survie
       </button>
     </AdminCard>
   )
 }
 
-function QualList({ title, icon, ids, nameOf, ratingOf }: { title: string; icon: React.ReactNode; ids: string[]; nameOf: (id: string) => string; ratingOf: Map<string, number> }) {
+/* ----------------------------- La Survie ----------------------------- */
+
+function SurvivalAdmin() {
+  const { tournament, nameOf, participantById, matches, roundById } = useChampionship()
+  const sv = useSurvival()
+  const addRound = useAddRound()
+  const { busy, error, run } = useRunner()
+  const [seed, setSeed] = useState(() => Date.now())
+  const [preview, setPreview] = useState<SurvivalDraw | null>(null)
+  const [showSplit, setShowSplit] = useState(false)
+  if (sv.loading) return <PageLoader />
+
+  const heartsOf = new Map(sv.ranking.map((r) => [r.participant_id, r.hearts]))
+  const ratingNow = (id: string) => participantById.get(id)?.rating ?? 0
+  const pending = matches.filter((m) => m.stage === 'survival' && roundById.get(m.round_id)?.number === sv.lastRound && m.status !== 'validated' && m.status !== 'unplayed')
+  const canDraw = sv.nextRound <= SURVIVAL_ROUNDS && sv.lastSettled && sv.alive.length >= 2
+
+  const prepare = (s = seed) => {
+    setSeed(s)
+    setPreview(drawSurvivalRound(sv.alive.map((r) => ({ id: r.participant_id, hearts: r.hearts, rating: ratingNow(r.participant_id) })), sv.history, s))
+  }
+  const publish = () =>
+    run('publish', async () => {
+      if (!preview) return
+      const ms: NewXMatch[] = preview.pairings.map((p) => ({ white: p.white, black: p.black, event: 'survival', stage: 'survival' }))
+      await addRound(sv.nextRound, ms, preview.bye)
+      setPreview(null)
+    })
+
+  const split = repartition(sv.ranking)
+
   return (
-    <div className="rounded-xl bg-white/[0.03] p-3">
-      <p className="mb-2 flex items-center gap-1.5 font-display text-[15px] font-semibold">
-        {icon} {title} <span className="text-[12px] font-normal text-faint">· {ids.length}</span>
-      </p>
-      <ol className="space-y-0.5 text-[13px]">
-        {ids.map((id, i) => (
-          <li key={id} className="flex gap-2">
-            <span className="w-5 text-right text-faint">{i + 1}</span>
-            <span className="min-w-0 flex-1 truncate">{nameOf(id)}</span>
-            <span className="text-[12px] text-faint">{ratingOf.get(id)}</span>
-          </li>
-        ))}
-      </ol>
+    <div className="space-y-4">
+      <AdminCard title={`La Survie · ${sv.lastRound === 0 ? 'aucun tour joué' : `tour ${sv.lastRound}/${SURVIVAL_ROUNDS}`}`}>
+        <SurvivalTable />
+      </AdminCard>
+
+      <AdminCard title={sv.nextRound <= SURVIVAL_ROUNDS ? `Tour ${sv.nextRound}` : 'Tours terminés'}>
+        {!sv.lastSettled && (
+          <p className="mb-3 rounded-xl bg-warn/10 px-3 py-2 text-[13px] text-warn">
+            Tour {sv.lastRound} : {pending.length} match{pending.length > 1 ? 's' : ''} à régler (valider, ou trancher dans Matchs) avant le tirage suivant.
+          </p>
+        )}
+        {canDraw && !preview && (
+          <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => prepare()}>
+            <Shuffle size={16} /> Préparer le tour {sv.nextRound} ({sv.alive.length} en vie)
+          </button>
+        )}
+        {preview && (
+          <>
+            <ul className="mb-3 space-y-1.5">
+              {preview.pairings.map((p) => {
+                const xw = exploitFor(ratingNow(p.white), ratingNow(p.black))
+                const xb = exploitFor(ratingNow(p.black), ratingNow(p.white))
+                return (
+                  <li key={p.white} className="flex items-center gap-2 rounded-xl bg-white/[0.03] px-3 py-2 text-[13px]">
+                    <span className="min-w-0 flex-1 truncate">
+                      ⚪ {nameOf(p.white)} <Hearts n={heartsOf.get(p.white) ?? 3} small /> {xw && <Zap size={12} className="inline text-gold-300" />}
+                    </span>
+                    <span className="text-faint">contre</span>
+                    <span className="min-w-0 flex-1 truncate text-right">
+                      {xb && <Zap size={12} className="inline text-gold-300" />} <Hearts n={heartsOf.get(p.black) ?? 3} small /> {nameOf(p.black)} ⚫
+                    </span>
+                  </li>
+                )
+              })}
+              {preview.bye && <li className="px-3 text-[12px] text-faint">Exempt : {nameOf(preview.bye)} (aucun cœur perdu)</li>}
+            </ul>
+            {preview.rematches.length > 0 && <p className="mb-2 text-[12px] text-warn">Rematch inévitable : {preview.rematches.map(([a, b]) => `${nameOf(a)} – ${nameOf(b)}`).join(', ')}</p>}
+            {preview.toughDoubles.length > 0 && (
+              <p className="mb-2 text-[12px] text-warn">
+                Inévitable : 2e adversaire noté 300+ au-dessus aujourd'hui pour {preview.toughDoubles.map(nameOf).join(', ')}. Essayez « Nouveau tirage ».
+              </p>
+            )}
+            <div className="flex gap-2">
+              <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => void publish()}>
+                {busy === 'publish' ? <Spinner className="text-night-950" /> : <Send size={16} />} Publier le tour {sv.nextRound}
+              </button>
+              <button className="btn-ghost text-[14px]" disabled={busy !== null} onClick={() => prepare(seed + 1)}>
+                <RefreshCw size={15} /> Nouveau tirage
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] text-faint">
+              {roundDate(sv.week!.start_date, sv.nextRound).split('-').reverse().slice(0, 2).join('/')} · ⚡ = exploit possible (adversaire noté 300+ au-dessus)
+            </p>
+          </>
+        )}
+        {sv.nextRound > SURVIVAL_ROUNDS && sv.lastSettled && <p className="text-[13px] text-muted">Les 6 tours sont joués : passez à la répartition.</p>}
+      </AdminCard>
+
+      <AdminCard title="Répartition : 8 Rois, les autres Challengers">
+        {!showSplit ? (
+          <>
+            <p className="mb-3 text-[13px] text-muted">
+              Après le dernier tour (ou plus tôt, s'il ne reste que 8 survivants). Les groupes sont calculés à partir du classement de la Survie
+              au moment du clic.
+            </p>
+            <button className="btn-ghost text-[14px]" disabled={!sv.lastSettled || sv.lastRound === 0} onClick={() => setShowSplit(true)}>
+              <Crown size={16} className="text-gold-400" /> Préparer la répartition
+            </button>
+          </>
+        ) : !split.ok ? (
+          <ErrorBox>{split.error}</ErrorBox>
+        ) : (
+          <>
+            <p className="mb-3 text-[13px] text-muted">
+              N = {split.n} · Challengers C = {split.challengers.length} · qualifiés d'office E = {split.direct.length} · barrage B = {split.barrage.length * 2}{' '}
+              joueurs ({split.barrage.length} match{split.barrage.length > 1 ? 's' : ''})
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl bg-white/[0.03] p-3">
+                <p className="mb-2 flex items-center gap-1.5 font-display text-[15px] font-semibold">
+                  <Crown size={15} className="text-gold-400" /> Rois
+                </p>
+                <ol className="space-y-0.5 text-[13px]">
+                  {split.kings.map((id, i) => (
+                    <li key={id}>
+                      {i + 1}. {nameOf(id)} {split.rescued.includes(id) && <span className="text-[11px] text-gold-300">repêché</span>}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="rounded-xl bg-white/[0.03] p-3">
+                <p className="mb-2 flex items-center gap-1.5 font-display text-[15px] font-semibold">
+                  <Swords size={15} className="text-gold-400" /> Challengers
+                </p>
+                <p className="text-[12px] text-faint">Qualifiés d'office</p>
+                <ol className="mb-2 text-[13px]">
+                  {split.direct.map((id) => (
+                    <li key={id}>{nameOf(id)}</li>
+                  ))}
+                  {split.direct.length === 0 && <li className="text-faint">aucun</li>}
+                </ol>
+                <p className="text-[12px] text-faint">Barrage</p>
+                <ul className="text-[13px]">
+                  {split.barrage.map(([a, b]) => (
+                    <li key={a}>
+                      {nameOf(a)} <span className="text-faint">contre</span> {nameOf(b)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                className="btn-gold text-[14px]"
+                disabled={busy !== null}
+                onClick={() => {
+                  if (!window.confirm('Valider la répartition ? La Survie sera terminée.')) return
+                  void run('split', () => admin.assignChristmasGroups(tournament!.id, split.kings, split.challengers))
+                }}
+              >
+                {busy === 'split' ? <Spinner className="text-night-950" /> : <Crown size={16} />} Valider la répartition
+              </button>
+              <button className="btn-ghost text-[14px]" onClick={() => setShowSplit(false)}>
+                Fermer
+              </button>
+            </div>
+          </>
+        )}
+      </AdminCard>
+      <ErrorBox>{error}</ErrorBox>
     </div>
   )
 }
 
-/* ----------------------------- En cours ----------------------------- */
+/* ----------------------------- Élimination directe ----------------------------- */
 
-function Running() {
-  const { week, kingsCup, princesCup, cup, xmatches } = useChristmas()
+function KnockoutAdmin() {
+  const { kingsKo, cup, xmatches } = useChristmas()
+  const addRound = useAddRound()
   const { busy, error, run } = useRunner()
+  const [withThird, setWithThird] = useState(true)
   const has = (key: string) => xmatches.some((m) => m.tieKey === key && m.stage !== 'tiebreak')
-  const add = (round: number, ms: NewXMatch[]) => admin.addChristmasMatches(week!.id, round, ms)
-  const addTiebreak = (tie: Tie, event: ChristmasEvent, stage: string) =>
-    run(`tb-${tie.key}`, async () => {
-      const m = tiebreakMatch(tie, event)
-      if (m) await add(ROUND_OF[stage] ?? 5, [m])
+  const decided = (ties: Tie[]) => ties.length > 0 && ties.every((t) => t.status === 'decided')
+  const ko = (ties: Tie[], event: ChristmasEvent, stage: ChristmasStage) => ties.flatMap((t) => tieMatches(t, event, stage, false))
+  const tiebreak = (t: Tie, event: ChristmasEvent) =>
+    void run(`tb-${t.key}`, async () => {
+      const m = tiebreakMatch(t, event)
+      if (m) await addRound(t.legs[0]?.round ?? 10, [m])
     })
-  const semisDone = cup.semis.every((t) => t.status === 'decided')
-  const knockout = challengersKnockout(cup.table)
+
+  const step = (key: string, label: string, ready: boolean, fn: () => Promise<void>, shown: boolean) =>
+    shown && (
+      <button key={key} className="btn-gold mb-2 w-full text-[14px]" disabled={!ready || busy !== null} onClick={() => void run(key, fn)}>
+        {busy === key ? <Spinner className="text-night-950" /> : <Send size={16} />} {label}
+      </button>
+    )
 
   return (
     <>
-      {week?.status === 'closed' && <p className="card px-4 py-3 text-[13px] text-muted">La semaine de Noël est clôturée.</p>}
-      {[kingsCup, princesCup].map((g) => (
-        <GroupAdmin key={g.event} cup={g} busy={busy} has={has} run={run} add={add} onTiebreak={(t, e, s) => void addTiebreak(t, e, s)} />
-      ))}
+      <AdminCard title="À publier">
+        {step('r7', 'Jeu. matin : quarts des Rois et barrage des Challengers', true, () => addRound(7, [...ko(kingsKo.qf, 'kings', 'qf'), ...ko(cup.barrage, 'challengers', 'barrage')]), !has('K-QF1'))}
+        {step('k-sf', 'Jeu. soir : demies des Rois', decided(kingsKo.qf), () => addRound(8, ko(kingsKo.sf, 'kings', 'sf')), has('K-QF1') && !has('K-SF1'))}
+        {step('c-qf', 'Jeu. soir : quarts des Challengers', cup.barrage.length === 0 || decided(cup.barrage), () => addRound(8, ko(cup.qf, 'challengers', 'qf')), has('K-QF1') && !has('C-QF1'))}
+        {step('c-sf', 'Ven. matin : demies des Challengers', decided(cup.qf), () => addRound(9, ko(cup.sf, 'challengers', 'sf')), has('C-QF1') && !has('C-SF1'))}
+        {step('k-f', `Ven. soir : finale des Rois${withThird ? ' et 3e place' : ''}`, decided(kingsKo.sf), () => addRound(10, [...ko([kingsKo.final], 'kings', 'final'), ...(withThird ? ko([kingsKo.third], 'kings', 'third') : [])]), has('K-SF1') && !has('K-F'))}
+        {has('K-SF1') && !has('K-F') && (
+          <label className="mb-2 flex items-center gap-2 text-[13px] text-muted">
+            <input type="checkbox" checked={withThird} onChange={(e) => setWithThird(e.target.checked)} /> Avec le match pour la 3e place des Rois
+          </label>
+        )}
+        {step('c-f', 'Ven. soir : finale des Challengers', decided(cup.sf), () => addRound(10, ko([cup.final], 'challengers', 'final')), has('C-SF1') && !has('C-F'))}
+        <p className="text-[11px] text-faint">Un match sec par tour ; en cas de nulle, créez la partie de départage depuis le tableau ci-dessous.</p>
+      </AdminCard>
+
+      <AdminCard title="Tournoi des Rois">
+        <Bracket title="Quarts · jeu." ties={kingsKo.qf} busy={busy} onTiebreak={(t) => tiebreak(t, 'kings')} />
+        {has('K-SF1') && <Bracket title="Demies · jeu. soir" ties={kingsKo.sf} busy={busy} onTiebreak={(t) => tiebreak(t, 'kings')} />}
+        {has('K-F') && <Bracket title="Finale · ven. 25" ties={[kingsKo.final]} busy={busy} onTiebreak={(t) => tiebreak(t, 'kings')} />}
+        {has('K-3') && <Bracket title="3e place · ven. 25" ties={[kingsKo.third]} busy={busy} onTiebreak={(t) => tiebreak(t, 'kings')} />}
+        {kingsKo.champion && <Champion label="Roi de Chess IR" id={kingsKo.champion} />}
+      </AdminCard>
 
       <AdminCard title="Coupe des Challengers">
-        <ChallengersTableView />
-        {!has('C-SF1') && (
-          <button
-            className="btn-gold my-3 text-[14px]"
-            disabled={!cup.swissDone || busy !== null}
-            onClick={() =>
-              void run('c-ko', () =>
-                add(4, [
-                  ...knockout.semis.flatMap((t) => tieMatches(t, 'challengers', 'semi', false)),
-                  ...knockout.placements.flatMap((t) => tieMatches(t, 'challengers', 'placement', false)),
-                ]),
-              )
-            }
-          >
-            <Send size={16} /> Publier demies et matchs de classement (jeu.)
-          </button>
-        )}
-        {has('C-SF1') && <Bracket title="Demi-finales · jeu." ties={cup.semis} busy={busy} onTiebreak={(t) => void addTiebreak(t, 'challengers', 'semi')} />}
-        {has('C-SF1') && <Bracket title="Matchs de classement · jeu." ties={cup.placements} busy={busy} />}
-        {has('C-SF1') && !has('C-F') && (
-          <button
-            className="btn-gold mb-3 text-[14px]"
-            disabled={!semisDone || busy !== null}
-            onClick={() => void run('c-f', () => add(5, tieMatches(cup.final, 'challengers', 'final', false)))}
-          >
-            <Send size={16} /> Publier la finale (ven.)
-          </button>
-        )}
-        {has('C-F') && <Bracket title="Finale · ven." ties={[cup.final]} busy={busy} onTiebreak={(t) => void addTiebreak(t, 'challengers', 'final')} />}
+        {cup.barrage.length > 0 && <Bracket title="Barrage · jeu. matin" ties={cup.barrage} busy={busy} onTiebreak={(t) => tiebreak(t, 'challengers')} />}
+        <Bracket title="Quarts · jeu. soir" ties={cup.qf} busy={busy} onTiebreak={(t) => tiebreak(t, 'challengers')} />
+        {has('C-SF1') && <Bracket title="Demies · ven. matin" ties={cup.sf} busy={busy} onTiebreak={(t) => tiebreak(t, 'challengers')} />}
+        {has('C-F') && <Bracket title="Finale · ven. 25" ties={[cup.final]} busy={busy} onTiebreak={(t) => tiebreak(t, 'challengers')} />}
         {cup.champion && <Champion label="Champion des Challengers" id={cup.champion} />}
       </AdminCard>
       <ErrorBox>{error}</ErrorBox>
-      {kingsCup.champion && princesCup.champion && cup.champion && <CrownsAdmin />}
     </>
-  )
-}
-
-/** Rois ou Princes : mini-championnat, puis 3e place (jeu.) et finale (ven.). */
-function GroupAdmin({
-  cup,
-  busy,
-  has,
-  run,
-  add,
-  onTiebreak,
-}: {
-  cup: GroupCup
-  busy: string | null
-  has: (key: string) => boolean
-  run: (key: string, fn: () => Promise<void>) => Promise<void>
-  add: (round: number, ms: NewXMatch[]) => Promise<void>
-  onTiebreak: (t: Tie, event: ChristmasEvent, stage: string) => void
-}) {
-  const name = EVENT_NAME[cup.event]
-  const published = has(cup.final.key)
-  return (
-    <AdminCard title={name.cup}>
-      <GroupTableView cup={cup} />
-      {!published && (
-        <button
-          className="btn-gold my-3 text-[14px]"
-          disabled={!cup.rrDone || busy !== null}
-          onClick={() =>
-            void run(`${cup.event}-f`, async () => {
-              await add(4, tieMatches(cup.third, cup.event, 'third', false))
-              await add(5, tieMatches(cup.final, cup.event, 'final', false))
-            })
-          }
-        >
-          <Send size={16} /> Publier la 3e place (jeu.) et la finale (ven.)
-        </button>
-      )}
-      {published && (
-        <div className="mt-3">
-          <Bracket title="Match pour la 3e place · jeu." ties={[cup.third]} busy={busy} onTiebreak={(t) => onTiebreak(t, cup.event, 'third')} />
-          <Bracket title="Finale · ven." ties={[cup.final]} busy={busy} onTiebreak={(t) => onTiebreak(t, cup.event, 'final')} />
-        </div>
-      )}
-      {cup.champion && <Champion label={name.champion} id={cup.champion} />}
-    </AdminCard>
   )
 }
 
@@ -259,20 +328,21 @@ function GroupAdmin({
 
 function CrownsAdmin() {
   const { tournament, teams, participants, matches, rounds, weeks } = useChampionship()
-  const { week, crowns, ratingOf, kingsCup, princesCup, cup } = useChristmas()
+  const { week, crowns, ratingOf, kingsKo, cup } = useChristmas()
+  const addRound = useAddRound()
   const { busy, error, run } = useRunner()
   const [info, setInfo] = useState<string | null>(null)
   const started = tournament?.phase === 'crowns'
-  const add = (round: number, ms: NewXMatch[]) => admin.addChristmasMatches(week!.id, round, ms)
   const { clash } = crowns
 
   const launch = () =>
     run('launch', async () => {
-      if (!window.confirm('Lancer la Course aux Couronnes ? Les 2 manches à tickets des Challengers (sam. 26 et dim. 27) seront publiées.')) return
+      if (!window.confirm('Lancer la Course aux Couronnes ? Les 2 manches à tickets (sam. 26 et dim. 27) seront publiées.')) return
       await admin.startCrowns(tournament!.id)
-      const s = crowns.challengers
-      const r = ticketRounds(s.eliminated.map((id) => ({ id, rating: ratingOf.get(id) ?? 0 })), 'challengers')
-      for (let i = 0; i < TICKET_ROUNDS.length; i++) await add(TICKET_ROUNDS[i], r[i] ?? [])
+      for (const s of [crowns.kings, crowns.challengers]) {
+        const r = ticketRounds(s.eliminated.map((id) => ({ id, rating: ratingOf.get(id) ?? 0 })), s.event)
+        for (let i = 0; i < TICKET_ROUNDS.length; i++) if (r[i]?.length) await addRound(TICKET_ROUNDS[i], r[i])
+      }
     })
 
   /** Équipe championne : membres de l'équipe en tête de la Guerre des Équipes. */
@@ -292,9 +362,8 @@ function CrownsAdmin() {
       setInfo(null)
       const ended = clash.final.status === 'decided'
       const list = [
-        ...crownAwards(crowns.kings, crowns.princes, crowns.challengers, clash),
-        ...christmasAwards([kingsCup.final, princesCup.final, cup.final], [...cup.semis]),
-        // Fidélité : seulement une fois tout terminé (après le Choc du 31).
+        ...crownAwards(crowns.kings, crowns.challengers, clash),
+        ...christmasAwards([kingsKo.final, cup.final], [...kingsKo.qf, ...kingsKo.sf, ...cup.barrage, ...cup.qf, ...cup.sf]),
         ...(ended
           ? loyalAwards(
               matches.filter((m) => m.tournament_id === tournament!.id).map((m) => ({ white: m.white_id, black: m.black_id, status: m.status })),
@@ -316,9 +385,9 @@ function CrownsAdmin() {
     })
 
   const clashTb = (t: Tie) =>
-    run(`tb-${t.key}`, async () => {
+    void run(`tb-${t.key}`, async () => {
       const m = tiebreakMatch(t, 'clash')
-      if (m) await add(CLASH_ROUND, [m])
+      if (m) await addRound(CLASH_ROUND, [m])
     })
 
   return (
@@ -326,8 +395,8 @@ function CrownsAdmin() {
       {!started ? (
         <>
           <p className="mb-3 text-[13px] text-muted">
-            Les trois champions portent une couronne. Rois et Princes : le 4e, puis le 3e, puis le finaliste défient le porteur (28 → 30).
-            Challengers : 2 manches à tickets (26-27), 5 tickets, puis la file des défis.
+            Le Roi et le Champion des Challengers portent une couronne. Les éliminés de chaque tableau jouent 2 manches à tickets (26-27), puis
+            chaque ticket défie le porteur du moment (28 → 30). Le 31 : revanches éventuelles, puis le Choc.
           </p>
           <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => void launch()}>
             {busy === 'launch' ? <Spinner className="text-night-950" /> : <Crown size={16} />} Lancer la Course aux Couronnes
@@ -335,51 +404,31 @@ function CrownsAdmin() {
         </>
       ) : (
         <>
-          {[crowns.kings, crowns.princes, crowns.challengers].map((s) => (
+          {[crowns.kings, crowns.challengers].map((s) => (
             <div key={s.event} className="mb-4">
               <CrownRace state={s} />
-              <CrownActions state={s} busy={busy} onPublish={(key, round, m) => void run(key, () => add(round, [m]))} />
+              <CrownActions state={s} busy={busy} onPublish={(key, round, m) => void run(key, () => addRound(round, [m]))} />
             </div>
           ))}
-
           <p className="mb-1.5 text-[12px] font-semibold tracking-wide text-faint uppercase">Choc des Couronnes · jeu. 31</p>
-          {clash.semi.legs.length > 0 ? (
-            <Bracket title="Demie : Princes contre Challengers (10 %)" ties={[clash.semi]} busy={busy} onTiebreak={(t) => void clashTb(t)} />
+          {clash.final.legs.length > 0 ? (
+            <Bracket title="Rois contre Challengers" ties={[clash.final]} busy={busy} onTiebreak={clashTb} />
           ) : (
             <button
               className="btn-gold mb-3 text-[14px]"
-              disabled={busy !== null || !crowns.princes.finalHolder || !crowns.challengers.finalHolder}
+              disabled={busy !== null || !crowns.kings.finalHolder || !crowns.challengers.finalHolder}
               onClick={() => {
-                const m = clashMatch(clash.semi)
-                if (m) void run('clash-sf', () => add(CLASH_ROUND, [m]))
+                const m = clashMatch(clash.final)
+                if (m) void run('clash', () => addRound(CLASH_ROUND, [m]))
               }}
             >
-              <Send size={16} /> Publier la demie : Princes contre Challengers
+              <Send size={16} /> Publier le Choc des Couronnes
             </button>
-          )}
-          {clash.final.legs.length > 0 ? (
-            <Bracket title="Finale contre le Roi (5 %)" ties={[clash.final]} busy={busy} onTiebreak={(t) => void clashTb(t)} />
-          ) : (
-            clash.semi.status === 'decided' && (
-              <button
-                className="btn-gold mb-3 text-[14px]"
-                disabled={busy !== null || !crowns.kings.finalHolder}
-                onClick={() => {
-                  const m = clashMatch(clash.final)
-                  if (m) void run('clash-f', () => add(CLASH_ROUND, [m]))
-                }}
-              >
-                <Send size={16} /> Publier la finale contre le Roi
-              </button>
-            )
           )}
           {clash.winner && <Champion label="Vainqueur du Choc des Couronnes" id={clash.winner} />}
           <button className="btn-ghost mt-3 text-[14px]" disabled={busy !== null} onClick={() => void award()}>
             {busy === 'award' ? <Spinner className="size-4" /> : <Award size={16} className="text-gold-400" />} Décerner les titres et badges
           </button>
-          <p className="mt-1 text-[11px] text-faint">
-            Sans risque de doublon : à relancer après chaque étape (défis, Choc). Inclut l'équipe championne.
-          </p>
           {info && <p className="mt-2 text-[13px] text-emerald-300">{info}</p>}
         </>
       )}
@@ -388,7 +437,7 @@ function CrownsAdmin() {
   )
 }
 
-const DAY: Record<number, string> = { 8: 'lun. 28', 9: 'mar. 29', 10: 'mer. 30', 11: 'jeu. 31' }
+const DAY: Record<number, string> = { 13: 'lun. 28', 14: 'mar. 29', 15: 'mer. 30', 16: 'jeu. 31' }
 
 function CrownActions({ state, busy, onPublish }: { state: CrownState; busy: string | null; onPublish: (key: string, round: number, m: NewXMatch) => void }) {
   const { nameOf } = useChampionship()

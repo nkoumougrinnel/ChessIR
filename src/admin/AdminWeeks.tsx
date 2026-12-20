@@ -39,7 +39,7 @@ export default function AdminWeeks() {
         </p>
       ) : tournament.phase === 'christmas' || tournament.phase === 'crowns' ? (
         <p className="card px-4 py-4 text-[14px] text-muted">
-          Les Tournois de Noël se gèrent dans l'onglet <Link to="/admin/noel" className="text-gold-300 underline">Noël</Link>.
+          La Survie et les tableaux de Noël se gèrent dans l'onglet <Link to="/admin/noel" className="text-gold-300 underline">Noël</Link>.
         </p>
       ) : (
         <NewDraw />
@@ -346,7 +346,7 @@ function TeamDraw() {
   if (teamWeeks >= 2) {
     return (
       <AdminCard title="La Guerre des Équipes">
-        <p className="text-[14px] text-muted">Les deux semaines de la Guerre des Équipes ont été publiées. Prochaine étape : les Tournois de Noël.</p>
+        <p className="text-[14px] text-muted">Les deux semaines de la Guerre des Équipes ont été publiées. Prochaine étape : la Survie (onglet Noël).</p>
       </AdminCard>
     )
   }

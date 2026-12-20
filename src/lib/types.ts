@@ -87,6 +87,9 @@ export interface Match {
   black_id: string
   white_rank_at_draw: number | null
   black_rank_at_draw: number | null
+  /** Notes Chess IR figées au tirage (verdict « exploit » de la Survie). */
+  white_rating_at_draw: number | null
+  black_rating_at_draw: number | null
   status: MatchStatus
   result: MatchResult | null
   declared_result: MatchResult | null
@@ -97,8 +100,8 @@ export interface Match {
   declaration_source: 'manual' | 'chesscom' | null
   chesscom_checked_at: string | null
   /** Tournois de Noël : compétition, étape, manche et confrontation. */
-  event: 'kings' | 'princes' | 'challengers' | 'clash' | null
-  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | null
+  event: 'kings' | 'princes' | 'challengers' | 'clash' | 'survival' | null
+  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage' | null
   leg: number | null
   tie_key: string | null
 }

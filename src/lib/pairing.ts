@@ -86,7 +86,7 @@ export function createRng(seed: number): () => number {
   }
 }
 
-function shuffle<T>(items: T[], rng: () => number): T[] {
+export function shuffle<T>(items: T[], rng: () => number): T[] {
   const a = [...items]
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1))
@@ -97,7 +97,7 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
 
 export const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
 
-interface ColorState {
+export interface ColorState {
   /** blancs - noirs */
   balance: number
   /** dernières couleurs jouées, la plus récente à la fin ('w' | 'b') */
@@ -224,7 +224,7 @@ function matchRoundOptimal(ctx: RoundContext, players: string[], allowHistoryRep
 /* Couleurs                                                            */
 /* ------------------------------------------------------------------ */
 
-function assignColors(a: string, b: string, colors: Map<string, ColorState>, coin: () => number): Pairing {
+export function assignColors(a: string, b: string, colors: Map<string, ColorState>, coin: () => number): Pairing {
   const ca = colors.get(a)!
   const cb = colors.get(b)!
   // 1. Celui qui a joué le moins souvent avec les Blancs prend les Blancs.
@@ -269,7 +269,7 @@ function colorWeek(
   )
 }
 
-function recordColors(p: Pairing, colors: Map<string, ColorState>) {
+export function recordColors(p: Pairing, colors: Map<string, ColorState>) {
   const w = colors.get(p.white)!
   const b = colors.get(p.black)!
   w.balance += 1
