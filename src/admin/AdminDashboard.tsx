@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Flag, Lock, Play, ShieldAlert, Shuffle, Trash2, Trophy, UserPlus, Users } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Flag, Gift, Lock, Play, ShieldAlert, Shuffle, Trash2, Trophy, UserPlus, Users } from 'lucide-react'
 import { useChampionship } from '../state/championship'
 import { admin } from '../lib/api'
 import { ErrorBox, PageLoader, Spinner, cx } from '../components/ui'
@@ -180,7 +180,10 @@ export default function AdminDashboard() {
           </Link>
         </NextStep>
       ) : (
-        <NextStep title={`${weekLabel(activeWeek.number)} en cours`} subtitle={weekRange(activeWeek.start_date, activeWeek.kind)}>
+        <NextStep
+          title={activeWeek.kind === 'christmas' ? 'Semaine de Noël en cours' : `${weekLabel(activeWeek.number)} en cours`}
+          subtitle={weekRange(activeWeek.start_date, activeWeek.kind)}
+        >
           <div>
             <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
               <span className="text-muted">Matchs réglés</span>
@@ -202,9 +205,15 @@ export default function AdminDashboard() {
               <Legend color="bg-white/25" label={`${n('scheduled')} à jouer`} />
             </div>
           </div>
-          <Link to="/admin/semaines" className="btn-gold mt-4 w-full">
-            <CalendarDays size={18} /> {pending + disputed > 0 ? 'Suivre la semaine' : 'Suivre et clôturer la semaine'}
-          </Link>
+          {activeWeek.kind === 'christmas' ? (
+            <Link to="/admin/noel" className="btn-gold mt-4 w-full">
+              <Gift size={18} /> Ouvrir l'onglet Noël
+            </Link>
+          ) : (
+            <Link to="/admin/semaines" className="btn-gold mt-4 w-full">
+              <CalendarDays size={18} /> {pending + disputed > 0 ? 'Suivre la semaine' : 'Suivre et clôturer la semaine'}
+            </Link>
+          )}
         </NextStep>
       )}
 
@@ -258,7 +267,7 @@ export default function AdminDashboard() {
             <Info label="Exempt" value={`${tournament.bye_points} pt${tournament.bye_points > 1 ? 's' : ''}`} />
             <Info
               label="Parties Chess.com"
-              value={`${tournament.chesscom_time_classes.map((c) => TIME_CLASS_LABEL[c]).join(', ')}} · classées`}
+              value={`${tournament.chesscom_time_classes.map((c) => TIME_CLASS_LABEL[c]).join(', ')} · classées`}
             />
             <Info label="Fuseau horaire" value={tournament.timezone} />
           </dl>

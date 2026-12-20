@@ -77,8 +77,8 @@ export default function AwardsPage() {
               title="DECEMBER CROWN 2026"
               subtitle="Édition spéciale de décembre"
               groups={[
-                { label: 'Titres', list: achievements.filter((a) => a.edition && a.kind === 'distinction') },
-                { label: 'Badges de décembre', list: achievements.filter((a) => a.edition && a.kind === 'badge') },
+                { label: 'Titres', list: achievements.filter((a) => a.edition && a.kind === 'distinction' && (a.active !== false || myCounts.has(a.id))) },
+                { label: 'Badges de décembre', list: achievements.filter((a) => a.edition && a.kind === 'badge' && (a.active !== false || myCounts.has(a.id))) },
               ]}
               counts={myCounts}
             />

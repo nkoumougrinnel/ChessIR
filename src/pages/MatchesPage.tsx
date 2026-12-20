@@ -41,7 +41,7 @@ export default function MatchesPage() {
             value={tab}
             onChange={setTab}
             options={[
-              { value: 'week', label: week ? `Semaine ${pad2(week.number)}` : 'Semaine' },
+              { value: 'week', label: week?.kind === 'christmas' ? 'Noël' : week ? `Semaine ${pad2(week.number)}` : 'Semaine' },
               { value: 'history', label: 'Historique' },
             ]}
           />

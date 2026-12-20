@@ -56,13 +56,13 @@ export function TeamsTab() {
   return (
     <div className="space-y-5">
       <div className="card overflow-hidden">
-        <div className="grid grid-cols-[1.4rem_1fr_repeat(4,1.35rem)_2.2rem_2.1rem] items-center gap-1 border-b border-white/[0.06] px-3 py-2.5 text-[11px] font-semibold tracking-wide text-faint uppercase">
+        <div className="grid grid-cols-[1.4rem_1fr_repeat(2,1.35rem)_2.2rem_2.1rem] min-[430px]:grid-cols-[1.4rem_1fr_repeat(4,1.35rem)_2.2rem_2.1rem] items-center gap-1 border-b border-white/[0.06] px-3 py-2.5 text-[11px] font-semibold tracking-wide text-faint uppercase">
           <span>#</span>
           <span>Équipe</span>
           <span className="text-center" title="Rencontres jouées">J</span>
           <span className="text-center" title="Rencontres gagnées">V</span>
-          <span className="text-center" title="Égalités">N</span>
-          <span className="text-center" title="Rencontres perdues">D</span>
+          <span className="hidden text-center min-[430px]:block" title="Égalités">N</span>
+          <span className="hidden text-center min-[430px]:block" title="Rencontres perdues">D</span>
           <span className="text-right" title="Duels gagnés">Duels</span>
           <span className="text-right">Pts</span>
         </div>
@@ -74,7 +74,7 @@ export function TeamsTab() {
               <li
                 key={s.teamId}
                 className={cx(
-                  'grid grid-cols-[1.4rem_1fr_repeat(4,1.35rem)_2.2rem_2.1rem] items-center gap-1 border-b border-white/[0.04] px-3 py-2.5 text-[14px]',
+                  'grid grid-cols-[1.4rem_1fr_repeat(2,1.35rem)_2.2rem_2.1rem] min-[430px]:grid-cols-[1.4rem_1fr_repeat(4,1.35rem)_2.2rem_2.1rem] items-center gap-1 border-b border-white/[0.04] px-3 py-2.5 text-[14px]',
                   mine && 'border-l-2 border-l-gold-400 bg-gold-400/10',
                 )}
               >
@@ -82,8 +82,8 @@ export function TeamsTab() {
                 <span className="truncate font-medium">{t.name}</span>
                 <span className="text-center text-muted">{s.played}</span>
                 <span className="text-center text-win">{s.won}</span>
-                <span className="text-center text-draw">{s.drawn}</span>
-                <span className="text-center text-loss">{s.lost}</span>
+                <span className="hidden text-center text-draw min-[430px]:block">{s.drawn}</span>
+                <span className="hidden text-center text-loss min-[430px]:block">{s.lost}</span>
                 <span className="text-right text-[13px] text-muted">{s.duelsWon}</span>
                 <span className="text-right font-display text-[17px] font-bold">{s.points}</span>
               </li>

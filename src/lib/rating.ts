@@ -18,4 +18,4 @@ export function ratingStakes(mine: number, theirs: number, k: number = K_FACTOR)
   return { win: r(k * (1 - e)), draw: r(k * (0.5 - e)), loss: r(k * (0 - e)) }
 }
 
-export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '±0')
+export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')

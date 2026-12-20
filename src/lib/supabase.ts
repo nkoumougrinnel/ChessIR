@@ -45,5 +45,15 @@ export function friendlyError(message: string): string {
   if (/Auth session missing|session.*expired/i.test(message))
     return 'Lien expiré ou déjà utilisé : demandez un nouveau lien de réinitialisation.'
   if (/Email not confirmed/i.test(message)) return "Adresse e-mail pas encore confirmée : ouvrez l'e-mail de confirmation."
+  // Erreurs techniques de la base : on les traduit en phrases compréhensibles.
+  if (/weeks_tournament_id_start_date_key/.test(message)) return 'Une semaine commence déjà à cette date : choisissez une autre date de début.'
+  if (/weeks_tournament_id_number_key/.test(message)) return 'Cette semaine existe déjà : rechargez la page.'
+  if (/duplicate key value/i.test(message)) return 'Cet élément existe déjà : rechargez la page, l\'action a peut-être déjà été faite.'
+  if (/violates foreign key/i.test(message)) return 'Élément introuvable ou encore utilisé ailleurs : rechargez la page.'
+  if (/violates check constraint/i.test(message)) return 'Valeur refusée par les règles du championnat.'
+  if (/permission denied|row-level security|not authorized|Accès réservé/i.test(message))
+    return /Accès réservé/.test(message) ? message : "Action non autorisée pour votre compte."
+  if (/JWT expired|invalid JWT/i.test(message)) return 'Session expirée : reconnectez-vous.'
+  if (/NetworkError|Load failed|timeout/i.test(message)) return 'Connexion instable : réessayez dans un instant.'
   return message
 }

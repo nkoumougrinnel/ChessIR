@@ -70,13 +70,14 @@ export function WeekMatchCard({ game, index = 0 }: { game: MyGame; index?: numbe
     >
       <div className="mb-3 flex items-center justify-between">
         <span className="font-display text-[16px] font-semibold">
-          {dayName(round.play_date)} · Ronde {round.number}
+          {dayName(round.play_date)}
+          {match.event == null && ` · Ronde ${round.number}`}
           <span className="ml-2 text-[13px] font-normal text-faint">{ddmm(round.play_date)}</span>
           {today && <span className="ml-2 rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-200">Aujourd'hui</span>}
           {stageLabel(match) && (
             <span className="block text-[12px] font-medium text-gold-300">
               {stageLabel(match)}
-              {match.stage === 'survival' && ` · tour ${round.number}`}
+              {match.stage === 'survival' && `, tour ${round.number}`}
               {exploitPossible(match, game.color === 'white' ? match.white_id : match.black_id) && <span className="ml-1 inline-flex items-center rounded-full bg-gold-400/15 px-2 py-0.5 text-[11px] font-semibold text-gold-200">⚡ Exploit possible</span>}
             </span>
           )}

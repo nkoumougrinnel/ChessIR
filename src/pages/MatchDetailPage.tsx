@@ -33,7 +33,9 @@ import {
 import { ChesscomMatchBlock, DeclarationMismatch } from '../components/chesscom'
 import { stageLabel } from '../lib/christmas'
 import { kFor, ratingStakes, signed } from '../lib/rating'
-import { exploitPossible } from '../lib/survival'
+import { exploitPossible, START_HEARTS } from '../lib/survival'
+import { useSurvival } from '../hooks/useSurvival'
+import { Hearts } from '../components/Christmas'
 import { ChallengeButton, ChallengeStatus } from '../components/challenge'
 import { useShareActions } from '../hooks/useShareActions'
 import { Avatar, EmptyState, ErrorBox, PageHeader, PageLoader, PieceColor, Spinner, StatusBadge, cx, useToast } from '../components/ui'
@@ -48,6 +50,7 @@ export default function MatchDetailPage() {
   const { id } = useParams()
   const { profile } = useAuth()
   const { loading, matches, roundById, weekById, participantById, profileOf, nameOf, reload, me } = useChampionship()
+  const survival = useSurvival()
   const [log, setLog] = useState<MatchLog[]>([])
   const [choice, setChoice] = useState<Outcome | null>(null)
   const [contesting, setContesting] = useState(false)
@@ -114,6 +117,17 @@ export default function MatchDetailPage() {
       ? ratingStakes(meP.rating, oppP.rating, kFor(weekById.get(roundById.get(match.round_id)?.week_id ?? '')?.number))
       : null
 
+  // Survie : l'enjeu principal, ce sont les cœurs.
+  const isSurvival = match.stage === 'survival'
+  const heartsOf = (id: string | undefined) => survival.ranking.find((r) => r.participant_id === id)?.hearts
+  const myHearts = isSurvival ? heartsOf(meP?.id) : undefined
+  const oppHearts = isSurvival ? heartsOf(oppP?.id) : undefined
+  const exploit = exploitPossible(match, me?.id)
+  const header =
+    week.kind === 'christmas'
+      ? `${dayName(round.play_date)} ${ddmm(round.play_date)} · ${stageLabel(match) ?? 'Noël'}${isSurvival ? `, tour ${round.number}` : ''}`
+      : `Semaine ${week.number} · ${dayName(round.play_date)} ${ddmm(round.play_date)} · Ronde ${round.number}`
+
   return (
     <>
       <PageHeader title={myColor ? 'Mon match' : 'Match'} back />
@@ -127,18 +141,8 @@ export default function MatchDetailPage() {
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_47%,rgba(245,184,61,0.5)_50%,transparent_53%)] opacity-40"
           />
           <p className="relative mb-4 text-center text-[13px] text-muted">
-            Semaine {week.number} · {dayName(round.play_date)} {ddmm(round.play_date)} · Ronde {round.number}
-            {stageLabel(match) && (
-              <span className="mt-1 block font-semibold text-gold-300">
-                {stageLabel(match)}
-                {match.stage === 'survival' && ` · tour ${round.number}`}
-              </span>
-            )}
-            {exploitPossible(match, me?.id) && (
-              <span className="mt-2 inline-block rounded-full bg-gold-400/15 px-3 py-1 text-[12px] font-semibold text-gold-200">
-                ⚡ Exploit possible : gagne et tu récupères un cœur
-              </span>
-            )}
+            <span className={cx(week.kind === 'christmas' && 'font-semibold text-gold-300')}>{header}</span>
+            {week.kind !== 'christmas' && stageLabel(match) && <span className="mt-1 block font-semibold text-gold-300">{stageLabel(match)}</span>}
           </p>
           <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <PlayerSide participantId={match.white_id} color="white" isMe={myColor === 'white'} />
@@ -148,15 +152,37 @@ export default function MatchDetailPage() {
           <div className="relative mt-4 flex justify-center">
             <StatusBadge status={match.status} />
           </div>
-          {stakes && (
-            <div className="relative mt-4 rounded-xl bg-white/[0.04] px-3 py-2.5 text-center">
-              <p className="text-[11px] font-semibold tracking-wide text-faint uppercase">Enjeu pour ta note Chess IR</p>
-              <p className="mt-1 flex justify-center gap-4 text-[14px] font-semibold tabular-nums">
-                <span className="text-win">Victoire {signed(stakes.win)}</span>
-                <span className="text-draw">Nul {signed(stakes.draw)}</span>
-                <span className="text-loss">Défaite {signed(stakes.loss)}</span>
+          {isSurvival && meP && match.status === 'scheduled' && myHearts != null && (
+            <div className="relative mt-4 rounded-xl border border-gold-400/20 bg-gold-400/[0.06] px-3 py-3 text-center">
+              <p className="text-[11px] font-semibold tracking-wide text-gold-200 uppercase">Enjeu de la Survie</p>
+              <div className="mt-2 flex items-center justify-center gap-3 text-[13px] text-muted">
+                <span className="flex items-center gap-1.5">
+                  Toi <Hearts n={myHearts} small />
+                </span>
+                <span className="text-faint">·</span>
+                <span className="flex items-center gap-1.5">
+                  {nameOf(oppP?.id ?? '')} <Hearts n={oppHearts ?? START_HEARTS} small />
+                </span>
+              </div>
+              <p className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[14px] font-semibold">
+                <span className="text-loss">Défaite : −1 ❤️{myHearts === 1 ? ' (éliminé)' : ''}</span>
+                <span className="text-draw">Nul : rien ne bouge</span>
+                {exploit && (
+                  <span className="text-gold-200">⚡ Victoire : {myHearts < START_HEARTS ? '+1 ❤️' : 'exploit (déjà 3 ❤️)'}</span>
+                )}
               </p>
             </div>
+          )}
+          {stakes && (
+            <p className={cx('relative text-center tabular-nums', isSurvival ? 'mt-2.5 text-[12px] text-faint' : 'mt-4 rounded-xl bg-white/[0.04] px-3 py-2.5')}>
+              {!isSurvival && <span className="block text-[11px] font-semibold tracking-wide text-faint uppercase">Enjeu pour ta note Chess IR</span>}
+              <span className={cx('flex justify-center gap-4', isSurvival ? 'gap-3' : 'mt-1 text-[14px] font-semibold')}>
+                {isSurvival && <span>Note :</span>}
+                <span className={cx(!isSurvival && 'text-win')}>Victoire {signed(stakes.win)}</span>
+                <span className={cx(!isSurvival && 'text-draw')}>Nul {signed(stakes.draw)}</span>
+                <span className={cx(!isSurvival && 'text-loss')}>Défaite {signed(stakes.loss)}</span>
+              </span>
+            </p>
           )}
         </div>
 

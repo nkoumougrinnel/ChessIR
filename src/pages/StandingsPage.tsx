@@ -70,7 +70,7 @@ export default function StandingsPage() {
         onChange={setTab}
         options={[
           { value: 'general', label: 'Général' },
-          { value: 'week', label: week ? `Semaine ${pad2(week.number)}` : 'Semaine' },
+          { value: 'week', label: 'Semaine' },
           ...(teams.length > 0 || tournament?.phase === 'teams' ? [{ value: 'teams' as const, label: 'Équipes' }] : []),
           ...(tournament?.phase === 'christmas' || tournament?.phase === 'crowns' ? [{ value: 'xmas' as const, label: 'Noël' }] : []),
         ]}
@@ -86,7 +86,8 @@ export default function StandingsPage() {
           >
             <ChevronLeft size={20} />
           </button>
-          <p className="text-[13px] text-muted">
+          <p className="text-center text-[13px] text-muted">
+            <span className="block font-semibold text-ink">{week.kind === 'christmas' ? 'Semaine de Noël' : `Semaine ${pad2(week.number)}`}</span>
             {weekRange(week.start_date, week.kind)} · {week.id === activeWeek?.id ? 'en cours' : 'clôturée'}
           </p>
           <button
@@ -133,7 +134,10 @@ function Table({ rows, myId, prevRank }: { rows: StandingRow[]; myId?: string; p
   // Note Chess IR (tournois depuis décembre 2026) : colonne affichée seulement si elle existe.
   const noteOf = (id: string) => participantById.get(id)?.rating ?? null
   const withNote = rows.some((r) => noteOf(r.participant_id) != null)
-  const cols = withNote ? 'grid-cols-[1.4rem_1fr_repeat(4,1.35rem)_2.3rem_2.1rem]' : 'grid-cols-[1.4rem_1fr_repeat(4,1.35rem)_2.1rem]'
+  // Sur téléphone, N et D disparaissent pour laisser la place aux noms (ils restent dans la fiche du joueur).
+  const cols = withNote
+    ? 'grid-cols-[1.4rem_1fr_repeat(2,1.35rem)_2.3rem_2.1rem] min-[430px]:grid-cols-[1.4rem_1fr_repeat(4,1.35rem)_2.3rem_2.1rem]'
+    : 'grid-cols-[1.4rem_1fr_repeat(2,1.35rem)_2.1rem] min-[430px]:grid-cols-[1.4rem_1fr_repeat(4,1.35rem)_2.1rem]'
   return (
     <div className="card overflow-hidden">
       <div className={cx('grid items-center gap-1 border-b border-white/[0.06] px-3 py-2.5 text-[11px] font-semibold tracking-wide text-faint uppercase', cols)}>
@@ -141,8 +145,8 @@ function Table({ rows, myId, prevRank }: { rows: StandingRow[]; myId?: string; p
         <span>Joueur</span>
         <span className="text-center" title="Matchs joués">J</span>
         <span className="text-center" title="Victoires">V</span>
-        <span className="text-center" title="Nuls">N</span>
-        <span className="text-center" title="Défaites">D</span>
+        <span className="hidden text-center min-[430px]:block" title="Nuls">N</span>
+        <span className="hidden text-center min-[430px]:block" title="Défaites">D</span>
         {withNote && (
           <span className="text-right" title="Note Chess IR (Elo interne, mise à jour après chaque partie validée)">
             Note
@@ -178,8 +182,8 @@ function Table({ rows, myId, prevRank }: { rows: StandingRow[]; myId?: string; p
                 </span>
                 <span className="text-center text-muted">{r.played}</span>
                 <span className="text-center text-win">{r.wins}</span>
-                <span className="text-center text-draw">{r.draws}</span>
-                <span className="text-center text-loss">{r.losses}</span>
+                <span className="hidden text-center text-draw min-[430px]:block">{r.draws}</span>
+                <span className="hidden text-center text-loss min-[430px]:block">{r.losses}</span>
                 {withNote && (
                   <span className="text-right text-[12px] tabular-nums text-muted">
                     {noteOf(r.participant_id) ?? '—'}

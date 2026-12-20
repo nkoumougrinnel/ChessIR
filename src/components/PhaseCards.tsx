@@ -175,7 +175,7 @@ function ChristmasPhase() {
     if (!row) return <Shell icon={Gift} kicker="La Survie" title="3 cœurs pour tenir jusqu’au mercredi" />
     return row.alive ? (
       <Shell icon={Gift} kicker={`La Survie · ${row.rank}e`} title={<Hearts n={row.hearts} />}>
-        {row.wins} victoire{row.wins > 1 ? 's' : ''} · les 8 derniers debout deviennent les Rois.
+        {row.wins} victoire{row.wins > 1 ? 's' : ''} · {sv.alive.length} encore en course
       </Shell>
     ) : (
       <Shell icon={Gift} kicker="La Survie" title={`Éliminé au tour ${row.eliminated_round}`}>

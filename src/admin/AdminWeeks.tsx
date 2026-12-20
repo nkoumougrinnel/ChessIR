@@ -52,7 +52,9 @@ export default function AdminWeeks() {
 /* --------------------------- Semaine en cours --------------------------- */
 
 function ActiveWeek({ week }: { week: Week }) {
-  const { reload, chesscomGames, nameOf, standings } = useChampionship()
+  const { reload, chesscomGames, nameOf, standings, tournament } = useChampionship()
+  // La semaine de Noël reste ouverte jusqu'à la fin de la Course aux Couronnes.
+  const christmasLocked = week.kind === 'christmas' && tournament?.phase !== 'crowns'
   const shareActions = useShareActions()
   const [syncing, setSyncing] = useState(false)
   const [syncInfo, setSyncInfo] = useState<string | null>(null)
@@ -104,8 +106,21 @@ function ActiveWeek({ week }: { week: Week }) {
   }
 
   return (
-    <AdminCard title={`${weekLabel(week.number)} · en cours`}>
-      <p className="mb-3 text-[13px] text-muted">{weekRange(week.start_date)} · tirage publié et verrouillé.</p>
+    <AdminCard title={week.kind === 'christmas' ? 'Semaine de Noël · en cours' : `${weekLabel(week.number)} · en cours`}>
+      <p className="mb-3 text-[13px] text-muted">
+        {weekRange(week.start_date, week.kind)} ·{' '}
+        {week.kind === 'christmas' ? (
+          <>
+            les tours se publient dans l'onglet{' '}
+            <Link to="/admin/noel" className="underline">
+              Noël
+            </Link>
+            .
+          </>
+        ) : (
+          'tirage publié et verrouillé.'
+        )}
+      </p>
       <div className="mb-4 grid grid-cols-5 gap-1.5 text-center">
         {(['scheduled', 'pending', 'validated', 'disputed', 'unplayed'] as MatchStatus[]).map((s) => (
           <div key={s} className="rounded-xl bg-white/[0.03] px-1 py-2">
@@ -168,9 +183,15 @@ function ActiveWeek({ week }: { week: Week }) {
       <div className="mt-4">
         <ErrorBox>{error}</ErrorBox>
       </div>
-      <button className="btn-gold mt-3" disabled={busy || blocking.length > 0} onClick={close}>
-        {busy ? <Spinner className="text-night-950" /> : <Lock size={17} />} Clôturer la semaine
-      </button>
+      {christmasLocked ? (
+        <p className="mt-3 flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5 text-[13px] text-muted">
+          <Lock size={15} /> La semaine de Noël se clôture à la fin de la Course aux Couronnes.
+        </p>
+      ) : (
+        <button className="btn-gold mt-3" disabled={busy || blocking.length > 0} onClick={close}>
+          {busy ? <Spinner className="text-night-950" /> : <Lock size={17} />} Clôturer la semaine
+        </button>
+      )}
     </AdminCard>
   )
 }
