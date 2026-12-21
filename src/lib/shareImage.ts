@@ -1,8 +1,8 @@
 /**
  * Images de partage (WhatsApp…) dessinées dans le navigateur avec <canvas>.
- * Format 1080×1350 (4:5), aux couleurs de Chess IR. Aucune dépendance, aucune
- * image externe (les avatars sont dessinés en initiales pour éviter les
- * restrictions d'images d'autres sites).
+ * Format 1080×1350 (4:5), aux couleurs de Chess IR. Aucune dépendance.
+ * Les photos de profil (avatars Chess.com) sont utilisées quand le site les
+ * autorise ; sinon on retombe sur les initiales, sans erreur.
  */
 
 export const W = 1080
@@ -113,12 +113,52 @@ function goldText(ctx: CanvasRenderingContext2D, value: string, x: number, y: nu
   ctx.fillText(value, x, y)
 }
 
+/** Photos préchargées (url → image), remplies par `render` avant de dessiner. */
+const photos = new Map<string, HTMLImageElement | null>()
+function loadPhoto(url: string): Promise<void> {
+  if (photos.has(url)) return Promise.resolve()
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous' // sans CORS, l'image serait inutilisable : on retombe sur les initiales
+    const done = (ok: boolean) => {
+      photos.set(url, ok ? img : null)
+      resolve()
+    }
+    img.onload = () => done(true)
+    img.onerror = () => done(false)
+    setTimeout(() => !photos.has(url) && done(false), 2500)
+    img.src = url
+  })
+}
+
+function emoji(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, align: CanvasTextAlign = 'center') {
+  ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`
+  ctx.textAlign = align
+  ctx.fillStyle = C.ink
+  ctx.fillText(value, x, y)
+}
+
 function initials(name: string) {
   const p = name.trim().split(/\s+/)
   return ((p[0]?.[0] ?? '') + (p[1]?.[0] ?? p[0]?.[1] ?? '')).toUpperCase()
 }
 
-function avatar(ctx: CanvasRenderingContext2D, name: string, color: string, cx: number, cy: number, r: number, ring = false) {
+function avatar(ctx: CanvasRenderingContext2D, name: string, color: string, cx: number, cy: number, r: number, ring = false, photo?: string | null) {
+  const img = photo ? photos.get(photo) : null
+  if (img) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(cx, cy, r, 0, Math.PI * 2)
+    ctx.clip()
+    ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2)
+    ctx.restore()
+    ctx.beginPath()
+    ctx.arc(cx, cy, r, 0, Math.PI * 2)
+    ctx.lineWidth = ring ? 6 : 2
+    ctx.strokeStyle = ring ? C.gold : 'rgba(255,255,255,0.25)'
+    ctx.stroke()
+    return
+  }
   const [a, b] = AVATAR[color] ?? AVATAR.violet
   const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r)
   g.addColorStop(0, a)
@@ -215,8 +255,8 @@ function footer(ctx: CanvasRenderingContext2D, url: string) {
   text(ctx, 'Jouer. Progresser. Grimper.', W / 2, H - 50, { size: 26, weight: 500, color: C.muted, align: 'center', font: BODY })
 }
 
-async function render(draw: (ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null) => void): Promise<Blob> {
-  const logo = await ready()
+async function render(draw: (ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null) => void, photoUrls: Array<string | null | undefined> = []): Promise<Blob> {
+  const [logo] = await Promise.all([ready(), ...photoUrls.filter((u): u is string => !!u).map(loadPhoto)])
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H
@@ -236,7 +276,12 @@ export interface SharePlayer {
   name: string
   color: string
   chesscom?: string | null
+  /** Photo de profil (si disponible). */
+  photo?: string | null
 }
+
+/** Cœurs de la Survie en texte : ❤️ restants, 🖤 perdus (toujours 3 symboles). */
+export const heartsText = (n: number) => '❤️'.repeat(Math.max(0, n)) + '🖤'.repeat(Math.max(0, 3 - n))
 
 /** Annonce d'un match (avant) ou résultat (après). */
 export function renderMatchCard(o: {
@@ -247,58 +292,79 @@ export function renderMatchCard(o: {
   result?: 'white_win' | 'black_win' | 'draw' | null
   /** Match en cours sur Chess.com (partage depuis l'Arène). */
   live?: boolean
+  /** Survie : cœurs de chaque joueur, et l'exploit possible. */
+  hearts?: { white: number; black: number }
+  exploit?: string | null
   url: string
 }) {
   return render((ctx, logo) => {
     header(ctx, logo, o.kicker)
-    card(ctx, 72, 250, W - 144, 700, true)
+    // Titre (étape) en grand, puis le reste (ronde, jour) en dessous.
+    const [title, ...rest] = o.when.split(' · ')
     if (o.live) {
-      // Pastille « EN DIRECT » au-dessus de la date.
-      roundRect(ctx, W / 2 - 150, 214, 300, 72, 36)
+      roundRect(ctx, W / 2 - 130, 196, 260, 60, 30)
       ctx.fillStyle = C.loss
       ctx.fill()
       ctx.beginPath()
-      ctx.arc(W / 2 - 100, 250, 12, 0, Math.PI * 2)
+      ctx.arc(W / 2 - 86, 226, 10, 0, Math.PI * 2)
       ctx.fillStyle = '#ffffff'
       ctx.fill()
-      text(ctx, 'EN DIRECT', W / 2 + 18, 263, { size: 38, weight: 700, color: '#ffffff', align: 'center' })
+      text(ctx, 'EN DIRECT', W / 2 + 16, 238, { size: 32, weight: 700, color: '#ffffff', align: 'center' })
     }
-    text(ctx, o.when, W / 2, 345, { size: 36, weight: 600, color: C.muted, align: 'center', maxWidth: W - 220 })
+    goldText(ctx, title, W / 2, o.live ? 330 : 280, 64, 'center')
+    if (rest.length) text(ctx, rest.join(' · '), W / 2, o.live ? 380 : 332, { size: 34, weight: 500, color: C.muted, align: 'center', font: BODY, maxWidth: W - 200 })
 
+    const top = o.live ? 420 : 380
+    card(ctx, 72, top, W - 144, 620, true)
+    const cy = top + 190
     const side = (p: SharePlayer, color: 'white' | 'black', cx: number, won: boolean | null) => {
-      avatar(ctx, p.name, p.color, cx, 520, 112, won === true)
-      text(ctx, p.name, cx, 700, { size: 50, weight: 700, align: 'center', maxWidth: 380 })
-      pieceDot(ctx, color, cx - 62, 752)
-      text(ctx, color === 'white' ? 'Blancs' : 'Noirs', cx - 40, 763, { size: 32, weight: 500, color: C.muted, font: BODY })
-      if (p.chesscom) text(ctx, `@${p.chesscom}`, cx, 815, { size: 28, weight: 500, color: '#8fa8ff', align: 'center', font: BODY, maxWidth: 380 })
+      avatar(ctx, p.name, p.color, cx, cy, 118, won === true, p.photo)
+      text(ctx, p.name, cx, cy + 180, { size: 50, weight: 700, align: 'center', maxWidth: 400 })
+      ctx.font = `500 30px ${BODY}`
+      const label = color === 'white' ? 'Blancs' : 'Noirs'
+      const lw = ctx.measureText(label).width
+      pieceDot(ctx, color, cx - (lw + 30) / 2 + 10, cy + 222, 10)
+      text(ctx, label, cx - (lw + 30) / 2 + 30, cy + 232, { size: 30, weight: 500, color: C.muted, font: BODY })
+      const h = o.hearts?.[color]
+      if (h != null) emoji(ctx, heartsText(h), cx, cy + 290, 38)
+      else if (p.chesscom) text(ctx, `@${p.chesscom}`, cx, cy + 286, { size: 28, weight: 500, color: '#8fa8ff', align: 'center', font: BODY, maxWidth: 400 })
     }
     const r = o.result
-    side(o.white, 'white', 300, r ? r === 'white_win' : null)
-    side(o.black, 'black', W - 300, r ? r === 'black_win' : null)
-    goldText(ctx, 'VS', W / 2, 545, 92, 'center')
+    side(o.white, 'white', 290, r ? r === 'white_win' : null)
+    side(o.black, 'black', W - 290, r ? r === 'black_win' : null)
+    goldText(ctx, 'VS', W / 2, cy + 30, 84, 'center')
 
+    // Bandeau du bas : résultat, direct, exploit ou invitation.
+    const band = (label: string, color: string, fill: string) => {
+      roundRect(ctx, 130, top + 520, W - 260, 70, 35)
+      ctx.fillStyle = fill
+      ctx.fill()
+      text(ctx, label, W / 2, top + 567, { size: 34, weight: 700, color, align: 'center', maxWidth: W - 320 })
+    }
     if (r) {
       const label = r === 'draw' ? 'Match nul' : `Victoire de ${r === 'white_win' ? o.white.name : o.black.name}`
-      const color = r === 'draw' ? C.draw : C.win
-      roundRect(ctx, 150, 860, W - 300, 66, 33)
-      ctx.fillStyle = r === 'draw' ? 'rgba(122,162,255,0.16)' : 'rgba(52,211,153,0.16)'
-      ctx.fill()
-      text(ctx, label, W / 2, 907, { size: 36, weight: 700, color, align: 'center', maxWidth: W - 340 })
+      band(label, r === 'draw' ? C.draw : C.win, r === 'draw' ? 'rgba(122,162,255,0.16)' : 'rgba(52,211,153,0.16)')
     } else if (o.live) {
-      text(ctx, 'La partie se joue maintenant : venez regarder !', W / 2, 905, { size: 34, weight: 600, color: C.loss, align: 'center', maxWidth: W - 220 })
+      band('La partie se joue maintenant : venez regarder !', C.loss, 'rgba(248,113,113,0.14)')
+    } else if (o.exploit) {
+      band(o.exploit, C.goldLight, 'rgba(245,184,61,0.16)')
     } else {
-      text(ctx, 'La partie commence sur Chess.com !', W / 2, 905, { size: 34, weight: 600, color: C.goldLight, align: 'center' })
+      band('À suivre sur Chess.com', C.goldLight, 'rgba(255,255,255,0.05)')
     }
     footer(ctx, o.url)
-  })
+  }, [o.white.photo, o.black.photo])
 }
 
 /** Classement (général ou de la semaine). */
 export function renderStandingsCard(o: {
   kicker: string
   title: string
-  rows: Array<{ rank: number; name: string; color: string; points: number; record: string; highlight?: boolean }>
+  rows: Array<{ rank: number; name: string; color: string; photo?: string | null; points: number | string; record: string; highlight?: boolean; dim?: boolean }>
   url: string
+  /** Ligne sous le tableau (barème par défaut). */
+  note?: string
+  /** Trait doré après ce rang (ex. 8 : la ligne des Rois). */
+  cutAfter?: number
 }) {
   return render((ctx, logo) => {
     header(ctx, logo, o.kicker)
@@ -314,14 +380,24 @@ export function renderStandingsCard(o: {
         ctx.fillStyle = 'rgba(245,184,61,0.14)'
         ctx.fill()
       }
-      const rankColor = r.rank <= 3 ? C.goldLight : C.muted
+      if (o.cutAfter && r.rank === o.cutAfter && i < rows.length - 1) {
+        ctx.fillStyle = 'rgba(245,184,61,0.55)'
+        ctx.fillRect(100, y + rowH - 2, W - 200, 3)
+      }
+      const rankColor = r.dim ? C.faint : r.rank <= 3 ? C.goldLight : C.muted
       text(ctx, String(r.rank), 130, y + 50, { size: 40, weight: 700, color: rankColor, align: 'center' })
-      avatar(ctx, r.name, r.color, 205, y + 36, 24)
-      text(ctx, r.name, 248, y + 49, { size: 38, weight: 600, maxWidth: 470 })
+      avatar(ctx, r.name, r.color, 205, y + 36, 24, false, r.photo)
+      text(ctx, r.name, 248, y + 49, { size: 38, weight: 600, maxWidth: 470, color: r.dim ? C.muted : C.ink })
       text(ctx, r.record, 820, y + 48, { size: 28, weight: 500, color: C.muted, align: 'right', font: BODY })
-      text(ctx, `${r.points}`, W - 112, y + 50, { size: 42, weight: 700, color: C.ink, align: 'right' })
+      if (typeof r.points === 'number') text(ctx, `${r.points}`, W - 112, y + 50, { size: 42, weight: 700, color: C.ink, align: 'right' })
+      else if (r.points.startsWith('💔')) {
+        // Éliminé : cœur brisé + tour d'élimination, en deux morceaux pour un bon alignement.
+        text(ctx, r.points.replace('💔', '').trim(), W - 112, y + 50, { size: 30, weight: 600, color: C.faint, align: 'right' })
+        emoji(ctx, '💔', W - 180, y + 48, 30, 'right')
+      } else if (/\p{Extended_Pictographic}/u.test(r.points)) emoji(ctx, r.points, W - 112, y + 48, 30, 'right')
+      else text(ctx, r.points, W - 112, y + 50, { size: 32, weight: 700, color: C.ink, align: 'right' })
     })
-    text(ctx, 'Victoire 3 · Nul 1 · Défaite 0', W / 2, top + rowH * rows.length + 100, {
+    if (o.note !== '') text(ctx, o.note ?? 'Victoire 3 · Nul 1 · Défaite 0', W / 2, top + rowH * rows.length + 100, {
       size: 28,
       weight: 500,
       color: C.faint,
@@ -329,7 +405,7 @@ export function renderStandingsCard(o: {
       font: BODY,
     })
     footer(ctx, o.url)
-  })
+  }, o.rows.slice(0, 10).map((r) => r.photo))
 }
 
 const EMOJI: Record<string, string> = {
@@ -381,10 +457,14 @@ export function renderAwardCard(o: { kicker: string; award: string; description:
 
     goldText(ctx, o.award, cx, 840, 76, 'center')
     text(ctx, o.description, cx, 900, { size: 32, weight: 500, color: C.muted, align: 'center', font: BODY, maxWidth: W - 200 })
-    avatar(ctx, o.player.name, o.player.color, cx - 200, 1000, 40, true)
-    text(ctx, o.player.name, cx - 140, 1015, { size: 46, weight: 700, maxWidth: 480 })
+    // Avatar + nom centrés ensemble.
+    ctx.font = `700 46px ${DISPLAY}`
+    const nameW = Math.min(ctx.measureText(o.player.name).width, 480)
+    const left = cx - (80 + 20 + nameW) / 2
+    avatar(ctx, o.player.name, o.player.color, left + 40, 1000, 40, true, o.player.photo)
+    text(ctx, o.player.name, left + 100, 1016, { size: 46, weight: 700, maxWidth: 480 })
     footer(ctx, o.url)
-  })
+  }, [o.player.photo])
 }
 
 /** Tirage de la semaine : les trois rondes. */
@@ -397,13 +477,14 @@ export function renderDrawCard(o: {
   return render((ctx, logo) => {
     header(ctx, logo, o.kicker)
     text(ctx, o.title, 72, 240, { size: 60, weight: 700, maxWidth: W - 144 })
-    const maxPairs = Math.max(...o.rounds.map((r) => r.pairs.length), 1)
-    const cols = maxPairs > 8 ? 2 : 1
-    const linesOf = (r: (typeof o.rounds)[number]) => Math.ceil(r.pairs.length / cols) + (r.bye ? 1 : 0)
-    const totalLines = o.rounds.reduce((n, r) => n + Math.max(linesOf(r), 1), 0)
     const available = 1230 - 280 - o.rounds.length * (76 + 22)
-    const lineH = Math.max(26, Math.min(48, Math.floor(available / Math.max(totalLines, 1))))
-    const size = Math.max(20, Math.min(34, lineH - 12))
+    // Une colonne tant que les lignes restent lisibles (≥ 40 px), sinon deux.
+    const linesFor = (c: number) => o.rounds.reduce((n, r) => n + Math.max(Math.ceil(r.pairs.length / c) + (r.bye ? 1 : 0), 1), 0)
+    const cols = available / linesFor(1) >= 40 ? 1 : 2
+    const linesOf = (r: (typeof o.rounds)[number]) => Math.ceil(r.pairs.length / cols) + (r.bye ? 1 : 0)
+    const totalLines = linesFor(cols)
+    const lineH = Math.max(26, Math.min(64, Math.floor(available / Math.max(totalLines, 1))))
+    const size = Math.max(20, Math.min(40, lineH - 16))
     const colW = (W - 216) / cols
     const nameMax = cols === 2 ? colW / 2 - 40 : 380
     let y = 280

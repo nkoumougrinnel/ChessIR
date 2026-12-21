@@ -1,10 +1,11 @@
-import { Crown, Gift, HeartCrack, Swords, Ticket, Trophy, Zap } from 'lucide-react'
+import { Crown, Gift, HeartCrack, Share2, Swords, Ticket, Trophy, Zap } from 'lucide-react'
 import { useChampionship } from '../state/championship'
 import { useChristmas } from '../hooks/useChristmas'
 import { useSurvival } from '../hooks/useSurvival'
 import { EVENT_NAME, type Tie } from '../lib/christmas'
 import { TICKETS, type CrownState } from '../lib/crowns'
-import { START_HEARTS } from '../lib/survival'
+import { START_HEARTS, SURVIVAL_ROUNDS } from '../lib/survival'
+import { useShareActions } from '../hooks/useShareActions'
 import { EmptyState, Spinner, cx } from './ui'
 
 /** Cœurs restants : ❤️ pleins, 💔 perdus. */
@@ -20,40 +21,73 @@ export function Hearts({ n, small = false }: { n: number; small?: boolean }) {
   )
 }
 
-/** Classement de la Survie (cœurs, statut, victoires, note gagnée). */
+/**
+ * Classement de la Survie : un tableau clair, sans texte superflu.
+ * Trait doré sous le 8e survivant (la « ligne des Rois »), puis les éliminés à part.
+ */
 export function SurvivalTable() {
-  const { nameOf } = useChampionship()
+  const { nameOf, me } = useChampionship()
   const sv = useSurvival()
   if (sv.loading) return <Spinner />
+  const cols = 'grid grid-cols-[1.4rem_1fr_auto_1.8rem_2.4rem] items-center gap-2'
+  const firstOut = sv.ranking.findIndex((r) => !r.alive)
+  const cut = !sv.groupsAssigned && sv.alive.length > 8 ? 8 : null
   return (
-    <ol className="rounded-xl bg-white/[0.03] text-[13px]">
-      {sv.ranking.map((r) => (
-        <li key={r.participant_id} className={cx('flex items-center gap-2 border-b border-white/[0.04] px-3 py-1.5 last:border-0', !r.alive && 'text-faint')}>
-          <span className="w-5 text-right text-faint">{r.rank}</span>
-          <span className="min-w-0 flex-1 truncate">{nameOf(r.participant_id)}</span>
-          {r.alive ? (
-            <Hearts n={r.hearts} />
-          ) : (
-            <span className="flex items-center gap-1 text-[11px]">
-              <HeartCrack size={13} /> tour {r.eliminated_round}
-            </span>
-          )}
-          <span className="w-9 text-right text-[12px]">{r.wins}V</span>
-          <span className={cx('w-11 text-right text-[12px]', r.rating_gain > 0 ? 'text-win' : r.rating_gain < 0 ? 'text-loss' : 'text-faint')}>
-            {r.rating_gain > 0 ? '+' : ''}
-            {r.rating_gain}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className="overflow-hidden rounded-xl bg-white/[0.03] text-[13px]">
+      <div className={cx(cols, 'border-b border-white/[0.06] px-3 py-2 text-[10px] font-semibold tracking-wide text-faint uppercase')}>
+        <span>#</span>
+        <span>Joueur</span>
+        <span className="text-center">Cœurs</span>
+        <span className="text-right" title="Victoires">V</span>
+        <span className="text-right" title="Note gagnée pendant la Survie">Note</span>
+      </div>
+      <ol>
+        {sv.ranking.map((r, i) => (
+          <li key={r.participant_id}>
+            {i === firstOut && (
+              <p className="border-y border-white/[0.06] bg-white/[0.02] px-3 py-1 text-[10px] font-semibold tracking-wide text-faint uppercase">Éliminés</p>
+            )}
+            <div
+              className={cx(
+                cols,
+                'border-b border-white/[0.04] px-3 py-1.5',
+                !r.alive && 'text-faint',
+                r.participant_id === me?.id && 'border-l-2 border-l-gold-400 bg-gold-400/10',
+              )}
+            >
+              <span className="text-right text-faint">{r.rank}</span>
+              <span className="min-w-0 truncate">{nameOf(r.participant_id)}</span>
+              {r.alive ? (
+                <Hearts n={r.hearts} small />
+              ) : (
+                <span className="flex items-center justify-center gap-1 text-[11px]">
+                  <HeartCrack size={12} /> T{r.eliminated_round}
+                </span>
+              )}
+              <span className="text-right text-[12px]">{r.wins}</span>
+              <span className={cx('text-right text-[12px] tabular-nums', r.rating_gain > 0 ? 'text-win' : r.rating_gain < 0 ? 'text-loss' : 'text-faint')}>
+                {r.rating_gain > 0 ? '+' : ''}
+                {r.rating_gain}
+              </span>
+            </div>
+            {cut != null && r.alive && r.rank === cut && (
+              <p className="flex items-center gap-2 px-3 py-0.5 text-[10px] font-semibold tracking-wide text-gold-300 uppercase">
+                <span className="h-px flex-1 bg-gold-400/50" /> <Crown size={11} /> Ligne des Rois <span className="h-px flex-1 bg-gold-400/50" />
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }
 
 /** Onglet « Noël » du classement : la Survie, puis les tableaux et la Course aux Couronnes. */
 export function ChristmasTab() {
-  const { nameOf, tournament } = useChampionship()
+  const { nameOf, tournament, me } = useChampionship()
   const { started, groupsAssigned, kingsKo, cup, xmatches, crowns } = useChristmas()
   const sv = useSurvival()
+  const shareActions = useShareActions()
   const has = (key: string) => xmatches.some((m) => m.tieKey === key && m.stage !== 'tiebreak')
   if (!started) {
     return (
@@ -103,11 +137,31 @@ export function ChristmasTab() {
         </section>
       )}
       <section className="card p-4">
-        <h2 className="mb-1 flex items-center gap-2 font-display text-[18px] font-semibold">❤️ La Survie</h2>
-        <p className="mb-3 text-[12px] text-faint">
-          {sv.lastRound === 0 ? 'Le tour 1 arrive.' : `Tour ${sv.lastRound}/6`} · défaite −1 cœur · ⚡ exploit (adversaire noté 300+ au-dessus) +1 cœur
-        </p>
+        <div className="mb-3 flex items-center gap-2">
+          <h2 className="flex-1 font-display text-[18px] font-semibold">❤️ La Survie</h2>
+          {sv.lastRound > 0 && (
+            <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[12px] text-muted">
+              Tour {sv.lastRound}/{SURVIVAL_ROUNDS} · {sv.alive.length} debout
+            </span>
+          )}
+          {sv.lastRound > 0 && (
+            <button
+              onClick={() => shareActions.survival(sv.ranking, sv.lastRound, me?.id)}
+              className="grid size-8 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-gold-300"
+              aria-label="Partager la Survie"
+            >
+              <Share2 size={16} />
+            </button>
+          )}
+        </div>
         <SurvivalTable />
+        <details className="mt-3 text-[12px] text-faint">
+          <summary className="cursor-pointer select-none text-muted">Règles</summary>
+          <p className="mt-1.5 leading-relaxed">
+            3 cœurs au départ. Défaite : −1 ❤️. Nul : rien ne bouge. ⚡ Battre un joueur noté 300 points de plus (note au tirage) rend un cœur (3
+            maximum). À 0 cœur, éliminé. Après le tour 6, les 8 derniers debout deviennent les Rois.
+          </p>
+        </details>
       </section>
     </div>
   )

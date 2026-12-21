@@ -61,10 +61,17 @@ describe('la Survie', () => {
     expect(t.get(P(0))!.hearts).toBe(3) // exempt : aucun cœur perdu
     const { data: bye } = await service.from('byes').select('participant_id').eq('participant_id', P(0))
     expect(bye).toHaveLength(1)
+    // Notification de tirage personnelle : adversaire, couleur, lien direct vers le match.
+    const { data: n1 } = await service.from('notifications').select('body, link').eq('profile_id', players[3].id).like('title', 'La Survie · tour 1')
+    expect(n1).toEqual([{ body: 'Contre Survie 1, avec les Noirs. ⚡ Exploit possible : gagne et récupère un cœur.', link: `/matchs/${m(1, 3)}` }])
+    const { data: n1b } = await service.from('notifications').select('body').eq('profile_id', players[1].id).like('title', 'La Survie · tour 1')
+    expect(n1b).toEqual([{ body: 'Contre Survie 3, avec les Blancs.' }]) // pas d'exploit pour le mieux noté
   })
 
   it('exploit (battre un joueur noté 300+ au-dessus, au tirage) : +1 cœur, plafond 3, notification', async () => {
     const m = await round(2, '2031-12-22', [[3, 0], [4, 1]], 2)
+    const { data: n2 } = await service.from('notifications').select('body').eq('profile_id', players[3].id).like('title', 'La Survie · tour 2')
+    expect(n2![0].body).toMatch(/Contre Survie 0, avec les Blancs\. ⚡ Exploit possible/)
     await set(m(3, 0), 'white_win') // P3 (600) bat P0 (1400) : exploit, 2 → 3
     await set(m(4, 1), 'white_win') // P4 (600) bat P1 (1000) : exploit, mais déjà 3 cœurs
     const t = await table()
@@ -85,6 +92,8 @@ describe('la Survie', () => {
     await set(m(3, 0), 'draw')
     const t = await table()
     expect(t.get(P(1))).toMatchObject({ hearts: 0, eliminated_round: 4 })
+    const { data: alerts } = await service.from('notifications').select('title').eq('profile_id', players[1].id).eq('type', 'standings_updated').order('created_at')
+    expect(alerts!.map((a) => a.title)).toEqual(['⚠️ Plus qu’un cœur'.replace('’', "'"), '💔 Éliminé de la Survie'])
     await expect(round(5, '2031-12-24', [[1, 2]])).rejects.toThrow(/éliminé/)
   })
 

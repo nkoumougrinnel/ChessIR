@@ -1,6 +1,7 @@
+import { useShareActions } from '../hooks/useShareActions'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Crown, Play, RefreshCw, Send, Shuffle, Swords, Trophy, Zap } from 'lucide-react'
+import { Award, Crown, Play, RefreshCw, Send, Share2, Shuffle, Swords, Trophy, Zap } from 'lucide-react'
 import { Bracket, CrownRace, Hearts, SurvivalTable } from '../components/Christmas'
 import { useChampionship } from '../state/championship'
 import { useChristmas } from '../hooks/useChristmas'
@@ -101,6 +102,7 @@ function SurvivalLaunch() {
 /* ----------------------------- La Survie ----------------------------- */
 
 function SurvivalAdmin() {
+  const shareActions = useShareActions()
   const { tournament, nameOf, participantById, matches, roundById } = useChampionship()
   const sv = useSurvival()
   const addRound = useAddRound()
@@ -133,6 +135,16 @@ function SurvivalAdmin() {
     <div className="space-y-4">
       <AdminCard title={`La Survie · ${sv.lastRound === 0 ? 'aucun tour joué' : `tour ${sv.lastRound}/${SURVIVAL_ROUNDS}`}`}>
         <SurvivalTable />
+        {sv.lastRound > 0 && sv.week && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button className="btn-gold px-3 py-2 text-[14px]" onClick={() => shareActions.draw(sv.week!)}>
+              <Share2 size={15} /> Partager le tirage du tour {sv.lastRound}
+            </button>
+            <button className="btn-ghost px-3 py-2 text-[14px]" onClick={() => shareActions.survival(sv.ranking, sv.lastRound)}>
+              <Share2 size={15} /> Partager le classement
+            </button>
+          </div>
+        )}
       </AdminCard>
 
       <AdminCard title={sv.nextRound <= SURVIVAL_ROUNDS ? `Tour ${sv.nextRound}` : 'Tours terminés'}>

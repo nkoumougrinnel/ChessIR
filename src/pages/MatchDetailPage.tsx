@@ -105,7 +105,12 @@ export default function MatchDetailPage() {
     }
   }
 
-  const announce = () => shareActions.match(match)
+  const announce = () => {
+    const h = (id: string) => survival.ranking.find((r) => r.participant_id === id)?.hearts
+    const hw = h(match.white_id)
+    const hb = h(match.black_id)
+    shareActions.match(match, hw != null && hb != null ? { white: hw, black: hb } : undefined)
+  }
 
   const resultText = (r: MatchResult) =>
     myColor ? OUTCOME_LABEL[outcomeFor(r, myColor)] + ' (pour vous)' : r === 'draw' ? 'Match nul' : `Victoire de ${nameOf(r === 'white_win' ? match.white_id : match.black_id)}`
