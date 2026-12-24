@@ -92,11 +92,11 @@ Deux couronnes : **couronne des Rois** et **couronne des Challengers**, portées
 
 - **Samedi 26 + dimanche 27 : manches à tickets** (les deux champions se reposent).
   - Côté Rois : les 6 joueurs éliminés avant la finale jouent entre eux (2 rondes, note proche) → **2 tickets** (les 2 meilleurs).
-  - Côté Challengers : les 10 joueurs éliminés avant la finale jouent entre eux → **5 tickets**.
+  - Côté Challengers : les 6 joueurs du tableau de 8 (quarts) éliminés avant la finale jouent entre eux → **2 tickets**. Les perdants du barrage n'y participent pas.
   - Dans chaque tournoi, le **finaliste battu** reçoit un ticket direct.
 - **Lundi 28 → mercredi 30 : les défis.**
   - Rois (1 défi/jour) : lun 28 = ticket n°2, mar 29 = ticket n°1, mer 30 = finaliste battu.
-  - Challengers (2 défis/jour max) : lun 28 = tickets 5 et 4, mar 29 = tickets 3 et 2, mer 30 = ticket 1 et finaliste battu.
+  - Challengers (même calendrier que les Rois, 1 défi par jour) : lun 28 = ticket n°2, mar 29 = ticket n°1, mer 30 = finaliste battu.
   - Ordre : du moins bien classé au mieux classé (ticket n°1 = le meilleur) → le plus dangereux passe en dernier.
 - **Règles des couronnes** :
   - la file d'attente est fixée le 26 et **ne se réinitialise jamais** ;

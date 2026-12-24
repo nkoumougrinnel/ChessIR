@@ -88,3 +88,30 @@ describe('Course aux Couronnes', () => {
     expect(loyalAwards(ms, ['a', 'b', 'c', 'd']).map((x) => x.participantId)).toEqual(['b'])
   })
 })
+
+describe('Couronne des Challengers : même format que les Rois', () => {
+  it('seuls les joueurs des quarts jouent les tickets (pas les perdants du barrage) ; 2 tickets ; un défi par jour', async () => {
+    const { challengersBracket } = await import('../src/lib/christmas')
+    const { crownPool, QUEUE_PLAN, TICKETS } = await import('../src/lib/crowns')
+    // 12 Challengers : 4 qualifiés d'office (c1..c4) + barrage de 8 (c5..c12, 4 matchs).
+    const seeds = Array.from({ length: 12 }, (_, i) => `c${i + 1}`)
+    const empty = challengersBracket(seeds, [])
+    const barrage = empty.barrage.map((t, i) =>
+      m(7, t.a!, t.b!, 'white_win', { event: 'challengers', stage: 'barrage', tieKey: t.key, id: `cb${i}` }),
+    )
+    const cup = challengersBracket(seeds, barrage)
+    const barrageLosers = cup.barrage.map((t) => t.loser!)
+    const pool = crownPool(cup.qf)
+    expect(pool).toHaveLength(8)
+    for (const id of barrageLosers) expect(pool).not.toContain(id)
+
+    const cfinal: Tie = { key: 'C-F', a: pool[0], b: pool[1], scoreA: 1, scoreB: 0, status: 'decided', winner: pool[0], loser: pool[1], legs: [] }
+    const s = crownState('challengers', pool, cfinal, [], new Map(seeds.map((id, i) => [id, 1000 - i * 10])))
+    expect(s.eliminated).toHaveLength(6)
+    for (const id of barrageLosers) expect(s.eliminated).not.toContain(id)
+
+    expect(TICKETS.challengers).toBe(2)
+    expect(QUEUE_PLAN.challengers).toEqual(QUEUE_PLAN.kings)
+    expect(QUEUE_PLAN.challengers.map((p) => p.round)).toEqual([13, 14, 15])
+  })
+})

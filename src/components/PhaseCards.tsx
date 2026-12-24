@@ -9,6 +9,7 @@ import { Hearts } from './Christmas'
 import { useTeamStandings } from './TeamsTab'
 import { CROWN_PHASES, countdownLabel, daysUntil, phaseIndex } from '../lib/phases'
 import { EVENT_NAME, type Tie } from '../lib/christmas'
+import { TICKETS } from '../lib/crowns'
 import { SUBSTITUTE_RANK } from '../lib/teams'
 import { Avatar, cx } from './ui'
 import { ddmm } from '../lib/format'
@@ -202,7 +203,9 @@ function ChristmasPhase() {
     if (tie.loser === id && label !== 'Finale' && label !== '3e place')
       return (
         <Shell icon={ev === 'kings' ? Crown : Swords} kicker={name.cup} title={`Éliminé en ${label.toLowerCase()}`}>
-          Rendez-vous le 26 : un ticket peut encore te mener à la couronne.
+          {label === 'Barrage'
+            ? 'Ta Coupe s’arrête ici, mais tes parties ont compté pour le classement général.'
+            : 'Rendez-vous le 26 : un ticket peut encore te mener à la couronne.'}
         </Shell>
       )
     return (
@@ -247,7 +250,7 @@ function CrownsPhase() {
     const row = s.table.find((r) => r.id === id)
     return (
       <Shell icon={Ticket} kicker="Manches à tickets · 26 et 27 déc." title={row ? `${row.rank}e · ${row.points} pts` : 'Gagne ton ticket'}>
-        Les {s.event === 'kings' ? 2 : 5} premiers gagnent un ticket pour défier le porteur.
+        Les {TICKETS[s.event]} premiers gagnent un ticket pour défier le porteur.
       </Shell>
     )
   }

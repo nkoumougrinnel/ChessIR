@@ -407,8 +407,9 @@ function CrownsAdmin() {
       {!started ? (
         <>
           <p className="mb-3 text-[13px] text-muted">
-            Le Roi et le Champion des Challengers portent une couronne. Les éliminés de chaque tableau jouent 2 manches à tickets (26-27), puis
-            chaque ticket défie le porteur du moment (28 → 30). Le 31 : revanches éventuelles, puis le Choc.
+            Le Roi et le Champion des Challengers portent une couronne. Dans chaque tableau, les 6 éliminés des quarts et des demies (pas
+            les perdants du barrage) jouent 2 manches à tickets (26-27) : 2 tickets par couronne. Un défi par jour et par couronne : ticket
+            n°2 le 28, ticket n°1 le 29, finaliste battu le 30. Le 31 : revanches éventuelles, puis le Choc.
           </p>
           <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => void launch()}>
             {busy === 'launch' ? <Spinner className="text-night-950" /> : <Crown size={16} />} Lancer la Course aux Couronnes

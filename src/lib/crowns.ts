@@ -3,10 +3,12 @@
  *
  * Deux couronnes : Rois et Challengers (les vainqueurs des tableaux du 25).
  * Rondes de la semaine de Noël (dates explicites, voir survival.ts) :
- *   11-12 sam. 26 / dim. 27 : manches à tickets (éliminés de chaque tableau, 2 rondes, note proche)
- *   13    lun. 28 : défis   Rois : ticket n°2        Challengers : tickets 5 puis 4
- *   14    mar. 29 : défis   Rois : ticket n°1        Challengers : tickets 3 puis 2
- *   15    mer. 30 : défis   Rois : finaliste battu   Challengers : ticket 1 puis finaliste battu
+ *   11-12 sam. 26 / dim. 27 : manches à tickets, 2 rondes à note proche, entre les joueurs du
+ *                  tableau de 8 (quarts de finale) moins le champion et le finaliste : 6 joueurs par
+ *                  couronne. Côté Challengers, les perdants du barrage n'y participent pas.
+ *   13    lun. 28 : défi du ticket n°2      (Rois et Challengers)
+ *   14    mar. 29 : défi du ticket n°1
+ *   15    mer. 30 : défi du finaliste battu
  *   16    jeu. 31 : revanche du champion du 25 (s'il a perdu sa couronne), puis le Choc des Couronnes :
  *                  porteur des Rois contre porteur des Challengers.
  * Règles : file fixée après les tickets ; une seule chance par défieur, contre le porteur du moment ;
@@ -22,7 +24,7 @@ export type CrownEvent = 'kings' | 'princes' | 'challengers'
 export const TICKET_ROUNDS = [11, 12]
 export const REVENGE_ROUND = 16
 export const CLASH_ROUND = 16
-export const TICKETS: Record<CrownEvent, number> = { kings: 2, princes: 0, challengers: 5 }
+export const TICKETS: Record<CrownEvent, number> = { kings: 2, princes: 0, challengers: 2 }
 
 /** Rang dans la file (du moins bien classé au mieux classé) et journée de chaque défi. */
 export const QUEUE_PLAN: Record<CrownEvent, Array<{ ticket: number | 'finalist'; round: number }>> = {
@@ -38,17 +40,23 @@ export const QUEUE_PLAN: Record<CrownEvent, Array<{ ticket: number | 'finalist';
     { ticket: 'finalist', round: 15 },
   ],
   challengers: [
-    { ticket: 5, round: 13 },
-    { ticket: 4, round: 13 },
-    { ticket: 3, round: 14 },
-    { ticket: 2, round: 14 },
-    { ticket: 1, round: 15 },
+    { ticket: 2, round: 13 },
+    { ticket: 1, round: 14 },
     { ticket: 'finalist', round: 15 },
   ],
 }
 
 const done = (m: XMatch) => m.status === 'validated' || m.status === 'unplayed'
 const prefix = (e: CrownEvent) => (e === 'kings' ? 'K' : e === 'princes' ? 'P' : 'C')
+
+/**
+ * Joueurs concernés par une couronne : ceux du tableau de 8, c'est-à-dire des quarts de finale.
+ * Pour les Challengers, cela exclut les perdants du barrage. (Le champion et le finaliste sont
+ * ensuite retirés par `crownState` : il reste 6 joueurs pour les manches à tickets.)
+ */
+export function crownPool(quarterFinals: Tie[]): string[] {
+  return [...new Set(quarterFinals.flatMap((t) => [t.a, t.b]).filter((id): id is string => !!id))]
+}
 
 export interface TicketRow {
   id: string
