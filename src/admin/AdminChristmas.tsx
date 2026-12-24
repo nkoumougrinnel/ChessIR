@@ -8,7 +8,7 @@ import { useChristmas } from '../hooks/useChristmas'
 import { useSurvival } from '../hooks/useSurvival'
 import { admin } from '../lib/api'
 import { tieMatches, tiebreakMatch, type ChristmasEvent, type ChristmasStage, type NewXMatch, type Tie } from '../lib/christmas'
-import { challengeMatch, christmasAwards, clashMatch, crownAwards, loyalAwards, revengeMatch, ticketRounds, CLASH_ROUND, REVENGE_ROUND, TICKET_ROUNDS, type CrownState } from '../lib/crowns'
+import { challengeMatch, christmasAwards, clashMatch, crownAwards, loyalAwards, nextTicketDuels, revengeMatch, CLASH_ROUND, REVENGE_ROUND, type CrownState } from '../lib/crowns'
 import { drawSurvivalRound, exploitFor, repartition, roundDate, SURVIVAL_ROUNDS, type SurvivalDraw } from '../lib/survival'
 import { computeTeamStandings, teamEncounters } from '../lib/teams'
 import { ErrorBox, PageLoader, Spinner } from '../components/ui'
@@ -340,7 +340,7 @@ function KnockoutAdmin() {
 
 function CrownsAdmin() {
   const { tournament, teams, participants, matches, rounds, weeks } = useChampionship()
-  const { week, crowns, ratingOf, kingsKo, cup } = useChristmas()
+  const { week, crowns, kingsKo, cup } = useChristmas()
   const addRound = useAddRound()
   const { busy, error, run } = useRunner()
   const [info, setInfo] = useState<string | null>(null)
@@ -349,11 +349,11 @@ function CrownsAdmin() {
 
   const launch = () =>
     run('launch', async () => {
-      if (!window.confirm('Lancer la Course aux Couronnes ? Les 2 manches à tickets (sam. 26 et dim. 27) seront publiées.')) return
+      if (!window.confirm('Lancer la Course aux Couronnes ? Les duels pour un ticket du sam. 26 (perdants des quarts) seront publiés.')) return
       await admin.startCrowns(tournament!.id)
       for (const s of [crowns.kings, crowns.challengers]) {
-        const r = ticketRounds(s.eliminated.map((id) => ({ id, rating: ratingOf.get(id) ?? 0 })), s.event)
-        for (let i = 0; i < TICKET_ROUNDS.length; i++) if (r[i]?.length) await addRound(TICKET_ROUNDS[i], r[i])
+        const next = nextTicketDuels(s)
+        if (next?.round === 11) await addRound(next.round, next.matches)
       }
     })
 
@@ -407,9 +407,9 @@ function CrownsAdmin() {
       {!started ? (
         <>
           <p className="mb-3 text-[13px] text-muted">
-            Le Roi et le Champion des Challengers portent une couronne. Dans chaque tableau, les 6 éliminés des quarts et des demies (pas
-            les perdants du barrage) jouent 2 manches à tickets (26-27) : 2 tickets par couronne. Un défi par jour et par couronne : ticket
-            n°2 le 28, ticket n°1 le 29, finaliste battu le 30. Le 31 : revanches éventuelles, puis le Choc.
+            Le Roi et le Champion des Challengers portent une couronne. Dans chaque tableau, duels pour un ticket : sam. 26 entre les 4
+            perdants des quarts, dim. 27 les 2 perdants des demies contre les 2 gagnants du samedi. Les 2 vainqueurs du dimanche gagnent un
+            ticket. Un défi par jour : ticket n°2 le 28, ticket n°1 le 29, finaliste battu le 30. Le 31 : revanches éventuelles, puis le Choc.
           </p>
           <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => void launch()}>
             {busy === 'launch' ? <Spinner className="text-night-950" /> : <Crown size={16} />} Lancer la Course aux Couronnes
@@ -419,8 +419,17 @@ function CrownsAdmin() {
         <>
           {[crowns.kings, crowns.challengers].map((s) => (
             <div key={s.event} className="mb-4">
-              <CrownRace state={s} />
-              <CrownActions state={s} busy={busy} onPublish={(key, round, m) => void run(key, () => addRound(round, [m]))} />
+              <CrownRace
+                state={s}
+                busy={busy}
+                onTiebreak={(t) =>
+                  void run(`tb-${t.key}`, async () => {
+                    const m = tiebreakMatch(t, s.event as ChristmasEvent)
+                    if (m) await addRound(t.legs[0]?.round ?? 11, [m])
+                  })
+                }
+              />
+              <CrownActions state={s} busy={busy} onPublish={(key, round, ms) => void run(key, () => addRound(round, ms))} />
             </div>
           ))}
           <p className="mb-1.5 text-[12px] font-semibold tracking-wide text-faint uppercase">Choc des Couronnes · jeu. 31</p>
@@ -452,20 +461,35 @@ function CrownsAdmin() {
 
 const DAY: Record<number, string> = { 13: 'lun. 28', 14: 'mar. 29', 15: 'mer. 30', 16: 'jeu. 31' }
 
-function CrownActions({ state, busy, onPublish }: { state: CrownState; busy: string | null; onPublish: (key: string, round: number, m: NewXMatch) => void }) {
+function CrownActions({ state, busy, onPublish }: { state: CrownState; busy: string | null; onPublish: (key: string, round: number, ms: NewXMatch[]) => void }) {
   const { nameOf } = useChampionship()
   const ch = challengeMatch(state)
   const rev = revengeMatch(state)
-  if (!state.ticketsDone) return <p className="text-[12px] text-faint">Les défis se publient une fois les manches à tickets validées.</p>
+  if (!state.ticketsDone) {
+    const duels = nextTicketDuels(state)
+    if (duels && duels.round === 12)
+      return (
+        <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => onPublish(`duels-${state.event}`, 12, duels.matches)}>
+          <Send size={16} /> Publier les duels du dim. 27
+        </button>
+      )
+    if (duels && duels.round === 11)
+      return (
+        <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => onPublish(`duels-${state.event}`, 11, duels.matches)}>
+          <Send size={16} /> Publier les duels du sam. 26
+        </button>
+      )
+    return <p className="text-[12px] text-faint">Les défis se publient une fois les duels pour un ticket décidés (nulle : partie de départage).</p>
+  }
   if (ch && state.next)
     return (
-      <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => onPublish(state.next!.key, state.next!.round, ch)}>
+      <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => onPublish(state.next!.key, state.next!.round, [ch])}>
         <Send size={16} /> Publier le défi ({DAY[state.next.round]}) : {nameOf(ch.white)} contre {nameOf(ch.black)}
       </button>
     )
   if (rev)
     return (
-      <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => onPublish(`rev-${state.event}`, REVENGE_ROUND, rev)}>
+      <button className="btn-gold text-[14px]" disabled={busy !== null} onClick={() => onPublish(`rev-${state.event}`, REVENGE_ROUND, [rev])}>
         <Send size={16} /> Publier la revanche du champion (jeu. 31)
       </button>
     )

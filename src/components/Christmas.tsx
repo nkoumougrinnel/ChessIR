@@ -209,7 +209,7 @@ export function Bracket({ title, ties, busy, onTiebreak }: { title: string; ties
 const OUTCOME: Record<string, string> = { waiting: 'à venir', pending: 'en cours', taken: 'couronne prise !', held: 'couronne gardée', drawn: 'nulle : couronne gardée' }
 
 /** Une couronne : porteur, tickets et file des défis. */
-export function CrownRace({ state }: { state: CrownState }) {
+export function CrownRace({ state, busy, onTiebreak }: { state: CrownState; busy?: string | null; onTiebreak?: (t: Tie) => void }) {
   const { nameOf } = useChampionship()
   const title = EVENT_NAME[state.event].crown
   return (
@@ -220,20 +220,24 @@ export function CrownRace({ state }: { state: CrownState }) {
       <p className="mb-2 rounded-xl bg-gold-400/10 px-3 py-2 text-[14px]">
         Porteur : <strong className="text-gold-200">{state.holder ? nameOf(state.holder) : '—'}</strong>
       </p>
-      {!state.ticketsDone && state.event === 'challengers' ? (
+      {!state.ticketsDone ? (
         <div className="mb-2">
-          <p className="mb-1 flex items-center gap-1.5 text-[12px] text-faint">
-            <Ticket size={13} /> Manches à tickets (sam. 26 / dim. 27) · {TICKETS[state.event]} tickets
+          <p className="mb-1.5 flex items-center gap-1.5 text-[12px] text-faint">
+            <Ticket size={13} /> Duels pour un ticket : {TICKETS[state.event]} tickets, puis le finaliste battu
           </p>
-          <ol className="rounded-xl bg-white/[0.03] text-[13px]">
-            {state.table.map((r) => (
-              <li key={r.id} className={cx('flex gap-2 border-b border-white/[0.04] px-3 py-1.5 last:border-0', r.rank <= TICKETS[state.event] && 'text-gold-200')}>
-                <span className="w-5 text-right text-faint">{r.rank}</span>
-                <span className="min-w-0 flex-1 truncate">{nameOf(r.id)}</span>
-                <span className="font-semibold">{r.points}</span>
-              </li>
-            ))}
-          </ol>
+          {state.ticketsPublished ? (
+            <>
+              <Bracket title="Sam. 26 · perdants des quarts" ties={state.duels.sat} busy={busy} onTiebreak={onTiebreak} />
+              {state.duels.sun.some((t) => t.legs.length > 0) && (
+                <Bracket title="Dim. 27 · perdants des demies contre gagnants du samedi" ties={state.duels.sun} busy={busy} onTiebreak={onTiebreak} />
+              )}
+            </>
+          ) : (
+            <p className="rounded-xl bg-white/[0.03] px-3 py-2 text-[13px] text-muted">
+              Sam. 26 : les 4 perdants des quarts. Dim. 27 : les 2 perdants des demies entrent en jeu. Les 2 vainqueurs du dimanche
+              gagnent un ticket.
+            </p>
+          )}
         </div>
       ) : (
         <ol className="space-y-1 text-[13px]">

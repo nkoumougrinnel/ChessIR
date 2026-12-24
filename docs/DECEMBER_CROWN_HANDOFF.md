@@ -90,9 +90,12 @@ Calendrier 2026 : lundi 30/11, vendredi 25/12, jeudi 31/12.
 ### PHASE 4 — La Course aux Couronnes (sam 26/12 → jeu 31/12)
 Deux couronnes : **couronne des Rois** et **couronne des Challengers**, portées au départ par les deux champions du 25.
 
-- **Samedi 26 + dimanche 27 : manches à tickets** (les deux champions se reposent).
-  - Côté Rois : les 6 joueurs éliminés avant la finale jouent entre eux (2 rondes, note proche) → **2 tickets** (les 2 meilleurs).
-  - Côté Challengers : les 6 joueurs du tableau de 8 (quarts) éliminés avant la finale jouent entre eux → **2 tickets**. Les perdants du barrage n'y participent pas.
+- **Samedi 26 + dimanche 27 : duels pour un ticket** (mini-tableau à élimination directe, même format pour les Rois et les Challengers ; les deux champions et les finalistes se reposent).
+  - Joueurs : les 6 éliminés du tableau de 8 (4 perdants des quarts + 2 perdants des demies). Côté Challengers, les perdants du barrage n'y participent pas.
+  - Samedi 26 (ronde 11) : les 4 perdants des quarts, par tête de série de Noël : meilleur contre moins bon, 2e contre 3e.
+  - Dimanche 27 (ronde 12) : les 2 perdants des demies contre les 2 gagnants du samedi (le perdant de demie le mieux classé affronte le gagnant du samedi le moins bien classé). Publiable seulement quand les duels du samedi sont décidés.
+  - Duels secs ; en cas de nulle, parties de départage jusqu'à un vainqueur.
+  - Les 2 gagnants du dimanche obtiennent les **2 tickets** (ticket n°1 = le mieux classé).
   - Dans chaque tournoi, le **finaliste battu** reçoit un ticket direct.
 - **Lundi 28 → mercredi 30 : les défis.**
   - Rois (1 défi/jour) : lun 28 = ticket n°2, mar 29 = ticket n°1, mer 30 = finaliste battu.
@@ -145,7 +148,7 @@ Deux couronnes : **couronne des Rois** et **couronne des Challengers**, portées
 9. Tableaux à élimination directe (Rois) avec aller-retour et départage ; rondes suisses + demies (Challengers).
 
 **P3 — avant le 26/12**
-10. Manches à tickets, file des défis, porteur de couronne, droit de revanche, Choc des Couronnes.
+10. Duels pour un ticket, file des défis, porteur de couronne, droit de revanche, Choc des Couronnes.
 11. Nouveaux badges + désactivation des anciens.
 
 ## 7. Méthode de travail souhaitée

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useChampionship } from '../state/championship'
 import { challengersBracket, knockout8, type XMatch } from '../lib/christmas'
-import { clashState, crownPool, crownState } from '../lib/crowns'
+import { clashState, crownState } from '../lib/crowns'
 
 /**
  * État de la semaine de Noël après la Survie : tableaux à élimination directe (Rois, Challengers)
@@ -35,9 +35,10 @@ export function useChristmas() {
     const ratingOf = new Map(participants.map((p) => [p.id, p.rating ?? 0]))
     const kingsKo = knockout8('K', kings, xmatches)
     const cup = challengersBracket(challengers, xmatches)
-    const crownKings = crownState('kings', crownPool(kingsKo.qf), kingsKo.final, xmatches, ratingOf)
-    // Challengers : seuls les joueurs des quarts (les perdants du barrage n'ont pas de ticket à jouer).
-    const crownChallengers = crownState('challengers', crownPool(cup.qf), cup.final, xmatches, ratingOf)
+    // Têtes de série de Noël (christmas_seed) : appariement des duels pour un ticket.
+    const seedOf = new Map(participants.filter((p) => p.christmas_seed != null).map((p) => [p.id, p.christmas_seed!]))
+    const crownKings = crownState('kings', kingsKo, xmatches, seedOf)
+    const crownChallengers = crownState('challengers', cup, xmatches, seedOf)
     return {
       week,
       started: !!week,

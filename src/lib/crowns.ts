@@ -1,23 +1,25 @@
 /**
  * DECEMBER CROWN — phase 4 : La Course aux Couronnes (module pur, testé).
  *
- * Deux couronnes : Rois et Challengers (les vainqueurs des tableaux du 25).
+ * Deux couronnes : Rois et Challengers (les vainqueurs des tableaux du 25). Même format pour les deux.
  * Rondes de la semaine de Noël (dates explicites, voir survival.ts) :
- *   11-12 sam. 26 / dim. 27 : manches à tickets, 2 rondes à note proche, entre les joueurs du
- *                  tableau de 8 (quarts de finale) moins le champion et le finaliste : 6 joueurs par
- *                  couronne. Côté Challengers, les perdants du barrage n'y participent pas.
- *   13    lun. 28 : défi du ticket n°2      (Rois et Challengers)
+ *   11    sam. 26 : duels pour un ticket entre les 4 perdants des quarts (têtes de série de Noël :
+ *                  meilleur contre moins bon, 2e contre 3e)
+ *   12    dim. 27 : les 2 perdants des demies contre les 2 gagnants du samedi (le perdant de demie le
+ *                  mieux classé affronte le gagnant du samedi le moins bien classé). Les 2 gagnants
+ *                  obtiennent les tickets (n°1 = le mieux classé).
+ *                  Duels secs ; en cas de nulle, parties de départage jusqu'à un vainqueur.
+ *   13    lun. 28 : défi du ticket n°2
  *   14    mar. 29 : défi du ticket n°1
- *   15    mer. 30 : défi du finaliste battu
+ *   15    mer. 30 : défi du finaliste battu (ticket direct)
  *   16    jeu. 31 : revanche du champion du 25 (s'il a perdu sa couronne), puis le Choc des Couronnes :
  *                  porteur des Rois contre porteur des Challengers.
- * Règles : file fixée après les tickets ; une seule chance par défieur, contre le porteur du moment ;
+ * Règles : une seule chance par défieur, contre le porteur du moment ;
  * la couronne ne change de main que si le défieur GAGNE (nulle = le porteur la garde).
  * Couleurs : le défieur a les Blancs ; le champion a les Blancs pour sa revanche ; Choc : tirage au sort.
  * (« princes » reste dans les types pour l'historique ; ce format ne l'utilise plus.)
  */
-import { generateWeekDraw } from './pairing'
-import { tieState, type NewXMatch, type Tie, type XMatch } from './christmas'
+import { tieMatches, tieState, type NewXMatch, type Tie, type XMatch } from './christmas'
 
 export type CrownEvent = 'kings' | 'princes' | 'challengers'
 
@@ -49,53 +51,54 @@ export const QUEUE_PLAN: Record<CrownEvent, Array<{ ticket: number | 'finalist';
 const done = (m: XMatch) => m.status === 'validated' || m.status === 'unplayed'
 const prefix = (e: CrownEvent) => (e === 'kings' ? 'K' : e === 'princes' ? 'P' : 'C')
 
-/**
- * Joueurs concernés par une couronne : ceux du tableau de 8, c'est-à-dire des quarts de finale.
- * Pour les Challengers, cela exclut les perdants du barrage. (Le champion et le finaliste sont
- * ensuite retirés par `crownState` : il reste 6 joueurs pour les manches à tickets.)
- */
-export function crownPool(quarterFinals: Tie[]): string[] {
-  return [...new Set(quarterFinals.flatMap((t) => [t.a, t.b]).filter((id): id is string => !!id))]
+/** Tableau à élimination de l'événement (quarts, demies, finale). */
+export interface CrownKnockout {
+  qf: Tie[]
+  sf: Tie[]
+  final: Tie
 }
 
-export interface TicketRow {
-  id: string
-  points: number
-  wins: number
-  played: number
-  rank: number
+/** Duels pour un ticket : samedi (perdants des quarts), dimanche (perdants des demies contre gagnants du samedi). */
+export interface TicketDuels {
+  sat: Tie[]
+  sun: Tie[]
 }
 
-/** Manches à tickets : 2 rondes entre éliminés, par note proche, calculées d'avance. */
-export function ticketRounds(players: Array<{ id: string; rating: number }>, event: CrownEvent, seed = Date.now()): NewXMatch[][] {
-  const ordered = [...players].sort((a, b) => b.rating - a.rating)
-  const draw = generateWeekDraw(
-    ordered.map((p, i) => ({ id: p.id, points: 0, rank: i + 1, rating: p.rating })),
-    { games: [], byes: [] },
-    { random: false, optimal: true, rounds: 2, seed },
-  )
-  return draw.rounds.map((r) => r.pairings.map((p) => ({ white: p.white, black: p.black, event, stage: 'ticket' as const })))
+/** Trie par tête de série de Noël (christmas_seed le plus bas d'abord ; inconnus à la fin). */
+const bySeed = (ids: Array<string | undefined>, seedOf: Map<string, number>) =>
+  [...ids].sort((x, y) => (x ? (seedOf.get(x) ?? 99) : 999) - (y ? (seedOf.get(y) ?? 99) : 999))
+
+/** Duel où « a » est la meilleure tête de série ; départage jusqu'à un vainqueur. */
+function duel(key: string, x: string | undefined, y: string | undefined, matches: XMatch[], seedOf: Map<string, number>): Tie {
+  const [a, b] = bySeed([x, y], seedOf)
+  return tieState(key, a, b, matches, { untilWinner: true })
 }
 
-export function ticketTable(players: string[], matches: XMatch[], event: CrownEvent, ratingOf: Map<string, number>): TicketRow[] {
-  const rows = new Map(players.map((id) => [id, { id, points: 0, wins: 0, played: 0, rank: 0 }]))
-  for (const m of matches) {
-    if (m.event !== event || m.stage !== 'ticket' || m.status !== 'validated' || !m.result) continue
-    const w = rows.get(m.white)
-    const b = rows.get(m.black)
-    if (!w || !b) continue
-    w.played++
-    b.played++
-    if (m.result === 'draw') (w.points += 1), (b.points += 1)
-    else {
-      const win = m.result === 'white_win' ? w : b
-      win.points += 3
-      win.wins++
-    }
-  }
-  const list = [...rows.values()].sort((x, y) => y.points - x.points || y.wins - x.wins || (ratingOf.get(y.id) ?? 0) - (ratingOf.get(x.id) ?? 0))
-  list.forEach((r, i) => (r.rank = i + 1))
-  return list
+export function ticketDuels(event: CrownEvent, ko: CrownKnockout, matches: XMatch[], seedOf: Map<string, number>): TicketDuels {
+  const p = prefix(event)
+  const own = matches.filter((m) => m.event === event)
+  const qfLosers = ko.qf.every((t) => t.status === 'decided') ? bySeed(ko.qf.map((t) => t.loser), seedOf) : []
+  const sat = [
+    duel(`${p}-T1`, qfLosers[0], qfLosers[3], own, seedOf),
+    duel(`${p}-T2`, qfLosers[1], qfLosers[2], own, seedOf),
+  ]
+  const sfLosers = ko.sf.every((t) => t.status === 'decided') ? bySeed(ko.sf.map((t) => t.loser), seedOf) : []
+  const satWinners = sat.every((t) => t.status === 'decided') ? bySeed(sat.map((t) => t.winner), seedOf) : []
+  const sun = [
+    duel(`${p}-T3`, sfLosers[0], satWinners[1], own, seedOf),
+    duel(`${p}-T4`, sfLosers[1], satWinners[0], own, seedOf),
+  ]
+  return { sat, sun }
+}
+
+/** Prochains duels à publier (samedi, puis dimanche une fois les duels du samedi décidés). */
+export function nextTicketDuels(state: CrownState): { round: number; matches: NewXMatch[] } | null {
+  const ready = (ties: Tie[]) => ties.every((t) => t.a && t.b && t.legs.length === 0)
+  const { sat, sun } = state.duels
+  if (ready(sat)) return { round: TICKET_ROUNDS[0], matches: sat.flatMap((t) => tieMatches(t, state.event as 'kings' | 'challengers', 'ticket', false)) }
+  if (sat.every((t) => t.status === 'decided') && ready(sun))
+    return { round: TICKET_ROUNDS[1], matches: sun.flatMap((t) => tieMatches(t, state.event as 'kings' | 'challengers', 'ticket', false)) }
+  return null
 }
 
 export interface ChallengeStep {
@@ -114,8 +117,9 @@ export interface CrownState {
   event: CrownEvent
   champion?: string
   finalist?: string
+  /** Les 6 éliminés du tableau de 8 (perdants des quarts et des demies). */
   eliminated: string[]
-  table: TicketRow[]
+  duels: TicketDuels
   ticketsPublished: boolean
   ticketsDone: boolean
   /** tickets[0] = ticket n°1 (le mieux classé). */
@@ -130,34 +134,20 @@ export interface CrownState {
   finalHolder?: string
 }
 
-/**
- * @param queue Rois et Princes : file fixe [4e, 3e] du tournoi de Noël (pas de manches à tickets).
- */
-export function crownState(
-  event: CrownEvent,
-  qualified: string[],
-  final: Tie,
-  matches: XMatch[],
-  ratingOf: Map<string, number>,
-  queue?: string[],
-): CrownState {
-  const champion = final.winner
-  const finalist = final.loser
-  const eliminated = qualified.filter((id) => id !== champion && id !== finalist)
-  const grouped = event === 'princes'
-  const table = ticketTable(eliminated, matches, event, ratingOf)
-  const ticketMatches = matches.filter((m) => m.event === event && m.stage === 'ticket')
-  const ticketsPublished = grouped ? !!champion : ticketMatches.length > 0
-  const ticketsDone = grouped
-    ? !!champion && (queue?.length ?? 0) >= 2
-    : ticketsPublished && ticketMatches.every(done) && new Set(ticketMatches.map((m) => m.round)).size >= TICKET_ROUNDS.length
-  const tickets = grouped ? (ticketsDone ? queue!.slice(0, 2) : []) : ticketsDone ? table.slice(0, TICKETS[event]).map((r) => r.id) : []
+export function crownState(event: CrownEvent, ko: CrownKnockout, matches: XMatch[], seedOf: Map<string, number>): CrownState {
+  const champion = ko.final.winner
+  const finalist = ko.final.loser
+  const eliminated = [...ko.qf.map((t) => t.loser), ...ko.sf.map((t) => t.loser)].filter((id): id is string => !!id)
+  const duels = ticketDuels(event, ko, matches, seedOf)
+  const ticketsPublished = duels.sat.some((t) => t.legs.length > 0)
+  const ticketsDone = duels.sun.every((t) => t.status === 'decided')
+  // Ticket n°1 = le mieux classé des deux gagnants du dimanche.
+  const tickets = ticketsDone ? (bySeed(duels.sun.map((t) => t.winner), seedOf) as string[]) : []
 
   let holder = champion
   const steps: ChallengeStep[] = QUEUE_PLAN[event].map((plan, i) => {
     const challenger = plan.ticket === 'finalist' ? finalist : tickets[plan.ticket - 1]
-    const label =
-      plan.ticket === 'finalist' ? 'Finaliste battu' : grouped ? (plan.ticket === 1 ? '4e du tournoi' : '3e du tournoi') : `Ticket n°${plan.ticket}`
+    const label = plan.ticket === 'finalist' ? 'Finaliste battu' : `Ticket n°${plan.ticket}`
     return { order: i + 1, key: `${prefix(event)}-CH${i + 1}`, round: plan.round, challenger, label, outcome: 'waiting' as const }
   })
   let blocked = !ticketsDone || !champion
@@ -200,7 +190,7 @@ export function crownState(
     champion,
     finalist,
     eliminated,
-    table,
+    duels,
     ticketsPublished,
     ticketsDone,
     tickets,

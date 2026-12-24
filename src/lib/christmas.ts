@@ -87,9 +87,19 @@ const done = (m: XMatch) => m.status === 'validated' || m.status === 'unplayed'
 const whitePts = (m: XMatch) => (m.status !== 'validated' ? 0 : m.result === 'white_win' ? 1 : m.result === 'draw' ? 0.5 : 0)
 const blackPts = (m: XMatch) => (m.status !== 'validated' ? 0 : m.result === 'black_win' ? 1 : m.result === 'draw' ? 0.5 : 0)
 
-export function tieState(key: string, a: string | undefined, b: string | undefined, matches: XMatch[]): Tie {
+export function tieState(
+  key: string,
+  a: string | undefined,
+  b: string | undefined,
+  matches: XMatch[],
+  /** `untilWinner` : une partie de départage nulle en appelle une autre (pas de passage à la tête de série). */
+  opts: { untilWinner?: boolean } = {},
+): Tie {
   const legs = matches.filter((m) => m.tieKey === key && m.stage !== 'tiebreak').sort((x, y) => (x.leg ?? 1) - (y.leg ?? 1))
-  const tiebreak = matches.find((m) => m.tieKey === key && m.stage === 'tiebreak')
+  const tiebreaks = matches.filter((m) => m.tieKey === key && m.stage === 'tiebreak')
+  const decisive = tiebreaks.find((m) => m.status === 'validated' && m.result && m.result !== 'draw')
+  const pending = tiebreaks.find((m) => !done(m))
+  const tiebreak = decisive ?? pending ?? tiebreaks[0]
   const tie: Tie = { key, a, b, scoreA: 0, scoreB: 0, status: 'waiting', legs, tiebreak }
   if (!a || !b || legs.length === 0) return tie
   for (const m of legs) {
@@ -99,13 +109,13 @@ export function tieState(key: string, a: string | undefined, b: string | undefin
   if (!legs.every(done)) return { ...tie, status: 'playing' }
   const decide = (winner: string, by: Tie['decidedBy']): Tie => ({ ...tie, status: 'decided', winner, loser: winner === a ? b : a, decidedBy: by })
   if (tie.scoreA !== tie.scoreB) return decide(tie.scoreA > tie.scoreB ? a : b, 'games')
-  if (!tiebreak) return { ...tie, status: 'needs_tiebreak' }
-  if (!done(tiebreak)) return { ...tie, status: 'playing' }
-  if (tiebreak.status === 'validated' && tiebreak.result !== 'draw') {
-    const w = tiebreak.result === 'white_win' ? tiebreak.white : tiebreak.black
-    return decide(w, 'tiebreak')
-  }
-  return decide(a, 'seed') // nulle ou non jouée : la meilleure tête de série passe
+  if (decisive) return decide(decisive.result === 'white_win' ? decisive.white : decisive.black, 'tiebreak')
+  if (pending) return { ...tie, status: 'playing' }
+  if (tiebreaks.length === 0) return { ...tie, status: 'needs_tiebreak' }
+  // Départage non joué : décision de l'administrateur, la meilleure tête de série passe.
+  if (tiebreaks.some((m) => m.status === 'unplayed')) return decide(a, 'seed')
+  // Toutes les parties de départage sont nulles.
+  return opts.untilWinner ? { ...tie, status: 'needs_tiebreak' } : decide(a, 'seed')
 }
 
 /* ------------------------------------------------------------------ */
@@ -345,7 +355,7 @@ export function stageLabel(m: Pick<XMatch, 'event' | 'stage' | 'leg'>): string |
     swiss: 'Tour',
     placement: 'Match de classement',
     tiebreak: 'Partie décisive (blitz)',
-    ticket: 'Manche à tickets',
+    ticket: 'Duel pour un ticket',
     challenge: 'Défi pour la couronne',
     revenge: 'Revanche du champion',
     clash: '31 décembre',

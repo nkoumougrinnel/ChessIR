@@ -1,53 +1,111 @@
 import { describe, expect, it } from 'vitest'
 import type { Tie, XMatch } from '../src/lib/christmas'
-import { challengeMatch, christmasAwards, clashMatch, clashState, crownAwards, crownState, loyalAwards, revengeMatch, ticketRounds } from '../src/lib/crowns'
+import { knockout8 } from '../src/lib/christmas'
+import {
+  challengeMatch,
+  christmasAwards,
+  clashMatch,
+  clashState,
+  crownAwards,
+  crownState,
+  loyalAwards,
+  nextTicketDuels,
+  QUEUE_PLAN,
+  revengeMatch,
+  TICKETS,
+} from '../src/lib/crowns'
 
 const kings = Array.from({ length: 8 }, (_, i) => `k${i + 1}`)
-const ratingOf = new Map(kings.map((id, i) => [id, 1500 - i * 50]))
+/** Têtes de série de Noël : k1 = n°1 … k8 = n°8. */
+const seedOf = new Map(kings.map((id, i) => [id, i + 1]))
 const final: Tie = { key: 'K-F', a: 'k1', b: 'k2', scoreA: 1, scoreB: 0, status: 'decided', winner: 'k1', loser: 'k2', legs: [] }
 let n = 0
 const m = (round: number, white: string, black: string, result: XMatch['result'], extra: Partial<XMatch>): XMatch => ({
   id: `m${++n}`, round, white, black, status: result ? 'validated' : 'scheduled', result,
   event: 'kings', stage: 'ticket', leg: null, tieKey: null, ...extra,
 })
-// Manches à tickets : k3 gagne deux fois, k4 une fois, les autres perdent.
-const tickets = [m(6, 'k3', 'k8', 'white_win', {}), m(6, 'k4', 'k7', 'white_win', {}), m(6, 'k5', 'k6', 'draw', {}),
-  m(7, 'k3', 'k4', 'white_win', {}), m(7, 'k5', 'k8', 'draw', {}), m(7, 'k6', 'k7', 'draw', {})]
+// Tableau des Rois : les favoris gagnent. Perdants des quarts k5..k8, des demies k4 et k3 ; k1 bat k2 en finale.
+const ko = [
+  m(7, 'k1', 'k8', 'white_win', { stage: 'qf', tieKey: 'K-QF1' }),
+  m(7, 'k4', 'k5', 'white_win', { stage: 'qf', tieKey: 'K-QF2' }),
+  m(7, 'k3', 'k6', 'white_win', { stage: 'qf', tieKey: 'K-QF3' }),
+  m(7, 'k2', 'k7', 'white_win', { stage: 'qf', tieKey: 'K-QF4' }),
+  m(8, 'k1', 'k4', 'white_win', { stage: 'sf', tieKey: 'K-SF1' }),
+  m(8, 'k2', 'k3', 'white_win', { stage: 'sf', tieKey: 'K-SF2' }),
+  m(10, 'k1', 'k2', 'white_win', { stage: 'final', tieKey: 'K-F' }),
+]
+const state = (matches: XMatch[]) => crownState('kings', knockout8('K', kings, matches), matches, seedOf)
+// Samedi : k8 bat k5 ; k6–k7 nulle, départage nul, puis k7 gagne le 2e départage.
+const sat = [
+  m(11, 'k5', 'k8', 'black_win', { tieKey: 'K-T1' }),
+  m(11, 'k6', 'k7', 'draw', { tieKey: 'K-T2' }),
+  m(11, 'k7', 'k6', 'draw', { stage: 'tiebreak', tieKey: 'K-T2' }),
+  m(11, 'k6', 'k7', 'black_win', { stage: 'tiebreak', tieKey: 'K-T2' }),
+]
+// Dimanche : k3 (perdant de demie le mieux classé) bat k8 ; k7 bat k4.
+const sun = [m(12, 'k3', 'k8', 'white_win', { tieKey: 'K-T3' }), m(12, 'k4', 'k7', 'black_win', { tieKey: 'K-T4' })]
+const tickets = [...ko, ...sat, ...sun]
 
-describe('Course aux Couronnes', () => {
-  it('2 rondes à tickets entre les 6 éliminés, sans revoir le même adversaire', () => {
-    const r = ticketRounds(kings.slice(2).map((id) => ({ id, rating: ratingOf.get(id)! })), 'kings', 1)
-    expect(r).toHaveLength(2)
-    expect(r.every((round) => round.length === 3)).toBe(true)
-    const pairs = r.flat().map((x) => [x.white, x.black].sort().join('-'))
-    expect(new Set(pairs).size).toBe(6)
+describe('Course aux Couronnes : duels pour un ticket', () => {
+  it('samedi : les 4 perdants des quarts, meilleur contre moins bon et 2e contre 3e', () => {
+    const s = state(ko)
+    expect(s.eliminated.sort()).toEqual(['k3', 'k4', 'k5', 'k6', 'k7', 'k8'])
+    expect(s.duels.sat.map((t) => [t.a, t.b])).toEqual([['k5', 'k8'], ['k6', 'k7']])
+    const next = nextTicketDuels(s)
+    expect(next?.round).toBe(11)
+    expect(next?.matches).toEqual([
+      { white: 'k5', black: 'k8', event: 'kings', stage: 'ticket', tie_key: 'K-T1' },
+      { white: 'k6', black: 'k7', event: 'kings', stage: 'ticket', tie_key: 'K-T2' },
+    ])
+    expect(s.eliminated).not.toContain('k2') // le finaliste garde son ticket direct
+  })
+
+  it('nulle → départage, et un départage nul en appelle un autre jusqu’à un vainqueur', () => {
+    const drawOnly = state([...ko, sat[0], sat[1]])
+    expect(drawOnly.duels.sat[1].status).toBe('needs_tiebreak')
+    expect(nextTicketDuels(drawOnly)).toBeNull() // dimanche bloqué tant que le samedi n'est pas décidé
+    const tbDraw = state([...ko, sat[0], sat[1], sat[2]])
+    expect(tbDraw.duels.sat[1].status).toBe('needs_tiebreak') // pas de passage à la tête de série
+    const decided = state([...ko, ...sat])
+    expect(decided.duels.sat[1]).toMatchObject({ status: 'decided', winner: 'k7', decidedBy: 'tiebreak' })
+  })
+
+  it('dimanche : le perdant de demie le mieux classé contre le gagnant du samedi le moins bien classé ; tickets', () => {
+    const s = state([...ko, ...sat])
+    expect(s.duels.sun.map((t) => [t.a, t.b])).toEqual([['k3', 'k8'], ['k4', 'k7']])
+    expect(nextTicketDuels(s)?.round).toBe(12)
+    expect(s.ticketsDone).toBe(false)
+    const done = state(tickets)
+    expect(done.ticketsDone).toBe(true)
+    expect(done.tickets).toEqual(['k3', 'k7']) // ticket n°1 = le mieux classé
+    expect(TICKETS.kings).toBe(2)
+    expect(QUEUE_PLAN.challengers).toEqual(QUEUE_PLAN.kings)
   })
 
   it('tickets puis file : le n°2 défie en premier, le porteur ne change que sur une victoire du défieur', () => {
-    let s = crownState('kings', kings, final, tickets, ratingOf, ['k4', 'k3'])
-    expect(s.tickets).toEqual(['k3', 'k4'])
-    expect(challengeMatch(s)).toMatchObject({ white: 'k4', black: 'k1', stage: 'challenge', tie_key: 'K-CH1' })
-    // k4 fait nulle : k1 garde la couronne ; k3 gagne : il la prend.
-    const ch = [m(8, 'k4', 'k1', 'draw', { stage: 'challenge', tieKey: 'K-CH1' }), m(9, 'k3', 'k1', 'white_win', { stage: 'challenge', tieKey: 'K-CH2' })]
-    s = crownState('kings', kings, final, [...tickets, ...ch], ratingOf, ['k4', 'k3'])
+    let s = state(tickets)
+    expect(challengeMatch(s)).toMatchObject({ white: 'k7', black: 'k1', stage: 'challenge', tie_key: 'K-CH1' })
+    // k7 fait nulle : k1 garde la couronne ; k3 gagne : il la prend.
+    const ch = [m(13, 'k7', 'k1', 'draw', { stage: 'challenge', tieKey: 'K-CH1' }), m(14, 'k3', 'k1', 'white_win', { stage: 'challenge', tieKey: 'K-CH2' })]
+    s = state([...tickets, ...ch])
     expect(s.holder).toBe('k3')
     expect(challengeMatch(s)).toMatchObject({ white: 'k2', black: 'k3' })
-    s = crownState('kings', kings, final, [...tickets, ...ch, m(10, 'k2', 'k3', 'black_win', { stage: 'challenge', tieKey: 'K-CH3' })], ratingOf, ['k4', 'k3'])
+    s = state([...tickets, ...ch, m(15, 'k2', 'k3', 'black_win', { stage: 'challenge', tieKey: 'K-CH3' })])
     expect(s.challengesDone).toBe(true)
     expect(revengeMatch(s)).toMatchObject({ white: 'k1', black: 'k3', stage: 'revenge' })
     expect(s.finalHolder).toBeUndefined()
-    const all = [...tickets, ...ch, m(10, 'k2', 'k3', 'black_win', { stage: 'challenge', tieKey: 'K-CH3' }), m(11, 'k1', 'k3', 'white_win', { stage: 'revenge', tieKey: 'K-REV' })]
-    s = crownState('kings', kings, final, all, ratingOf, ['k4', 'k3'])
+    const all = [...tickets, ...ch, m(15, 'k2', 'k3', 'black_win', { stage: 'challenge', tieKey: 'K-CH3' }), m(16, 'k1', 'k3', 'white_win', { stage: 'revenge', tieKey: 'K-REV' })]
+    s = state(all)
     expect(s.finalHolder).toBe('k1')
     const empty = { ...s, event: 'challengers' as const, champion: undefined, tickets: [], steps: [], revenge: { needed: false, done: true } }
     const awards = crownAwards(s, empty, { final: { key: 'CLASH', scoreA: 0, scoreB: 0, status: 'waiting', legs: [] } } as const)
     const codes = awards.map((a) => `${a.participantId}:${a.code}`)
-    expect(codes).toEqual(expect.arrayContaining(['k1:king_of_chessir', 'k3:golden_ticket', 'k4:held_the_king', 'k3:regicide', 'k1:king_returns']))
+    expect(codes).toEqual(expect.arrayContaining(['k1:king_of_chessir', 'k3:golden_ticket', 'k7:golden_ticket', 'k7:held_the_king', 'k3:regicide', 'k1:king_returns']))
   })
 
   it('le champion qui garde sa couronne ne joue pas de revanche', () => {
-    const ch = [1, 2, 3].map((i) => m(7 + i, i === 3 ? 'k2' : i === 1 ? 'k4' : 'k3', 'k1', 'black_win', { stage: 'challenge', tieKey: `K-CH${i}` }))
-    const s = crownState('kings', kings, final, [...tickets, ...ch], ratingOf, ['k4', 'k3'])
+    const ch = [1, 2, 3].map((i) => m(12 + i, i === 3 ? 'k2' : i === 1 ? 'k7' : 'k3', 'k1', 'black_win', { stage: 'challenge', tieKey: `K-CH${i}` }))
+    const s = state([...tickets, ...ch])
     expect(s.revenge.needed).toBe(false)
     expect(s.finalHolder).toBe('k1')
   })
@@ -64,8 +122,8 @@ describe('Course aux Couronnes', () => {
   })
 
   it('Indéboulonnable : le champion résiste aux 3 défis', () => {
-    const ch = [1, 2, 3].map((i) => m(7 + i, i === 3 ? 'k2' : i === 1 ? 'k4' : 'k3', 'k1', 'black_win', { stage: 'challenge', tieKey: `K-CH${i}` }))
-    const s = crownState('kings', kings, final, [...tickets, ...ch], ratingOf, ['k4', 'k3'])
+    const ch = [1, 2, 3].map((i) => m(12 + i, i === 3 ? 'k2' : i === 1 ? 'k7' : 'k3', 'k1', 'black_win', { stage: 'challenge', tieKey: `K-CH${i}` }))
+    const s = state([...tickets, ...ch])
     const empty = { ...s, event: 'challengers' as const, champion: undefined, tickets: [], steps: [], revenge: { needed: false, done: true } }
     const codes = crownAwards(s, empty, { final: { key: 'CLASH', scoreA: 0, scoreB: 0, status: 'waiting', legs: [] } } as const).map((a) => `${a.participantId}:${a.code}`)
     expect(codes).toContain('k1:unshakeable')
@@ -89,29 +147,30 @@ describe('Course aux Couronnes', () => {
   })
 })
 
-describe('Couronne des Challengers : même format que les Rois', () => {
-  it('seuls les joueurs des quarts jouent les tickets (pas les perdants du barrage) ; 2 tickets ; un défi par jour', async () => {
+
+describe('Couronne des Challengers : même mini-tableau', () => {
+  it('les perdants du barrage ne jouent pas les duels ; samedi entre les perdants des quarts', async () => {
     const { challengersBracket } = await import('../src/lib/christmas')
-    const { crownPool, QUEUE_PLAN, TICKETS } = await import('../src/lib/crowns')
-    // 12 Challengers : 4 qualifiés d'office (c1..c4) + barrage de 8 (c5..c12, 4 matchs).
+    // 12 Challengers : 4 qualifiés d'office (c1..c4) + barrage de 8 (c5..c12).
     const seeds = Array.from({ length: 12 }, (_, i) => `c${i + 1}`)
-    const empty = challengersBracket(seeds, [])
-    const barrage = empty.barrage.map((t, i) =>
-      m(7, t.a!, t.b!, 'white_win', { event: 'challengers', stage: 'barrage', tieKey: t.key, id: `cb${i}` }),
-    )
-    const cup = challengersBracket(seeds, barrage)
+    const cSeed = new Map(seeds.map((id, i) => [id, i + 1]))
+    const C = (round: number, w: string, b: string, stage: XMatch['stage'], key: string) =>
+      m(round, w, b, 'white_win', { event: 'challengers', stage, tieKey: key })
+    const barrage = challengersBracket(seeds, []).barrage.map((t) => C(7, t.a!, t.b!, 'barrage', t.key))
+    const qf = challengersBracket(seeds, barrage).qf.map((t) => C(8, t.a!, t.b!, 'qf', t.key))
+    const cup = challengersBracket(seeds, [...barrage, ...qf])
     const barrageLosers = cup.barrage.map((t) => t.loser!)
-    const pool = crownPool(cup.qf)
-    expect(pool).toHaveLength(8)
-    for (const id of barrageLosers) expect(pool).not.toContain(id)
-
-    const cfinal: Tie = { key: 'C-F', a: pool[0], b: pool[1], scoreA: 1, scoreB: 0, status: 'decided', winner: pool[0], loser: pool[1], legs: [] }
-    const s = crownState('challengers', pool, cfinal, [], new Map(seeds.map((id, i) => [id, 1000 - i * 10])))
-    expect(s.eliminated).toHaveLength(6)
-    for (const id of barrageLosers) expect(s.eliminated).not.toContain(id)
-
-    expect(TICKETS.challengers).toBe(2)
-    expect(QUEUE_PLAN.challengers).toEqual(QUEUE_PLAN.kings)
-    expect(QUEUE_PLAN.challengers.map((p) => p.round)).toEqual([13, 14, 15])
+    const s = crownState('challengers', cup, [...barrage, ...qf], cSeed)
+    const satPlayers = s.duels.sat.flatMap((t) => [t.a, t.b])
+    expect(satPlayers).toHaveLength(4)
+    for (const id of barrageLosers) expect(satPlayers).not.toContain(id)
+    expect(s.duels.sat.map((t) => [t.a, t.b])).toEqual([
+      [satPlayers[0], satPlayers[1]],
+      [satPlayers[2], satPlayers[3]],
+    ])
+    // Meilleur contre moins bon : le 1er duel oppose la meilleure et la moins bonne tête de série des quatre.
+    const sorted = [...satPlayers].sort((x, y) => cSeed.get(x!)! - cSeed.get(y!)!)
+    expect([s.duels.sat[0].a, s.duels.sat[0].b]).toEqual([sorted[0], sorted[3]])
+    expect(nextTicketDuels(s)?.matches.every((x) => x.event === 'challengers' && x.stage === 'ticket')).toBe(true)
   })
 })

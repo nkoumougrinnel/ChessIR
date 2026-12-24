@@ -9,7 +9,6 @@ import { Hearts } from './Christmas'
 import { useTeamStandings } from './TeamsTab'
 import { CROWN_PHASES, countdownLabel, daysUntil, phaseIndex } from '../lib/phases'
 import { EVENT_NAME, type Tie } from '../lib/christmas'
-import { TICKETS } from '../lib/crowns'
 import { SUBSTITUTE_RANK } from '../lib/teams'
 import { Avatar, cx } from './ui'
 import { ddmm } from '../lib/format'
@@ -247,10 +246,24 @@ function CrownsPhase() {
       </Shell>
     )
   if (!s.ticketsDone && s.eliminated.includes(id)) {
-    const row = s.table.find((r) => r.id === id)
+    // Duels pour un ticket : le dernier duel où le joueur apparaît (dimanche d'abord).
+    const sun = s.duels.sun.find((t) => t.a === id || t.b === id)
+    const sat = s.duels.sat.find((t) => t.a === id || t.b === id)
+    const tie = sun?.legs.length ? sun : (sat ?? sun)
+    const day = tie === sun ? 'dim. 27' : 'sam. 26'
+    if (tie?.loser === id)
+      return (
+        <Shell icon={Ticket} kicker="Duels pour un ticket" title="Plus de ticket possible">
+          Suis la Course aux Couronnes dans Classement › Noël.
+        </Shell>
+      )
     return (
-      <Shell icon={Ticket} kicker="Manches à tickets · 26 et 27 déc." title={row ? `${row.rank}e · ${row.points} pts` : 'Gagne ton ticket'}>
-        Les {TICKETS[s.event]} premiers gagnent un ticket pour défier le porteur.
+      <Shell
+        icon={Ticket}
+        kicker={`Duel pour un ticket · ${day}`}
+        title={tie?.winner === id ? 'Qualifié pour le dim. 27' : tie?.legs.length ? 'Gagne et tu avances' : 'Ton duel arrive'}
+      >
+        {tie?.legs.length ? tieLine(tie, id, nameOf, fmtScore) : sat || sun ? 'Les 2 vainqueurs du dimanche défient le porteur de la couronne.' : 'Les duels se jouent le 26 et le 27.'}
       </Shell>
     )
   }
