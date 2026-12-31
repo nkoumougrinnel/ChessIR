@@ -15,6 +15,12 @@ export function seasonMonth(t: Tournament): string {
   return MONTH.format(new Date(new Date(t.started_at ?? t.created_at).getTime() + EARLY_START_DAYS * DAY_MS))
 }
 
+/** « Janvier 2027 » : le mois et l'année de la saison. */
+export function seasonTitle(t: Tournament): string {
+  const d = new Date(new Date(t.started_at ?? t.created_at).getTime() + EARLY_START_DAYS * DAY_MS)
+  return capitalize(`${MONTH.format(d)} ${d.getUTCFullYear()}`)
+}
+
 export const capitalize = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`
 
 /** Championnats lancés, du plus récent au plus ancien. */

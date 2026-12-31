@@ -49,6 +49,9 @@ const VotePage = lazy(() => import('./features/election/ElectionPages').then((m)
 const ElectedPage = lazy(() => import('./features/election/ElectionPages').then((m) => ({ default: m.ElectedPage })))
 const TitleChoicePage = lazy(() => import('./features/titles/ChoicePage'))
 const TitleNightPage = lazy(() => import('./features/titles/NightList'))
+const PodiumPage = lazy(() => import('./features/podium/PodiumPage'))
+const SharePodiumPage = lazy(() => import('./features/podium/SharePodiumPage'))
+const PrizePage = lazy(() => import('./features/podium/PrizePage'))
 const KingPage = lazy(() => import('./features/king/KingLive'))
 const ShopPage = lazy(() => import('./features/shop/ShopPage'))
 const ItemPage = lazy(() => import('./features/shop/ItemPage'))
@@ -171,6 +174,7 @@ export default function App() {
               <Route path="partager/masque" element={<Suspense fallback={<PageLoader />}><ShareMaskPage /></Suspense>} />
               <Route path="partager/distinction/:id" element={<Suspense fallback={<PageLoader />}><ShareDistinctionPage /></Suspense>} />
               <Route path="partager/mois" element={<Suspense fallback={<PageLoader />}><ShareMonthPage /></Suspense>} />
+              <Route path="partager/podium" element={<Suspense fallback={<PageLoader />}><SharePodiumPage /></Suspense>} />
               <Route path="partager/classement" element={<Suspense fallback={<PageLoader />}><ShareStandingsPage /></Suspense>} />
               <Route path="equipe" element={<Suspense fallback={<PageLoader />}><TeamPage /></Suspense>} />
               <Route path="equipes/programme" element={<Suspense fallback={<PageLoader />}><ProgramPage /></Suspense>} />
@@ -182,6 +186,8 @@ export default function App() {
               <Route path="elus" element={<Suspense fallback={<PageLoader />}><ElectedPage /></Suspense>} />
               <Route path="duels-fin/:round" element={<Suspense fallback={<PageLoader />}><TitleNightPage /></Suspense>} />
               <Route path="duels-fin/:round/choix" element={<Suspense fallback={<PageLoader />}><TitleChoicePage /></Suspense>} />
+              <Route path="podium" element={<Suspense fallback={<PageLoader />}><PodiumPage /></Suspense>} />
+              <Route path="prix" element={<Suspense fallback={<PageLoader />}><PrizePage /></Suspense>} />
               <Route path="roi" element={<Suspense fallback={<PageLoader />}><KingPage /></Suspense>} />
               <Route path="boutique" element={<Suspense fallback={<PageLoader />}><ShopPage /></Suspense>} />
               <Route path="boutique/:item" element={<Suspense fallback={<PageLoader />}><ItemPage /></Suspense>} />
