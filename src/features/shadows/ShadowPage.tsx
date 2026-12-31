@@ -1,5 +1,5 @@
 /** La fiche d'une place : son masque, qui la tient, depuis quand, sa forme. */
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useChampionship } from '../../state/championship'
 import { useGamesOf } from '../../components/matches'
@@ -9,6 +9,8 @@ import { InfoRows } from '../participation/ui'
 import { ShadowMask } from './ShadowMask'
 import { useShadows } from './useShadows'
 import { ALL_PLACES, heldLine, maskFor, placeLabel } from './rules'
+import { useDuelNight } from '../tickets/useDuelNight'
+import { ChallengeWithTicket, tonightLine } from './ShadowDuel'
 
 const RECENT_GAMES = 3
 /** Largeur du grand masque : 170 px de haut (repère 60 × 72). */
@@ -42,6 +44,9 @@ export default function ShadowPage() {
   const profile = row ? profiles.get(row.profile_id) : undefined
   const participant = row ? participants.find((p) => p.profile_id === row.profile_id) : undefined
   const games = useGamesOf(participant?.id)
+  const night = useDuelNight()
+  const navigate = useNavigate()
+  const tonight = tonightLine(place, night, (id) => profiles.get(id)?.display_name ?? 'un Éveillé')
   const recent = games
     .filter((g) => g.outcome)
     .sort((a, b) => b.week.number - a.week.number || b.round.number - a.round.number)
@@ -83,6 +88,7 @@ export default function ShadowPage() {
             rows={[
               ['3 derniers matchs', <RecentForm key="form" outcomes={recent} />],
               ['Note Chess IR', participant?.rating ?? profile.declared_elo ?? '—'],
+              ...(tonight ? [['Ce soir', tonight] as [string, string]] : []),
             ]}
           />
           {participant && (
@@ -90,6 +96,7 @@ export default function ShadowPage() {
               Son profil complet <ChevronRight size={20} className="text-muted" />
             </Link>
           )}
+          <ChallengeWithTicket night={night} place={place} name={profile.display_name} onDone={() => navigate('/ticket')} />
         </div>
       )}
     </div>
