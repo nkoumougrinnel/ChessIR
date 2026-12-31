@@ -23,6 +23,8 @@ import { useEveningMatches, useTonight, type TonightMatch } from './useTonight'
 import { useCanShareResult } from '../share/useCanShareResult'
 
 const WORD: Record<Outcome, string> = { win: 'Victoire', draw: 'Nulle', loss: 'Défaite' }
+/** Une partie d'équipe : 1 point par victoire, un demi par nulle. */
+const TEAM_POINT: Record<Outcome, string> = { win: '1 point', draw: 'un demi-point', loss: 'aucun point' }
 const hhmm = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit' })
 const time = (iso: string) => hhmm.format(new Date(iso)).replace(':', ' h ')
 const pts = (o: Outcome) => `${OUTCOME_POINTS[o] > 0 ? '+' : ''}${OUTCOME_POINTS[o]}`
@@ -64,7 +66,9 @@ export function ToConfirm({ tm, game }: { tm: TonightMatch; game?: ChesscomGame 
           contre {nameOf(tm.opponentId)}
           {place != null ? `, ${maskFor(place).name}` : ''}
         </p>
-        {isDuel(tm.match) ? (
+        {tm.match.stage === 'team' ? (
+          <p className="mt-4 text-[17px]">Partie {tm.match.leg ?? 1} : {TEAM_POINT[outcome]} pour ton équipe.</p>
+        ) : isDuel(tm.match) ? (
           <p className="mt-4 text-[17px]">Un duel pour un masque : ni points ni note.</p>
         ) : (
           <div className="mt-5 flex gap-8">

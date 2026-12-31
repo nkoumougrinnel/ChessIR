@@ -14,6 +14,22 @@ export interface TonightMatch {
   opponentId: string
 }
 
+/**
+ * La partie d'équipe à montrer : un résultat déclaré par l'adversaire, puis la prochaine partie à jouer,
+ * puis une partie en attente ou contestée ; sinon la dernière.
+ */
+function pickTeamLeg(legs: TonightMatch[], profileId: string | undefined): TonightMatch | null {
+  const order = (x: TonightMatch) => {
+    const m = x.match
+    if (m.status === 'pending' && m.declared_by !== profileId) return 0
+    if (m.status === 'scheduled') return 1
+    if (m.status === 'pending' || m.status === 'disputed') return 2
+    return 3
+  }
+  const sorted = [...legs].sort((a, b) => order(a) - order(b) || (a.match.leg ?? 1) - (b.match.leg ?? 1))
+  return sorted[0] && order(sorted[0]) < 3 ? sorted[0] : (sorted.sort((a, b) => (b.match.leg ?? 1) - (a.match.leg ?? 1))[0] ?? null)
+}
+
 /** Le dernier défi d'un match, tel que l'écran doit le montrer. */
 type ChallengePhase = NonNullable<TonightInput['challenge']>['phase']
 
@@ -44,8 +60,11 @@ export function useTonight() {
   }, [me, matches, roundById])
 
   // Ce soir : le premier match du soir encore à jouer, sinon le dernier du soir.
+  // Un soir d'équipes (plusieurs parties) : d'abord un résultat à confirmer, puis la partie à jouer.
   const ofTonight = mine.filter((x) => x.round.play_date === clock.date)
-  const tonight = ofTonight.find((x) => x.match.status === 'scheduled') ?? ofTonight[ofTonight.length - 1] ?? null
+  const tonight = ofTonight.some((x) => x.match.stage === 'team')
+    ? pickTeamLeg(ofTonight, profile?.id)
+    : (ofTonight.find((x) => x.match.status === 'scheduled') ?? ofTonight[ofTonight.length - 1] ?? null)
   const next = mine.find((x) => x.round.play_date > clock.date && x.match.status === 'scheduled') ?? null
 
   const challenge = tonight

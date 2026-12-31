@@ -30,6 +30,7 @@ import { VictoryEntrance } from '../shop/VictoryEntrance'
 import { useShadows } from '../shadows/useShadows'
 import { isHighPlace } from '../shadows/rules'
 import { maskMoment } from '../tickets/duel'
+import { TeamTonight } from '../teams/TeamTonight'
 
 function Screen() {
   const { me, tournament } = useChampionship()
@@ -100,7 +101,7 @@ function bandOf(state: string, tonight: TonightMatch | null, game: ChesscomGame 
 }
 
 export default function TonightPage() {
-  const { loading, tournament, me, profileOf } = useChampionship()
+  const { loading, tournament, me, profileOf, weeks } = useChampionship()
   const season = useSeason()
   const { now, state, tonight, detectedGame } = useTonight()
   const { rows } = useShadows()
@@ -122,6 +123,16 @@ export default function TonightPage() {
       <>
         <TonightHeader now={now} />
         <BetweenSeasons />
+      </>
+    )
+
+  // Semaine des équipes publiée : mes soirs d'équipe, avec deux (ou trois) parties par soir.
+  if (me?.team_id && weeks.some((w) => w.kind === 'teams' && w.status === 'active'))
+    return (
+      <>
+        <TonightHeader now={now} band="night" />
+        <TeamTonight />
+        <FeeReminder />
       </>
     )
 
