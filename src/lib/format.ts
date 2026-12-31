@@ -23,7 +23,10 @@ export const ddmm = (iso: string) => {
 
 export const weekLabel = (n: number) => `Semaine ${String(n).padStart(2, '0')}`
 
-/** Du lundi au dimanche ; la semaine de Noël de DECEMBER CROWN court jusqu'au 31 (11 jours). */
+/**
+ * Sept jours à partir du départ : du lundi au dimanche jusqu'en décembre 2026, du dimanche au samedi
+ * depuis janvier 2027. La semaine de Noël de DECEMBER CROWN court jusqu'au 31 (11 jours).
+ */
 export function weekRange(startIso: string, kind?: string): string {
   const start = parseDay(startIso)
   const end = new Date(start)
@@ -31,7 +34,24 @@ export function weekRange(startIso: string, kind?: string): string {
   return `${ddmm(startIso)} – ${ddmm(toIsoDay(end))}`
 }
 
-/** Prochain lundi (ou aujourd'hui si on est lundi). */
+/**
+ * Jour de départ des nouvelles semaines, au sens de Date.getDay() : 0 = dimanche.
+ * Les trois tours sont espacés de deux jours, donc dimanche, mardi et jeudi.
+ * (Les semaines de novembre et décembre 2026 commençaient le lundi.)
+ */
+export const WEEK_START_DAY = 0
+
+export const isWeekStart = (iso: string) => parseDay(iso).getDay() === WEEK_START_DAY
+
+/** Prochain jour de départ (aujourd'hui s'il convient), jamais avant `notBefore` (YYYY-MM-DD). */
+export function nextWeekStart(from = new Date(), notBefore?: string): string {
+  let d = new Date(from.getFullYear(), from.getMonth(), from.getDate())
+  if (notBefore && parseDay(notBefore) > d) d = parseDay(notBefore)
+  d.setDate(d.getDate() + ((7 + WEEK_START_DAY - d.getDay()) % 7))
+  return toIsoDay(d)
+}
+
+/** Prochain lundi (ou aujourd'hui si on est lundi) : sert encore à la semaine de Noël, qui part un lundi. */
 export function nextMonday(from = new Date()): string {
   const d = new Date(from.getFullYear(), from.getMonth(), from.getDate())
   const delta = (8 - d.getDay()) % 7
