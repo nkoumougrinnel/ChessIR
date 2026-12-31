@@ -4,11 +4,12 @@ import { cx } from '../../components/ui'
 import { useTicketNight } from '../tickets/useTicketNight'
 import { nightName, ticketsTitle, whenLabel } from '../tickets/rules'
 import { useEveningMatches } from '../tonight/useTonight'
+import { ToSettle } from './ToSettle'
 
-/** Les outils, en attendant leurs nouveaux écrans : ils mènent à l'administration actuelle. */
+/** Les outils ; ceux qui n'ont pas encore d'écran de janvier mènent à l'administration actuelle. */
 const TOOLS: Array<{ to: string; title: string; sub: string }> = [
-  { to: '/admin/matchs', title: 'Matchs', sub: 'Voir et corriger' },
-  { to: '/admin/semaines', title: 'Tirage', sub: 'Publier les tours' },
+  { to: '/organiser/matchs', title: 'Matchs', sub: 'Voir et corriger' },
+  { to: '/organiser/tirage', title: 'Tirage', sub: 'Publier la semaine' },
   { to: '/admin/joueurs', title: 'Joueurs', sub: 'Inscrire, aider' },
   { to: '/admin/cotisations', title: 'Cotisations', sub: 'Qui a payé' },
   { to: '/admin/ombres', title: 'Ombres', sub: 'Les 12 masques' },
@@ -66,6 +67,7 @@ export default function OrganizerPage() {
           <Stat value={disputed} label="contesté" alert={disputed > 0} />
         </div>
       </div>
+      <ToSettle />
       <TicketsBlock />
       <h2 className="mt-7 font-display text-[24px] font-bold">Gérer</h2>
       <div className="mt-4 grid grid-cols-2 gap-3">

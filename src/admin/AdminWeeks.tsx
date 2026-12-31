@@ -5,12 +5,12 @@ import { AlertTriangle, Coffee, Lock, RefreshCw, Send, ChevronDown, Sparkles, Sh
 import { useShareActions } from '../hooks/useShareActions'
 import { useChampionship, useMatchViews } from '../state/championship'
 import { admin, chesscom } from '../lib/api'
-import { generateWeekDraw, type WeekDraw } from '../lib/pairing'
 import { generateTeamWeek, teamRoundRobin, TEAM_SIZE } from '../lib/teams'
 import type { Week } from '../lib/types'
 import { ErrorBox, PageLoader, PieceColor, Spinner, StatusBadge, cx } from '../components/ui'
 import { AdminCard } from './AdminLayout'
-import { dayName, ddmm, isWeekStart, nextWeekStart, parseDay, toIsoDay, weekLabel, weekRange, STATUS_LABEL } from '../lib/format'
+import { addDays, useWeekDraw } from '../features/draw/useWeekDraw'
+import { dayName, ddmm, isWeekStart, nextWeekStart, weekLabel, weekRange, STATUS_LABEL } from '../lib/format'
 import type { MatchStatus } from '../lib/types'
 
 export default function AdminWeeks() {
@@ -199,41 +199,12 @@ function ActiveWeek({ week }: { week: Week }) {
 /* --------------------------- Nouveau tirage --------------------------- */
 
 function NewDraw() {
-  const { tournament, participants, standings, matches, byes, weeks, nameOf, reload } = useChampionship()
-  const lastStart = weeks[0]?.start_date
-  const minDate = lastStart ? addDays(lastStart, 7) : undefined
+  const { tournament, weeks, nameOf, reload } = useChampionship()
+  const { draw: weekDraw, error: drawError, isFirst, byRating, active, ratingOf, minDate, reroll } = useWeekDraw()
+  const draw = { draw: weekDraw, error: drawError }
   const [startDate, setStartDate] = useState(() => nextWeekStart(new Date(), minDate))
-  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const isFirst = weeks.length === 0
-  const active = participants.filter((p) => p.status === 'active')
-  // Tournoi avec note Chess IR : on apparie par note proche, dès la première semaine.
-  const byRating = active.length > 0 && active.every((p) => p.rating != null)
-  const ratingOf = new Map(participants.map((p) => [p.id, p.rating]))
-
-  const draw = useMemo<{ draw?: WeekDraw; error?: string }>(() => {
-    try {
-      const rank = new Map(standings.map((s) => [s.participant_id, s]))
-      // Ordre de référence : par note décroissante si le tournoi en a une, sinon par classement.
-      const byNote = [...active].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).map((p) => p.id)
-      const players = active.map((p) => ({
-        id: p.id,
-        points: rank.get(p.id)?.points ?? 0,
-        rank: byRating ? byNote.indexOf(p.id) + 1 : (rank.get(p.id)?.rank ?? 999),
-        rating: byRating ? p.rating : null,
-      }))
-      const history = {
-        // Un match non joué ne compte ni comme rencontre ni pour les couleurs.
-        games: matches.filter((m) => m.status !== 'unplayed').map((m) => ({ white: m.white_id, black: m.black_id })),
-        byes: byes.map((b) => b.participant_id),
-      }
-      return { draw: generateWeekDraw(players, history, { random: isFirst && !byRating, optimal: byRating, seed }) }
-    } catch (e) {
-      return { error: (e as Error).message }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active.length, standings, matches, byes, isFirst, byRating, seed])
 
   const validStart = isWeekStart(startDate)
 
@@ -270,7 +241,7 @@ function NewDraw() {
           <span className="label">Dimanche de la semaine</span>
           <input type="date" className="input w-auto" value={startDate} min={minDate} onChange={(e) => setStartDate(e.target.value)} />
         </label>
-        <button className="btn-ghost text-[15px]" onClick={() => setSeed(Math.floor(Math.random() * 1e9))}>
+        <button className="btn-ghost text-[15px]" onClick={reroll}>
           <RefreshCw size={16} /> Nouveau tirage
         </button>
       </div>
@@ -512,10 +483,4 @@ const STATUS_TONE: Record<MatchStatus, string> = {
   validated: 'text-win',
   disputed: 'text-loss',
   unplayed: 'text-muted',
-}
-
-function addDays(iso: string, n: number) {
-  const d = parseDay(iso)
-  d.setDate(d.getDate() + n)
-  return toIsoDay(d)
 }
