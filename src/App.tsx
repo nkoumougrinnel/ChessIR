@@ -28,6 +28,7 @@ import ResetPasswordPage, { RESET_PATH, mustChangePassword } from './pages/Reset
 import RulesPage from './features/participation/RulesPage'
 import ShadowsPage from './features/shadows/ShadowsPage'
 import ShadowPage from './features/shadows/ShadowPage'
+import { FeatureGate } from './components/FeatureGate'
 
 const TicketPage = lazy(() => import('./features/tickets/TicketPage'))
 const TokensPage = lazy(() => import('./features/tokens/TokensPage'))
@@ -189,8 +190,8 @@ export default function App() {
               <Route path="podium" element={<Suspense fallback={<PageLoader />}><PodiumPage /></Suspense>} />
               <Route path="prix" element={<Suspense fallback={<PageLoader />}><PrizePage /></Suspense>} />
               <Route path="roi" element={<Suspense fallback={<PageLoader />}><KingPage /></Suspense>} />
-              <Route path="boutique" element={<Suspense fallback={<PageLoader />}><ShopPage /></Suspense>} />
-              <Route path="boutique/:item" element={<Suspense fallback={<PageLoader />}><ItemPage /></Suspense>} />
+              <Route path="boutique" element={<FeatureGate feature="shop"><Suspense fallback={<PageLoader />}><ShopPage /></Suspense></FeatureGate>} />
+              <Route path="boutique/:item" element={<FeatureGate feature="shop"><Suspense fallback={<PageLoader />}><ItemPage /></Suspense></FeatureGate>} />
               <Route path="reporter/:matchId" element={<Suspense fallback={<PageLoader />}><PostponePage /></Suspense>} />
               {organizerRoutes(orga)}
               <Route path="partager/tirage/:date" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ShareDrawPage /></Suspense></RequireAdmin>} />

@@ -21,7 +21,7 @@ export default function ItemPage() {
   const { item: key } = useParams()
   const { profile } = useAuth()
   const { balance, owned, error, reload } = useShop()
-  const { matches, roundById, me } = useChampionship()
+  const { matches, roundById, me, features } = useChampionship()
   const today = eveningClock(new Date()).date
   const nextMatch = matches
     .filter((m) => m.status === 'scheduled' && me != null && (m.white_id === me.id || m.black_id === me.id) && (roundById.get(m.round_id)?.play_date ?? '') >= today)
@@ -30,7 +30,7 @@ export default function ItemPage() {
   const [phrase, setPhrase] = useState('')
   const [busy, setBusy] = useState(false)
   const [buyError, setBuyError] = useState<string | null>(null)
-  if (!isItemKey(key)) return <Navigate to="/boutique" replace />
+  if (!isItemKey(key) || (key === 'joker' && !features.joker)) return <Navigate to="/boutique" replace />
   if (error) return <ErrorBox>{error}</ErrorBox>
   if (balance === null) return <PageLoader />
   const item = ITEMS[key]
