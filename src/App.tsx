@@ -47,6 +47,8 @@ const ProgramPage = lazy(() => import('./features/teams/ProgramPage').then((m) =
 const MeetingPage = lazy(() => import('./features/teams/ProgramPage').then((m) => ({ default: m.MeetingPage })))
 const VotePage = lazy(() => import('./features/election/ElectionPages').then((m) => ({ default: m.VotePage })))
 const ElectedPage = lazy(() => import('./features/election/ElectionPages').then((m) => ({ default: m.ElectedPage })))
+const TitleChoicePage = lazy(() => import('./features/titles/ChoicePage'))
+const TitleNightPage = lazy(() => import('./features/titles/NightList'))
 const ShopPage = lazy(() => import('./features/shop/ShopPage'))
 const ItemPage = lazy(() => import('./features/shop/ItemPage'))
 const PostponePage = lazy(() => import('./features/shop/PostponePage'))
@@ -177,6 +179,8 @@ export default function App() {
               <Route path="partager/semaine" element={<Suspense fallback={<PageLoader />}><ShareWeekPage /></Suspense>} />
               <Route path="vote" element={<Suspense fallback={<PageLoader />}><VotePage /></Suspense>} />
               <Route path="elus" element={<Suspense fallback={<PageLoader />}><ElectedPage /></Suspense>} />
+              <Route path="duels-fin/:round" element={<Suspense fallback={<PageLoader />}><TitleNightPage /></Suspense>} />
+              <Route path="duels-fin/:round/choix" element={<Suspense fallback={<PageLoader />}><TitleChoicePage /></Suspense>} />
               <Route path="boutique" element={<Suspense fallback={<PageLoader />}><ShopPage /></Suspense>} />
               <Route path="boutique/:item" element={<Suspense fallback={<PageLoader />}><ItemPage /></Suspense>} />
               <Route path="reporter/:matchId" element={<Suspense fallback={<PageLoader />}><PostponePage /></Suspense>} />

@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Duels des élus et des titres** : dimanche 24, chaque élu classe les Ombres basses avant 15 h (l'équipe la mieux classée choisit d'abord) ; mercredi 27, les Ombres basses classent les hautes. Attribution automatique à 15 h (pas d'ancien coéquipier, un adversaire pour chacun), duel à 22 h, masques échangés à la victoire du défiant.
 - **Vote de l'élu** : du samedi 23 h au dimanche midi, chaque équipe choisit l'Éveillé qui défiera une Ombre basse (vote secret et modifiable, mieux classé à égalité, élu d'office s'il est seul) ; suivi et relance pour l'organisateur.
 - Suppression de l’ancien espace /admin : tout passe par l’onglet Organiser.
 - Semaine des équipes, côté joueur : Ce soir avec deux ou trois parties, Mon équipe, programme, classement des équipes, partages, et une notification à la fin de chaque rencontre.

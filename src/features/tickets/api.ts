@@ -1,6 +1,6 @@
 /** Les tickets côté serveur : candidats d'un soir, tickets envoyés, envoi. */
 import { supabase, unwrap } from '../../lib/supabase'
-import type { TicketKind } from './rules'
+import { KIND_ORDER, type TicketKind } from './rules'
 
 export interface Candidate {
   kind: TicketKind
@@ -26,7 +26,7 @@ export async function fetchCandidates(tournamentId: string, date: string): Promi
 
 export async function fetchSentTickets(tournamentId: string, date: string): Promise<SentTicket[]> {
   return unwrap(
-    await supabase.from('tickets').select('kind, profile_id, wins, played, choose_until').eq('tournament_id', tournamentId).eq('play_date', date),
+    await supabase.from('tickets').select('kind, profile_id, wins, played, choose_until').eq('tournament_id', tournamentId).eq('play_date', date).in('kind', KIND_ORDER),
   ) as SentTicket[]
 }
 
@@ -49,7 +49,8 @@ export interface Target {
 }
 
 export interface NightDuel {
-  kind: TicketKind
+  /** 'elected' et 'title' : les duels de fin de saison (élus, titres). */
+  kind: TicketKind | 'elected' | 'title'
   attacker: string
   attacker_place: number | null
   target: string
@@ -64,6 +65,8 @@ export async function fetchMyTicket(tournamentId: string, profileId: string, tod
       .select('id, kind, profile_id, play_date, wins, played, choose_until, target_place, target_profile')
       .eq('tournament_id', tournamentId)
       .eq('profile_id', profileId)
+      // Les duels de fin de saison (élus, titres) ont leurs propres écrans.
+      .in('kind', KIND_ORDER)
       .gte('play_date', today)
       .order('play_date')
       .limit(1),
