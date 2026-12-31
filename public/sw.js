@@ -7,8 +7,9 @@
  *   pour que classements et résultats soient toujours à jour.
  * - Notifications push : affichage, vibration, et ouverture de la bonne page au toucher.
  */
-const VERSION = 'chessir-v5' // v5 : icônes de janvier 2027
-const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.png']
+// v6 : icônes renommées (icons/*-2027.png) pour que les téléphones remplacent l'ancienne icône.
+const VERSION = 'chessir-v6'
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192-2027.png', '/icons/icon-512-2027.png', '/icons/favicon-2027.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()))
@@ -76,8 +77,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'Chess IR', {
       body: data.body || '',
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/icons/icon-192-2027.png',
+      badge: '/icons/icon-192-2027.png',
       // Une notification par défi / direct : la suivante remplace la précédente au lieu de s'empiler.
       tag: data.type === 'challenge' || data.type === 'live' ? `${data.type}-${data.link}` : data.id,
       renotify: urgent,
