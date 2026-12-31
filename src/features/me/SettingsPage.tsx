@@ -24,9 +24,9 @@ export default function SettingsPage() {
     <>
       <PageHeader title="" back="/profil" />
       <h1 className="mb-5 font-display text-[44px] leading-none font-extrabold tracking-[-2px]">Réglages</h1>
-      <Row to="/profil/modifier" label="Nom" value={profile?.display_name} />
-      <Row to="/profil/modifier" label="Pseudo Chess.com" value={profile?.chesscom_username ?? 'À ajouter'} />
-      <Row to="/profil/modifier" label="Numéro WhatsApp" value={!phone.loaded ? undefined : phone.value ? 'Ajouté' : 'À ajouter'} />
+      <Row to="/profil/nom" label="Nom" value={profile?.display_name} />
+      <Row to="/profil/chesscom" label="Pseudo Chess.com" value={profile?.chesscom_username ?? 'À ajouter'} />
+      <Row to="/profil/whatsapp" label="Numéro WhatsApp" value={!phone.loaded ? undefined : phone.value ? 'Ajouté' : 'À ajouter'} />
       <Row to="/nouveau-mot-de-passe" label="Mot de passe" value="Changer" />
       <h2 className="mt-8 mb-3 font-display text-[22px] font-bold">Me prévenir</h2>
       <div className="space-y-2.5">

@@ -14,6 +14,7 @@ import EveningMatchesPage from './features/tonight/EveningList'
 import { ContestPage, DeclarePage } from './features/tonight/ResultForms'
 import MatchSheetPage from './features/match/MatchSheetPage'
 import DecisionPage from './features/match/DecisionPage'
+import { EditChesscomPage, EditNamePage, EditWhatsAppPage } from './features/me/EditField'
 import MyMatchesPage from './features/me/MyMatchesPage'
 import MePage from './features/me/MePage'
 import SettingsPage from './features/me/SettingsPage'
@@ -140,6 +141,9 @@ export default function App() {
               <Route path="profil/reglages" element={<SettingsPage />} />
               <Route path="cotisation" element={<FeePage />} />
               <Route path="profil/modifier" element={<EditProfilePage />} />
+              <Route path="profil/nom" element={<EditNamePage />} />
+              <Route path="profil/chesscom" element={<EditChesscomPage />} />
+              <Route path="profil/whatsapp" element={<EditWhatsAppPage />} />
               <Route path="profil/recompenses" element={<AwardsPage />} />
               <Route path="joueurs/:participantId" element={<ProfilePage />} />
               <Route path="joueurs/:participantId/historique" element={<PlayerHistoryPage />} />
