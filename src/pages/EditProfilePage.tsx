@@ -8,6 +8,7 @@ import { friendlyError } from '../lib/supabase'
 import { AVATAR_COLORS, Avatar, ErrorBox, PageHeader, PageLoader, Spinner, cx } from '../components/ui'
 import { TIME_CLASS_LABEL } from '../components/chesscom'
 import type { AvatarColor } from '../lib/types'
+import { useMyPhone } from '../features/participation/useMyPhone'
 
 export default function EditProfilePage() {
   const { profile, refreshProfile } = useAuth()
@@ -21,6 +22,7 @@ export default function EditProfilePage() {
   const [useCcAvatar, setUseCcAvatar] = useState(profile?.use_chesscom_avatar ?? true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const phone = useMyPhone()
 
   if (!profile) return <PageLoader />
 
@@ -39,6 +41,8 @@ export default function EditProfilePage() {
       if (usernameChanged && !usernameLocked) {
         await chesscom({ action: 'set-username', username: chess.trim() })
       }
+      if (phone.invalid) throw new Error('Numéro WhatsApp incomplet : 6XX XX XX XX, ou +indicatif')
+      await phone.save()
       // 2. Champs libres du profil. L'Elo n'est saisi à la main qu'à défaut de classement Chess.com.
       await updateMyProfile(profile!.id, {
         display_name: name.trim(),
@@ -131,6 +135,24 @@ export default function EditProfilePage() {
               <XCircle size={13} /> Pseudo introuvable sur Chess.com
             </p>
           )}
+        </div>
+
+        <div>
+          <label className="label" htmlFor="phone">
+            Numéro WhatsApp
+          </label>
+          <input
+            id="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            className="input"
+            placeholder="6XX XX XX XX"
+            value={phone.value}
+            disabled={!phone.loaded}
+            onChange={(e) => phone.setValue(e.target.value)}
+          />
+          <p className="mt-1 text-[12px] text-faint">Vu seulement par ton adversaire, le temps du match, et l'organisateur.</p>
         </div>
 
         <div>
