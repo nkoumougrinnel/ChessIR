@@ -12,6 +12,8 @@ export interface SeasonState {
   hasPhone: boolean
   /** Encore actif à la fin du championnat précédent (décembre). */
   isReturning: boolean
+  /** Championnat pas terminé et aucune semaine encore tirée. */
+  beforeFirstDraw: boolean
   /** Déjà vu, sur ce téléphone : l'écran « Chess IR a changé ». */
   seenNews: boolean
   /** Déjà vu, sur ce téléphone : l'écran « Tu es dans la saison ». */
@@ -23,12 +25,12 @@ export type SeasonStep =
   | 'news' // joueur de décembre : ce qui a changé
   | 'phone' // il manque le numéro WhatsApp
   | 'join' // « Tu joues en janvier ? » (revient tant qu'il n'a pas participé)
-  | 'welcome' // « Tu es dans la saison », une seule fois
+  | 'welcome' // « Tu es dans la saison », une seule fois, avant le premier tirage
   | 'pending' // inscrit, cotisation à vérifier
 
 export function seasonStep(s: SeasonState): SeasonStep {
   if (s.status === 'pending') return 'pending'
-  if (s.status === 'active') return s.seenWelcome ? 'none' : 'welcome'
+  if (s.status === 'active') return s.seenWelcome || !s.beforeFirstDraw ? 'none' : 'welcome'
   if (s.status === 'suspended' || !s.registrationOpen) return 'none'
   if (s.isReturning && !s.seenNews) return 'news'
   if (!s.hasPhone) return 'phone'

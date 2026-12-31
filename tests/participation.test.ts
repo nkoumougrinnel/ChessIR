@@ -30,7 +30,7 @@ describe('numéro WhatsApp (même règle que normalize_phone en base)', () => {
 })
 
 describe('écran d’inscription à montrer', () => {
-  const base: SeasonState = { registrationOpen: true, status: null, hasPhone: true, isReturning: false, seenNews: false, seenWelcome: false }
+  const base: SeasonState = { registrationOpen: true, status: null, hasPhone: true, isReturning: false, beforeFirstDraw: true, seenNews: false, seenWelcome: false }
   const step = (patch: Partial<SeasonState>) => seasonStep({ ...base, ...patch })
 
   it('rien tant que les inscriptions ne sont pas ouvertes', () => {
@@ -53,6 +53,8 @@ describe('écran d’inscription à montrer', () => {
   it('après la participation', () => {
     expect(step({ status: 'active' })).toBe('welcome')
     expect(step({ status: 'active', seenWelcome: true })).toBe('none')
+    // Décembre terminé, ou la saison déjà lancée : pas d'écran d'accueil.
+    expect(step({ status: 'active', beforeFirstDraw: false })).toBe('none')
     expect(step({ status: 'pending', seenWelcome: true })).toBe('pending')
     expect(step({ status: 'suspended' })).toBe('none')
   })
