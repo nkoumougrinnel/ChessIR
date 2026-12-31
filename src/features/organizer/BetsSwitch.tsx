@@ -1,6 +1,7 @@
-/** Organiser : couper ou rouvrir toutes les mises sur les duels (réglage bets_enabled). */
+/** Fonctions : couper ou rouvrir toutes les mises sur les duels (réglage bets_enabled). */
 import { useEffect, useState } from 'react'
-import { ErrorBox, cx } from '../../components/ui'
+import { ErrorBox } from '../../components/ui'
+import { SwitchRow } from './parts'
 import { admin, fetchSettings } from '../../lib/api'
 import { friendlyError } from '../../lib/supabase'
 
@@ -27,22 +28,8 @@ export function BetsSwitch() {
   }
 
   return (
-    <section className="mt-6">
-      <button
-        role="switch"
-        aria-checked={open}
-        onClick={() => void toggle()}
-        disabled={busy}
-        className="flex min-h-[56px] w-full items-center gap-3 border-y border-line text-left disabled:opacity-60"
-      >
-        <span className="flex-1">
-          <span className="block text-[17px] font-semibold">Mises sur les duels</span>
-          <span className="text-[15px] text-muted">{open ? 'Ouvertes : chacun peut miser jusqu’au direct' : 'Coupées : personne ne peut miser'}</span>
-        </span>
-        <span className={cx('relative h-8 w-14 shrink-0 rounded-full transition-colors', open ? 'bg-gold-400' : 'bg-night-600')}>
-          <span className={cx('absolute top-1 size-6 rounded-full bg-ink transition-all', open ? 'left-7' : 'left-1')} />
-        </span>
-      </button>
+    <section>
+      <SwitchRow label="Mises" sub="Sur les duels pour un masque" on={open} busy={busy} onToggle={() => void toggle()} />
       {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
     </section>
   )

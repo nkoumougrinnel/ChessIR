@@ -1,21 +1,23 @@
 /** Onglet Organiser : la soirée en chiffres, les tickets à envoyer, puis les outils (maquette Organiser). */
 import { Link } from 'react-router-dom'
 import { cx } from '../../components/ui'
+import { useChampionship } from '../../state/championship'
 import { useTicketNight } from '../tickets/useTicketNight'
 import { nightName, ticketsTitle, whenLabel } from '../tickets/rules'
 import { useEveningMatches } from '../tonight/useTonight'
 import { ToSettle } from './ToSettle'
-import { BetsSwitch } from './BetsSwitch'
+import { usePlayers } from './usePlayers'
 
-/** Les outils ; ceux qui n'ont pas encore d'écran de janvier mènent à l'administration actuelle. */
+/** Les outils de la maquette Organiser, dans son ordre. */
 const TOOLS: Array<{ to: string; title: string; sub: string }> = [
   { to: '/organiser/matchs', title: 'Matchs', sub: 'Voir et corriger' },
   { to: '/organiser/tirage', title: 'Tirage', sub: 'Publier la semaine' },
-  { to: '/organiser/phrases', title: 'Phrases de défi', sub: 'Retirer une phrase' },
-  { to: '/admin/joueurs', title: 'Joueurs', sub: 'Inscrire, aider' },
-  { to: '/admin/cotisations', title: 'Cotisations', sub: 'Qui a payé' },
-  { to: '/admin/ombres', title: 'Ombres', sub: 'Les 12 masques' },
-  { to: '/organiser/recompenses', title: 'Récompenses', sub: 'Pour une exception' },
+  { to: '/organiser/joueurs', title: 'Joueurs', sub: 'Inscrire, aider' },
+  { to: '/organiser/cotisations', title: 'Cotisations', sub: 'Qui a payé' },
+  { to: '/organiser/recompenses', title: 'Récompenses', sub: 'Badges et titres' },
+  { to: '/organiser/fonctions', title: 'Fonctions', sub: 'Allumer, éteindre' },
+  { to: '/organiser/saison', title: 'Saison', sub: 'Règles et réglages' },
+  { to: '/organiser/decisions', title: 'Décisions', sub: 'Tout est tracé' },
 ]
 
 function Stat({ value, label, alert }: { value: number; label: string; alert?: boolean }) {
@@ -29,7 +31,9 @@ function Stat({ value, label, alert }: { value: number; label: string; alert?: b
 
 function TicketsBlock() {
   const night = useTicketNight()
-  if (night.error || !night.candidates || !night.sent) return null
+  const active = useChampionship().tournament?.status === 'active'
+  // Hors saison, le bloc Saison porte le seul bouton doré de l'écran.
+  if (!active || night.error || !night.candidates || !night.sent) return null
   const proposed = night.candidates.filter((c) => c.proposed).length
   const sent = night.sent.length
   return (
@@ -55,8 +59,26 @@ function TicketsBlock() {
   )
 }
 
+/** Sans saison en cours, la première chose à faire : la créer, ou finir de la préparer. */
+function SeasonBlock() {
+  const { tournament } = useChampionship()
+  if (tournament?.status === 'active') return null
+  const draft = tournament?.status === 'draft'
+  return (
+    <section className="border-b border-line py-5">
+      <h2 className="text-[18px] font-semibold">{draft ? `« ${tournament.name} » en préparation` : 'Pas de saison en cours'}</h2>
+      <p className="mt-1 text-[15px] text-muted">{draft ? 'Publie les Ombres, ouvre les inscriptions, puis lance-la.' : 'Crée la saison du mois pour ouvrir les inscriptions.'}</p>
+      <Link to="/organiser/saison" className="btn-gold mt-4 h-12 w-full rounded-[12px] text-[17px]">
+        {draft ? 'Préparer la saison' : 'Créer la saison'}
+      </Link>
+    </section>
+  )
+}
+
 export default function OrganizerPage() {
   const { live, upcoming, finished } = useEveningMatches()
+  const { free } = usePlayers()
+  const subOf = (t: (typeof TOOLS)[number]) => (t.to === '/organiser/joueurs' && free.length > 0 ? `${free.length} à inscrire` : t.sub)
   const disputed = finished.filter((m) => m.status === 'disputed').length
   return (
     <div className="pb-6">
@@ -69,21 +91,18 @@ export default function OrganizerPage() {
           <Stat value={disputed} label="contesté" alert={disputed > 0} />
         </div>
       </div>
+      <SeasonBlock />
       <ToSettle />
       <TicketsBlock />
-      <BetsSwitch />
       <h2 className="mt-7 font-display text-[24px] font-bold">Gérer</h2>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {TOOLS.map((t) => (
           <Link key={t.to} to={t.to} className="min-h-[72px] rounded-[14px] bg-night-800 px-4 py-3 hover:bg-night-700">
             <p className="text-[17px] font-semibold">{t.title}</p>
-            <p className="text-[15px] text-muted">{t.sub}</p>
+            <p className="text-[15px] text-muted">{subOf(t)}</p>
           </Link>
         ))}
       </div>
-      <Link to="/admin" className="mt-6 flex min-h-11 items-center justify-center text-[16px] font-medium underline underline-offset-4">
-        Tout l'espace organisateur
-      </Link>
     </div>
   )
 }

@@ -15,6 +15,7 @@ const ICON: Record<string, typeof Bell> = {
   standings_updated: TrendingUp,
   achievement: Award,
   result_corrected: Gavel,
+  decision: Gavel,
   game_detected: Sparkles,
   challenge: Swords,
   fee: Wallet,

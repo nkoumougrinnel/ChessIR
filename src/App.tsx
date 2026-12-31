@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { organizerRoutes } from './features/organizer/routes'
 import { AuthProvider, useAuth } from './state/auth'
 import { ChampionshipProvider, useChampionship } from './state/championship'
 import { hideSplash } from './lib/splash'
@@ -30,8 +31,6 @@ import ShadowPage from './features/shadows/ShadowPage'
 
 // Espace admin chargé à la demande : les participants ne téléchargent pas ce code.
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
-const OrganizerPage = lazy(() => import('./features/organizer/OrganizerPage'))
-const SendTicketsPage = lazy(() => import('./features/tickets/SendTicketsPage'))
 const TicketPage = lazy(() => import('./features/tickets/TicketPage'))
 const TokensPage = lazy(() => import('./features/tokens/TokensPage'))
 const DuelPage = lazy(() => import('./features/bets/DuelPage'))
@@ -43,14 +42,9 @@ const ShareDistinctionPage = lazy(() => import('./features/share/PlayerShares').
 const ShareMonthPage = lazy(() => import('./features/share/PlayerShares').then((m) => ({ default: m.ShareMonthPage })))
 const ShareStandingsPage = lazy(() => import('./features/share/BoardShares').then((m) => ({ default: m.ShareStandingsPage })))
 const ShareDrawPage = lazy(() => import('./features/share/BoardShares').then((m) => ({ default: m.ShareDrawPage })))
-const OrganizerAwardsPage = lazy(() => import('./features/organizer/AwardsPage'))
 const ShopPage = lazy(() => import('./features/shop/ShopPage'))
 const ItemPage = lazy(() => import('./features/shop/ItemPage'))
 const PostponePage = lazy(() => import('./features/shop/PostponePage'))
-const PhrasesPage = lazy(() => import('./features/organizer/PhrasesPage'))
-const OrganizerMatchesPage = lazy(() => import('./features/organizer/MatchesPage'))
-const ArbitragePage = lazy(() => import('./features/organizer/ArbitragePage'))
-const DrawPage = lazy(() => import('./features/organizer/DrawPage'))
 const AdminDashboard = lazy(() => import('./admin/AdminDashboard'))
 const AdminPlayers = lazy(() => import('./admin/AdminPlayers'))
 const AdminWeeks = lazy(() => import('./admin/AdminWeeks'))
@@ -118,6 +112,13 @@ function MissingConfig() {
   )
 }
 
+/** Un écran de l'organisateur : réservé à l'administrateur, chargé à la demande. */
+const orga = (page: ReactNode) => (
+  <RequireAdmin>
+    <Suspense fallback={<PageLoader />}>{page}</Suspense>
+  </RequireAdmin>
+)
+
 export default function App() {
   if (!isConfigured) {
     hideSplash()
@@ -174,14 +175,8 @@ export default function App() {
               <Route path="boutique" element={<Suspense fallback={<PageLoader />}><ShopPage /></Suspense>} />
               <Route path="boutique/:item" element={<Suspense fallback={<PageLoader />}><ItemPage /></Suspense>} />
               <Route path="reporter/:matchId" element={<Suspense fallback={<PageLoader />}><PostponePage /></Suspense>} />
-              <Route path="organiser" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerPage /></Suspense></RequireAdmin>} />
-              <Route path="organiser/tickets" element={<RequireAdmin><Suspense fallback={<PageLoader />}><SendTicketsPage /></Suspense></RequireAdmin>} />
-              <Route path="organiser/matchs" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerMatchesPage /></Suspense></RequireAdmin>} />
-              <Route path="organiser/matchs/:id" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ArbitragePage /></Suspense></RequireAdmin>} />
-              <Route path="organiser/tirage" element={<RequireAdmin><Suspense fallback={<PageLoader />}><DrawPage /></Suspense></RequireAdmin>} />
-              <Route path="organiser/phrases" element={<RequireAdmin><Suspense fallback={<PageLoader />}><PhrasesPage /></Suspense></RequireAdmin>} />
+              {organizerRoutes(orga)}
               <Route path="partager/tirage/:date" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ShareDrawPage /></Suspense></RequireAdmin>} />
-              <Route path="organiser/recompenses" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerAwardsPage /></Suspense></RequireAdmin>} />
             </Route>
             <Route
               path="/admin"
