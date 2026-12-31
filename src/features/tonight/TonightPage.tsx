@@ -33,6 +33,8 @@ import { maskMoment } from '../tickets/duel'
 import { TeamTonight } from '../teams/TeamTonight'
 import { useElection } from '../election/useElection'
 import { ElectionTonight, electionMoment } from '../election/ElectionTonight'
+import { useTitleNight } from '../titles/useTitleNight'
+import { TitleChoiceCard, TitleTonight, titleMoment } from '../titles/TitleTonight'
 
 function Screen() {
   const { me, tournament } = useChampionship()
@@ -111,6 +113,7 @@ export default function TonightPage() {
   const highChallenger = opponentPlace != null && isHighPlace(opponentPlace)
   const fee = useMyFee()
   const election = useElection()
+  const titleNight = useTitleNight()
 
   if (loading) return <PageLoader />
   if (season.loading || season.error || season.step !== 'none') return <SeasonFlow season={season} />
@@ -129,6 +132,10 @@ export default function TonightPage() {
       </>
     )
 
+  // Fin de saison : les duels des élus (dimanche) et des titres (mercredi).
+  const tMoment = me ? titleMoment(titleNight, state, tonight) : null
+  if (tMoment) return <TitleTonight n={titleNight} moment={tMoment} tonight={tonight} now={now} team={election.team} />
+
   // Après la semaine des équipes : le vote de l'élu, puis son résultat.
   if (me?.team_id && electionMoment(election, now)) return <ElectionTonight e={election} now={now} />
 
@@ -138,6 +145,7 @@ export default function TonightPage() {
       <>
         <TonightHeader now={now} band="night" />
         <TeamTonight />
+        <TitleChoiceCard n={titleNight} />
         <FeeReminder />
       </>
     )
@@ -153,6 +161,7 @@ export default function TonightPage() {
         <TonightHeader now={now} band={me ? bandOf(state, tonight, detectedGame, highChallenger) : undefined} />
       )}
       <Screen />
+      <TitleChoiceCard n={titleNight} />
       {(!me || QUIET.has(state)) && (
         <div className="mt-8 space-y-3">
           {me && <PushCard placement="home" />}

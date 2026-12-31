@@ -49,7 +49,8 @@ export interface Target {
 }
 
 export interface NightDuel {
-  kind: TicketKind
+  /** 'elected' et 'title' : les duels de fin de saison (élus, titres). */
+  kind: TicketKind | 'elected' | 'title'
   attacker: string
   attacker_place: number | null
   target: string
