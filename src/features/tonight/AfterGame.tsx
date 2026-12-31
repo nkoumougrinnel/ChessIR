@@ -8,6 +8,8 @@ import { friendlyError } from '../../lib/supabase'
 import { ErrorBox, Spinner } from '../../components/ui'
 import { OUTCOME_POINTS, outcomeFor, type Outcome } from '../../lib/format'
 import { kFor, ratingStakes, signed } from '../../lib/rating'
+import { isDuel } from '../tickets/duel'
+import { NewMaskScreen } from '../tickets/NewMaskScreen'
 import type { ChesscomGame, MatchResult } from '../../lib/types'
 import { BigButton, TextLink } from '../participation/ui'
 import { useShareActions } from '../../hooks/useShareActions'
@@ -61,10 +63,14 @@ export function ToConfirm({ tm, game }: { tm: TonightMatch; game?: ChesscomGame 
           contre {nameOf(tm.opponentId)}
           {place != null ? `, ${maskFor(place).name}` : ''}
         </p>
-        <div className="mt-5 flex gap-8">
-          <Stat value={pts(outcome)} label={Math.abs(OUTCOME_POINTS[outcome]) > 1 ? 'points' : 'point'} />
-          {after !== null && <Stat value={String(after)} label={`ta note, ${signed(stake!)}`} />}
-        </div>
+        {isDuel(tm.match) ? (
+          <p className="mt-4 text-[17px]">Un duel pour un masque : ni points ni note.</p>
+        ) : (
+          <div className="mt-5 flex gap-8">
+            <Stat value={pts(outcome)} label={Math.abs(OUTCOME_POINTS[outcome]) > 1 ? 'points' : 'point'} />
+            {after !== null && <Stat value={String(after)} label={`ta note, ${signed(stake!)}`} />}
+          </div>
+        )}
       </Band>
       <p className="mt-6 text-[16px] leading-snug">
         {game
@@ -99,6 +105,9 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
   const share = useShareActions()
   const result = tm.match.result ?? tm.match.declared_result
   const outcome = result ? outcomeFor(result, tm.color) : null
+  const duel = isDuel(tm.match)
+  // Le défiant qui a gagné son duel : « Tu deviens Ombre de… ».
+  if (duel && outcome === 'win' && tm.color === 'white' && !waiting && tm.match.status === 'validated') return <NewMaskScreen opponentId={tm.opponentId} />
   if (outcome === 'win') {
     const score = tm.color === 'white' ? '1 – 0' : '0 – 1'
     const [white, black] = tm.color === 'white' ? [me!.id, tm.opponentId] : [tm.opponentId, me!.id]
@@ -114,9 +123,15 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
             <Moon size={64} className="mt-2 shrink-0 fill-gold-400 text-gold-400" aria-hidden />
           </div>
           <Sub>Tu as battu {nameOf(tm.opponentId)}</Sub>
-          <p className="mt-3 text-[17px]">
-            <span className="font-display text-[30px] font-extrabold text-gold-400">+3</span> points{waiting ? ', dès qu’il confirme' : ''}
-          </p>
+          {duel ? (
+            <p className="mt-3 text-[17px] font-semibold">
+              {tm.color === 'black' ? 'Tu gardes ton masque.' : 'Son masque est à toi dès qu’il confirme.'}
+            </p>
+          ) : (
+            <p className="mt-3 text-[17px]">
+              <span className="font-display text-[30px] font-extrabold text-gold-400">+3</span> points{waiting ? ', dès qu’il confirme' : ''}
+            </p>
+          )}
         </Band>
         <div className="flex min-h-[56px] items-center justify-between gap-3 border-b border-line text-[16px]">
           <span className="min-w-0 truncate font-semibold">
@@ -140,7 +155,11 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
         </h1>
         <p className="mt-2 text-[17px] font-semibold">{outcome ? 'Ta revanche, c’est le prochain match.' : 'Ce match a été réglé par l’organisateur.'}</p>
       </Band>
-      {waiting && <p className="mt-4 text-[15px] text-muted">Les points arrivent quand {nameOf(tm.opponentId)} a confirmé.</p>}
+      {waiting && (
+        <p className="mt-4 text-[15px] text-muted">
+          {duel ? 'Le résultat compte' : 'Les points arrivent'} quand {nameOf(tm.opponentId)} a confirmé.
+        </p>
+      )}
       <NextMatchRows withRank />
       {all.length > 0 && (
         <Link to="/ce-soir/matchs" className="btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]">

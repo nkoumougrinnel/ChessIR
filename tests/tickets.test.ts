@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { duelStake } from '../src/features/tickets/duel'
 import { deadlineLabel, duelTag, formLine, nextDuelNight, nightName, targetsLine, ticketStatus, ticketsTitle } from '../src/features/tickets/rules'
 
 describe('tickets : textes et dates', () => {
@@ -47,5 +48,19 @@ describe('tickets : choisir son Ombre', () => {
     expect(duelTag(7, duels, nameOf)).toBe('attaque la 5e')
     expect(duelTag(10, duels, nameOf)).toBe('défiée par Marius')
     expect(duelTag(3, duels, nameOf)).toBeNull()
+  })
+})
+
+describe('duel : la place en jeu', () => {
+  const places: Record<string, number | null> = { attaquant: 10, ombre: 8 }
+  const placeOf = (id: string) => places[id] ?? null
+  const duel = { white_id: 'attaquant', black_id: 'ombre' }
+  it('est celle de l’Ombre défiée tant que le défiant n’a pas gagné', () => {
+    expect(duelStake({ ...duel, status: 'scheduled', result: null }, placeOf)).toBe(8)
+    expect(duelStake({ ...duel, status: 'validated', result: 'draw' }, placeOf)).toBe(8)
+  })
+  it('passe au défiant après sa victoire, une fois les places échangées', () => {
+    const swapped = (id: string) => ({ attaquant: 8, ombre: 10 } as Record<string, number>)[id] ?? null
+    expect(duelStake({ ...duel, status: 'validated', result: 'white_win' }, swapped)).toBe(8)
   })
 })
