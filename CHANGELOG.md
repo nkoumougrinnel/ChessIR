@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Distinctions de janvier** : Le Mur, La Série, Le Tombeur et L'Ascension décernées automatiquement, Le Régulier et Le Podium à la fin du mois, Fair-play par l'organisateur ; écrans « Mes distinctions » et « Récompenses ».
 - **Boutique** : phrase de défi, cadre de photo, décor d'affiche, entrée de victoire et joker de report, payés en jetons pour le mois ; le joker reporte son match au lendemain (avant 18 h, un par mois) ; l'organisateur peut retirer une phrase.
 - **Mises sur les duels** : miser des jetons sur un duel pour un masque, à cote fixe d'après les notes (gain plafonné à 100, nulle remboursée, fermeture au direct) ; écrans « Bien vu » et « Raté » ; l'organisateur peut couper les mises.
 - **Jetons** : chaque match rapporte des jetons (+1 joué à l'heure, +2 victoire, +3 toutes les 3 victoires de suite), enregistrés ligne par ligne côté serveur ; écran « Mes jetons » avec l'historique.
