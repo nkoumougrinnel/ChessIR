@@ -20,6 +20,7 @@ import { NextMatchLine, NextMatchRows, nextWeekday } from './Rest'
 import { Band, Kicker, LinkPair, Sub, Title } from './parts'
 import { EveningCount, LiveNow } from './EveningList'
 import { useEveningMatches, useTonight, type TonightMatch } from './useTonight'
+import { useCanShareResult } from '../share/useCanShareResult'
 
 const WORD: Record<Outcome, string> = { win: 'Victoire', draw: 'Nulle', loss: 'Défaite' }
 const hhmm = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit' })
@@ -102,6 +103,7 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
   const { nameOf, me } = useChampionship()
   const { next } = useTonight()
   const { all } = useEveningMatches()
+  const shareable = useCanShareResult(tm.match)
   const result = tm.match.result ?? tm.match.declared_result
   const outcome = result ? outcomeFor(result, tm.color) : null
   const duel = isDuel(tm.match)
@@ -139,7 +141,7 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
           <span className="min-w-0 truncate font-semibold">
             {nameOf(white)} {score} {nameOf(black)}
           </span>
-          {tm.match.status === 'validated' && (
+          {shareable && (
             <Link to={`/partager/resultat/${tm.match.id}`} className="inline-flex min-h-11 shrink-0 items-center font-semibold underline underline-offset-4">
               Partager
             </Link>
