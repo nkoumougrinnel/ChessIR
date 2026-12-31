@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Installer et hors ligne** : page « Garde Chess IR sous la main » (bouton Android, étapes iPhone) ; écran « Pas de connexion » à la place de la page quand le réseau tombe, rechargé dès qu'il revient.
 - **Notifications** : regroupées par jour, « Rejoindre » sur un défi qui attend, « Tout marquer lu », écran vide avec « Activer les notifications » ; défis et aides au tutoiement.
 - **Compte** : « Mot de passe oublié » par un message WhatsApp déjà écrit pour l'organisateur ; après un mot de passe provisoire, le joueur choisit le sien avant tout ; nom, pseudo Chess.com et numéro WhatsApp se modifient un par un depuis Réglages.
 - **Fiche d'un match** : masques, note, 3 derniers matchs, points du mois et confrontations avant et pendant la partie, score en grand après ; « Me prévenir au début » et « Me donner le résultat » ; page « Décision de l'organisateur ». Icônes renommées pour que les téléphones remplacent l'ancienne.
