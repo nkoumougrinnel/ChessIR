@@ -7,7 +7,7 @@
  *   pour que classements et résultats soient toujours à jour.
  * - Notifications push : affichage, vibration, et ouverture de la bonne page au toucher.
  */
-const VERSION = 'chessir-v4'
+const VERSION = 'chessir-v5' // v5 : icônes de janvier 2027
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.png']
 
 self.addEventListener('install', (event) => {
