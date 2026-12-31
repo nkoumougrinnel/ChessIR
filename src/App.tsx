@@ -29,8 +29,6 @@ import RulesPage from './features/participation/RulesPage'
 import ShadowsPage from './features/shadows/ShadowsPage'
 import ShadowPage from './features/shadows/ShadowPage'
 
-// Espace admin chargé à la demande : les participants ne téléchargent pas ce code.
-const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const TicketPage = lazy(() => import('./features/tickets/TicketPage'))
 const TokensPage = lazy(() => import('./features/tokens/TokensPage'))
 const DuelPage = lazy(() => import('./features/bets/DuelPage'))
@@ -50,14 +48,6 @@ const MeetingPage = lazy(() => import('./features/teams/ProgramPage').then((m) =
 const ShopPage = lazy(() => import('./features/shop/ShopPage'))
 const ItemPage = lazy(() => import('./features/shop/ItemPage'))
 const PostponePage = lazy(() => import('./features/shop/PostponePage'))
-const AdminDashboard = lazy(() => import('./admin/AdminDashboard'))
-const AdminPlayers = lazy(() => import('./admin/AdminPlayers'))
-const AdminWeeks = lazy(() => import('./admin/AdminWeeks'))
-const AdminMatches = lazy(() => import('./admin/AdminMatches'))
-const AdminMatchDetail = lazy(() => import('./admin/AdminMatchDetail'))
-const AdminStandings = lazy(() => import('./admin/AdminStandings'))
-const AdminShadows = lazy(() => import('./features/shadows/AdminShadows'))
-const AdminFees = lazy(() => import('./features/fee/AdminFees'))
 
 /** Retire l'écran de lancement quand la session et les données du championnat sont chargées. */
 function SplashGate() {
@@ -188,27 +178,6 @@ export default function App() {
               <Route path="reporter/:matchId" element={<Suspense fallback={<PageLoader />}><PostponePage /></Suspense>} />
               {organizerRoutes(orga)}
               <Route path="partager/tirage/:date" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ShareDrawPage /></Suspense></RequireAdmin>} />
-            </Route>
-            <Route
-              path="/admin"
-              element={
-                <RequireAuth>
-                  <RequireAdmin>
-                    <Suspense fallback={<PageLoader />}>
-                      <AdminLayout />
-                    </Suspense>
-                  </RequireAdmin>
-                </RequireAuth>
-              }
-            >
-              <Route index element={<AdminDashboard />} />
-              <Route path="joueurs" element={<AdminPlayers />} />
-              <Route path="semaines" element={<AdminWeeks />} />
-              <Route path="ombres" element={<AdminShadows />} />
-              <Route path="cotisations" element={<AdminFees />} />
-              <Route path="matchs" element={<AdminMatches />} />
-              <Route path="matchs/:id" element={<AdminMatchDetail />} />
-              <Route path="classements" element={<AdminStandings />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
