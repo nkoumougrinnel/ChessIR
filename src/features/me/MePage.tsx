@@ -12,6 +12,8 @@ import { ShadowBanner } from '../shadows/ShadowBanner'
 import { RankChart } from './RankChart'
 import { rankJourney } from './rules'
 import { useMyFee } from '../fee/useMyFee'
+import { useBalance } from '../tokens/useBalance'
+import { tokensWord } from '../tokens/rules'
 
 const BADGES_SHOWN = 5
 
@@ -39,6 +41,7 @@ function Me() {
   const { me, achievements, avatarOf, tournament } = useChampionship()
   const progress = useProgress(me?.id)
   const fee = useMyFee()
+  const balance = useBalance()
   const awards = usePlayerAchievements({ participantId: me?.id })
   if (!profile) return <PageLoader />
   const live = progress.live
@@ -96,6 +99,7 @@ function Me() {
       )}
 
       <nav className="mt-7">
+        {balance !== null && <Row to="/jetons" label="Mes jetons" value={`${balance} ${tokensWord(balance)}`} />}
         <Row to="/matchs" label="Mes matchs" value={live ? `${live.played} ${plural(live.played, 'joué')}` : undefined} />
         {me && (
           <Row to="/cotisation" label="Cotisation" value={fee.loading ? undefined : fee.step === 'paid' ? 'Payée' : fee.step === 'declared' ? 'En vérification' : 'À payer'} />
