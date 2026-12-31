@@ -3,8 +3,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Share } from 'lucide-react'
 import { ErrorBox, PageHeader, PageLoader } from '../../components/ui'
-import { isCrownTournament } from '../../lib/phases'
-import AwardsPage from '../../pages/AwardsPage'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { maskFor } from '../shadows/rules'
@@ -12,13 +10,12 @@ import { ShadowMask } from '../shadows/ShadowMask'
 import { useShadows } from '../shadows/useShadows'
 import { fetchEarnedIds } from './api'
 import { maskLine, shelves } from './rules'
+import { defensesOf } from '../tickets/duel'
 import { Medal, Shield } from './Shield'
 
 export default function DistinctionsPage() {
-  const { loading, tournament } = useChampionship()
+  const { loading } = useChampionship()
   if (loading) return <PageLoader />
-  // Décembre garde son écran de récompenses tant que janvier n'est pas créé.
-  if (isCrownTournament(tournament)) return <AwardsPage />
   return <Distinctions />
 }
 
@@ -40,9 +37,7 @@ function Distinctions() {
   if (error) return <><PageHeader title="" back="/profil" /><ErrorBox>Impossible de charger tes distinctions. Vérifie ta connexion.</ErrorBox></>
   if (!earned || !profile) return <PageLoader />
   const shadow = rows.find((r) => r.profile_id === profile.id)
-  const defenses = matches.filter(
-    (m) => m.stage === 'duel' && m.black_id === me?.id && m.status === 'validated' && (m.result === 'black_win' || m.result === 'draw'),
-  ).length
+  const defenses = defensesOf(matches, me?.id)
 
   return (
     <div className="pb-6">

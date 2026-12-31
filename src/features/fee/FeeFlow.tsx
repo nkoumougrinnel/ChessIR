@@ -10,13 +10,20 @@ import { PayForm } from './PayForm'
 import { FEE_LABEL, operatorLabel, type FeePayment } from './rules'
 import { useMyFee } from './useMyFee'
 
-function WriteOrganizer() {
+/** Le prénom de l'organisateur quand il n'y en a qu'un, sinon « L'organisateur ». */
+function useOrganizerName(): string {
+  const { profiles } = useChampionship()
+  const admins = [...profiles.values()].filter((p) => p.role === 'admin')
+  return admins.length === 1 ? admins[0].display_name : "L'organisateur"
+}
+
+export function WriteOrganizer() {
   const { organizerWhatsapp } = useChampionship()
   if (!organizerWhatsapp) return null
   return <OutlineLink href={whatsappLink(organizerWhatsapp)}>Écrire à l'organisateur</OutlineLink>
 }
 
-function Band({ kicker, title, children }: { kicker?: string; title: string; children: React.ReactNode }) {
+export function Band({ kicker, title, children }: { kicker?: string; title: string; children: React.ReactNode }) {
   return (
     <div className="-mx-4 -mt-4 bg-night-800 px-5 pt-16 pb-8">
       {kicker && <p className="mb-2 text-[17px] font-semibold">{kicker}</p>}
@@ -45,10 +52,11 @@ function Milestone({ state, title, sub }: { state: 'done' | 'next' | 'later'; ti
 }
 
 function Waiting({ payment, pending }: { payment: FeePayment; pending: boolean }) {
+  const organizer = useOrganizerName()
   return (
     <>
       <Band title="Merci, on vérifie">
-        <Lead>L'organisateur regarde s'il a bien reçu tes {FEE_LABEL}.</Lead>
+        <Lead>{organizer} regarde s'il a bien reçu tes {FEE_LABEL}.</Lead>
       </Band>
       <ol className="mt-6">
         <Milestone state="done" title="Paiement déclaré" sub={`${operatorLabel(payment.operator)}, référence ${payment.reference}`} />
@@ -62,10 +70,11 @@ function Waiting({ payment, pending }: { payment: FeePayment; pending: boolean }
 }
 
 function Refused({ payment, onFix }: { payment: FeePayment; onFix: () => void }) {
+  const organizer = useOrganizerName()
   return (
     <>
       <Band kicker="Cotisation" title="Paiement introuvable">
-        <p className="text-[17px] font-semibold">L'organisateur n'a pas trouvé la référence {payment.reference}.</p>
+        <p className="text-[17px] font-semibold">{organizer} n'a pas trouvé la référence {payment.reference}.</p>
       </Band>
       <p className="mt-7 text-[17px] leading-snug">Vérifie les 4 derniers chiffres dans le SMS de MTN ou d'Orange.</p>
       <button onClick={onFix} className="btn-gold mt-5 h-[58px] w-full rounded-[14px] font-display text-[20px]">Corriger la référence</button>

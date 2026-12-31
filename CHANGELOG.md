@@ -4,6 +4,8 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Écrans joueur fidèles** : jetons dans l'en-tête, défi d'une Ombre haute, masque perdu ou gardé, hors tirage après le samedi 9, Moi avant le premier match, classement de la semaine, étapes de décembre dans Mes matchs, formes des distinctions, décision ouverte depuis les notifications, mot de passe oublié sans détour par e-mail.
+- **Sans Noël** : thème de Noël, Survie, Couronnes, équipes de décembre, Arène, saisons passées et anciens écrans supprimés ; les écrans de janvier s'affichent partout, avec un écran « entre deux saisons » quand le mois est fini, un nouveau profil de joueur et la photo dans Réglages.
 - **Partages** : sept affiches en image (match avec le décor de chacun, résultat, nouveau masque, classement, distinction, mon mois, tirage), partagées avec l'outil du téléphone ou enregistrées ; jamais de numéro, de paiement, de jetons ni de décision de l'organisateur.
 - **Distinctions de janvier** : Le Mur, La Série, Le Tombeur et L'Ascension décernées automatiquement, Le Régulier et Le Podium à la fin du mois, Fair-play par l'organisateur ; écrans « Mes distinctions » et « Récompenses ».
 - **Boutique** : phrase de défi, cadre de photo, décor d'affiche, entrée de victoire et joker de report, payés en jetons pour le mois ; le joker reporte son match au lendemain (avant 18 h, un par mois) ; l'organisateur peut retirer une phrase.

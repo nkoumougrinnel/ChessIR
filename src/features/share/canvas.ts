@@ -5,7 +5,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { achievementIcon } from '../../components/achievements'
-import { C, DISPLAY, ready, roundRect, text } from '../../lib/shareImage'
+import { C, DISPLAY, ready, roundRect, text } from './draw'
 import { isHighPlace, maskFor } from '../shadows/rules'
 import type { PosterVariant } from '../shop/items'
 

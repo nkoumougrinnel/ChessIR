@@ -12,7 +12,8 @@ import { Band, CantPlayLink, ChessComButton, COLOR_LABEL, Kicker, LinkPair, Oppo
 import { Countdown } from './Countdown'
 import { ShadowMask } from '../shadows/ShadowMask'
 import { useShadows } from '../shadows/useShadows'
-import { placeLabel } from '../shadows/rules'
+import { isHighPlace, maskFor, placeLabel } from '../shadows/rules'
+import { HighChallengeBand, theMask } from './HighChallenge'
 import { duelStake, isDuel } from '../tickets/duel'
 import { EveningCount, LiveNow } from './EveningList'
 import { useOpponentPhone } from './useOpponentPhone'
@@ -98,8 +99,21 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
   }
 
   const mask = place != null && <ShadowMask place={place} size={kind === 'challenged' ? 96 : 80} onGold={kind === 'challenged'} />
+  // Une Ombre haute me défie : son propre écran, bleu et orageux (maquette DefiHaute).
+  const high = kind === 'challenged' && place != null && isHighPlace(place)
+  const waiting = `${high ? theMask(maskFor(place!).name) : 'Il'} t’attend encore ${Math.max(1, Math.ceil(left / MINUTE))} min sur Chess.com. Tu as ${COLOR_LABEL[tm.color]}.`
   return (
     <>
+      {high ? (
+        <HighChallengeBand place={place!}>
+          <h1 className="mt-4 font-display text-[clamp(42px,14vw,54px)] leading-[.98] font-extrabold tracking-[-2.5px]">
+            {name}
+            <br />
+            t’a défié
+          </h1>
+          {phrase && <p className="mt-3 text-[17px] font-semibold text-muted">« {phrase} »</p>}
+        </HighChallengeBand>
+      ) : (
       <Band tone={kind === 'challenged' ? 'gold' : 'night'}>
         {kind === 'challenged' ? (
           <>
@@ -126,9 +140,8 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
           </p>
         )}
       </Band>
-      {kind === 'challenged' && (
-        <p className="mt-6 text-[17px] leading-snug">Il t’attend encore {Math.max(1, Math.ceil(left / MINUTE))} min sur Chess.com. Tu as {COLOR_LABEL[tm.color]}.</p>
       )}
+      {kind === 'challenged' && <p className="mt-6 text-[17px] leading-snug">{waiting}</p>}
       <ChessComButton match={tm.match} opponentId={tm.opponentId} challenge={kind !== 'sent'}>
         {kind === 'sent' ? 'Ouvrir Chess.com' : kind === 'challenged' ? 'Rejoindre la partie' : 'Le défier à nouveau'}
       </ChessComButton>
@@ -150,7 +163,7 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
       {kind === 'expired' && (
         <p className="mt-4 text-center text-[15px] text-muted">Passé 22 h 45, l'organisateur décide. Il voit l'heure de chacun de tes défis.</p>
       )}
-      {kind === 'challenged' ? <EveningCount /> : <LiveNow />}
+      {high ? null : kind === 'challenged' ? <EveningCount /> : <LiveNow />}
     </>
   )
 }

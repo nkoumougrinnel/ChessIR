@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayHeading, rewrite, timeLabel } from '../src/features/notifications/rules'
+import { dayHeading, rewrite, timeLabel, linkOf } from '../src/features/notifications/rules'
 
 const now = new Date('2027-01-12T15:00:00+01:00')
 
@@ -21,5 +21,13 @@ describe('notifications', () => {
     expect(rewrite(n, { pending: true, minutesLeft: 4 })).toEqual({ title: 'Abdourahim t’a défié', body: 'Il t’attend encore 4 min sur Chess.com' })
     expect(rewrite(n, { pending: false, expired: true })).toEqual({ title: 'Abdourahim t’avait défié', body: 'Tu n’étais pas là, le défi a expiré' })
     expect(rewrite({ type: 'live', title: 'A contre B', body: 'x' })).toEqual({ title: 'A contre B', body: 'x' })
+  })
+})
+
+describe('linkOf', () => {
+  it('une décision ouvre l’écran Décision, un défi ramène à Ce soir', () => {
+    expect(linkOf('result_corrected', '/matchs/abc')).toBe('/matchs/abc/decision')
+    expect(linkOf('challenge', '/matchs/abc')).toBe('/')
+    expect(linkOf('result', '/matchs/abc')).toBe('/matchs/abc')
   })
 })

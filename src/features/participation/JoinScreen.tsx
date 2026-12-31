@@ -56,7 +56,7 @@ export function JoinScreen({ returning, previousRank, onJoined }: { returning: b
           <ErrorBox>{error}</ErrorBox>
           {error && /Chess\.com/.test(error) && (
             <div className="text-center">
-              <TextLink to="/profil/modifier">Ajouter mon pseudo Chess.com</TextLink>
+              <TextLink to="/profil/chesscom">Ajouter mon pseudo Chess.com</TextLink>
             </div>
           )}
         </div>

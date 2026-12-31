@@ -12,7 +12,6 @@ import type {
   Profile,
   Round,
   StandingRow,
-  Team,
   Tournament,
   Week,
 } from '../lib/types'
@@ -46,8 +45,6 @@ export interface ChampionshipData {
   feeNumbers: { mtn: string | null; orange: string | null }
   /** Défis des dernières 24 h (en attente, en direct ou terminés). */
   challenges: MatchChallenge[]
-  /** Équipes du tournoi (DECEMBER CROWN, phase 2). */
-  teams: Team[]
 }
 
 interface ChampionshipState extends ChampionshipData {
@@ -84,7 +81,6 @@ const empty: ChampionshipData = {
   organizerWhatsapp: null,
   feeNumbers: { mtn: null, orange: null },
   challenges: [],
-  teams: [],
 }
 
 const Ctx = createContext<ChampionshipState | null>(null)
@@ -122,17 +118,16 @@ export function ChampionshipProvider({ children }: { children: ReactNode }) {
       if (!tournament) {
         setData({ ...empty, ...base })
       } else {
-        const [participants, weeks, matches, standings, chesscomGames, teams] = await Promise.all([
+        const [participants, weeks, matches, standings, chesscomGames] = await Promise.all([
           api.fetchParticipants(tournament.id),
           api.fetchWeeks(tournament.id),
           api.fetchTournamentMatches(tournament.id),
           api.fetchStandings(tournament.id),
           api.fetchChesscomGames(tournament.id),
-          api.fetchTeams(tournament.id).catch(() => [] as Team[]),
         ])
         const rounds = await api.fetchRounds(weeks.map((w) => w.id))
         const byes = await api.fetchByes(rounds.map((r) => r.id))
-        setData({ ...base, participants, weeks, rounds, matches, byes, standings, chesscomGames, teams })
+        setData({ ...base, participants, weeks, rounds, matches, byes, standings, chesscomGames })
       }
       setError(null)
     } catch (e) {
@@ -163,7 +158,6 @@ export function ChampionshipProvider({ children }: { children: ReactNode }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, schedule)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'chesscom_games' }, schedule)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'match_challenges' }, schedule)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'teams' }, schedule)
       .subscribe()
     const onFocus = () => schedule()
     window.addEventListener('focus', onFocus)

@@ -1,11 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { isCrownEvent } from '../lib/phases'
-import { AlertTriangle, Coffee, Lock, RefreshCw, Send, ChevronDown, Sparkles, Share2 } from 'lucide-react'
-import { useShareActions } from '../hooks/useShareActions'
+import { AlertTriangle, Coffee, Lock, RefreshCw, Send, ChevronDown, Sparkles } from 'lucide-react'
 import { useChampionship, useMatchViews } from '../state/championship'
 import { admin, chesscom } from '../lib/api'
-import { generateTeamWeek, teamRoundRobin, TEAM_SIZE } from '../lib/teams'
 import type { Week } from '../lib/types'
 import { ErrorBox, PageLoader, PieceColor, Spinner, StatusBadge, cx } from '../components/ui'
 import { AdminCard } from './AdminLayout'
@@ -27,20 +24,6 @@ export default function AdminWeeks() {
     <div className="space-y-4">
       {activeWeek ? (
         <ActiveWeek week={activeWeek} />
-      ) : tournament.phase === 'teams' ? (
-        <TeamDraw />
-      ) : isCrownEvent(tournament) && tournament.phase === 'qualifications' && weeks.some((w) => w.kind === 'swiss' && w.status === 'closed') ? (
-        <p className="card px-4 py-4 text-[14px] text-muted">
-          Les qualifications de DECEMBER CROWN sont terminées. Formez les équipes dans l'onglet{' '}
-          <Link to="/admin/equipes" className="text-gold-300 underline">
-            Équipes
-          </Link>
-          , puis passez à la Guerre des Équipes.
-        </p>
-      ) : tournament.phase === 'christmas' || tournament.phase === 'crowns' ? (
-        <p className="card px-4 py-4 text-[14px] text-muted">
-          La Survie et les tableaux de Noël se gèrent dans l'onglet <Link to="/admin/noel" className="text-gold-300 underline">Noël</Link>.
-        </p>
       ) : (
         <NewDraw />
       )}
@@ -52,10 +35,7 @@ export default function AdminWeeks() {
 /* --------------------------- Semaine en cours --------------------------- */
 
 function ActiveWeek({ week }: { week: Week }) {
-  const { reload, chesscomGames, nameOf, standings, tournament } = useChampionship()
-  // La semaine de Noël reste ouverte jusqu'à la fin de la Course aux Couronnes.
-  const christmasLocked = week.kind === 'christmas' && tournament?.phase !== 'crowns'
-  const shareActions = useShareActions()
+  const { reload, chesscomGames, nameOf } = useChampionship()
   const [syncing, setSyncing] = useState(false)
   const [syncInfo, setSyncInfo] = useState<string | null>(null)
   const views = useMatchViews().filter((v) => v.week.id === week.id)
@@ -106,20 +86,10 @@ function ActiveWeek({ week }: { week: Week }) {
   }
 
   return (
-    <AdminCard title={week.kind === 'christmas' ? 'Semaine de Noël · en cours' : `${weekLabel(week.number)} · en cours`}>
+    <AdminCard title={`${weekLabel(week.number)} · en cours`}>
       <p className="mb-3 text-[13px] text-muted">
-        {weekRange(week.start_date, week.kind)} ·{' '}
-        {week.kind === 'christmas' ? (
-          <>
-            les tours se publient dans l'onglet{' '}
-            <Link to="/admin/noel" className="underline">
-              Noël
-            </Link>
-            .
-          </>
-        ) : (
-          'tirage publié et verrouillé.'
-        )}
+        {weekRange(week.start_date)} ·{' '}
+        tirage publié et verrouillé.
       </p>
       <div className="mb-4 grid grid-cols-5 gap-1.5 text-center">
         {(['scheduled', 'pending', 'validated', 'disputed', 'unplayed'] as MatchStatus[]).map((s) => (
@@ -132,12 +102,6 @@ function ActiveWeek({ week }: { week: Week }) {
       <RoundsTable weekId={week.id} />
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button className="btn-gold px-3 py-2 text-[14px]" onClick={() => shareActions.draw(week)}>
-          <Share2 size={15} /> Partager le tirage
-        </button>
-        <button className="btn-ghost px-3 py-2 text-[14px]" onClick={() => shareActions.standings(standings, {})}>
-          <Share2 size={15} /> Classement
-        </button>
         <button className="btn-ghost px-3 py-2 text-[14px]" disabled={syncing} onClick={() => void syncWeek()}>
           {syncing ? <Spinner /> : <RefreshCw size={15} />} Synchroniser la semaine avec Chess.com
         </button>
@@ -183,15 +147,9 @@ function ActiveWeek({ week }: { week: Week }) {
       <div className="mt-4">
         <ErrorBox>{error}</ErrorBox>
       </div>
-      {christmasLocked ? (
-        <p className="mt-3 flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5 text-[13px] text-muted">
-          <Lock size={15} /> La semaine de Noël se clôture à la fin de la Course aux Couronnes.
-        </p>
-      ) : (
-        <button className="btn-gold mt-3" disabled={busy || blocking.length > 0} onClick={close}>
-          {busy ? <Spinner className="text-night-950" /> : <Lock size={17} />} Clôturer la semaine
-        </button>
-      )}
+      <button className="btn-gold mt-3" disabled={busy || blocking.length > 0} onClick={close}>
+        {busy ? <Spinner className="text-night-950" /> : <Lock size={17} />} Clôturer la semaine
+      </button>
     </AdminCard>
   )
 }
@@ -300,114 +258,6 @@ function NewDraw() {
   )
 }
 
-/* ----------------------- Tirage : Guerre des Équipes ----------------------- */
-
-function TeamDraw() {
-  const { tournament, participants, teams, weeks, nameOf, reload } = useChampionship()
-  const lastStart = weeks[0]?.start_date
-  const minDate = lastStart ? addDays(lastStart, 7) : undefined
-  const [startDate, setStartDate] = useState(() => nextWeekStart(new Date(), minDate))
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const teamWeeks = weeks.filter((w) => w.kind === 'teams').length
-  const variant = teamWeeks === 0 ? 'A' : 'B'
-  const validStart = isWeekStart(startDate)
-  const ordered = [...teams].sort((a, b) => a.number - b.number)
-
-  const draw = useMemo(() => {
-    try {
-      const withMembers = ordered.map((t) => ({
-        id: t.id,
-        members: participants
-          .filter((p) => p.team_id === t.id && p.status === 'active' && (p.team_rank ?? 9) <= TEAM_SIZE)
-          .map((p) => ({ participantId: p.id, rank: p.team_rank! })),
-      }))
-      return { draw: generateTeamWeek(withMembers, variant) }
-    } catch (e) {
-      return { error: (e as Error).message }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teams, participants, variant])
-
-  if (teamWeeks >= 2) {
-    return (
-      <AdminCard title="La Guerre des Équipes">
-        <p className="text-[14px] text-muted">Les deux semaines de la Guerre des Équipes ont été publiées. Prochaine étape : la Survie (onglet Noël).</p>
-      </AdminCard>
-    )
-  }
-
-  const teamName = (participantId: string) => ordered.find((t) => participants.find((p) => p.id === participantId)?.team_id === t.id)?.name ?? ''
-  const days = teamRoundRobin(4)
-
-  async function publish() {
-    if (!draw.draw || !tournament) return
-    if (!window.confirm(`Publier la semaine ${variant} de la Guerre des Équipes ?\n\nElle sera verrouillée et notifiée à tous les joueurs.`)) return
-    setBusy(true)
-    setError(null)
-    try {
-      await admin.publishWeek(tournament.id, startDate, draw.draw, 'teams')
-      await reload()
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <AdminCard title={`Guerre des Équipes · semaine ${variant}`}>
-      <p className="mb-3 text-[13px] text-muted">
-        Chaque joueur affronte le joueur de même rang d'une autre équipe ; une rencontre par jour.{' '}
-        {variant === 'A' ? "L'équipe qui reçoit joue avec les Blancs." : 'Mêmes rencontres que la semaine A, couleurs inversées.'}
-      </p>
-      <label className="mb-4 block">
-        <span className="label">Dimanche de la semaine</span>
-        <input type="date" className="input w-auto" value={startDate} min={minDate} onChange={(e) => setStartDate(e.target.value)} />
-      </label>
-      {!validStart && <ErrorBox>La date choisie doit être un dimanche.</ErrorBox>}
-      {draw.error && <ErrorBox>{draw.error}</ErrorBox>}
-      {draw.draw && (
-        <div className="grid gap-3 sm:grid-cols-3">
-          {draw.draw.rounds.map((r, d) => (
-            <div key={r.round} className="rounded-xl bg-white/[0.03] p-3">
-              <p className="mb-2 font-display text-[16px] font-semibold text-gold-300">
-                {dayName(addDays(startDate, d * 2))} · Ronde {r.round}
-              </p>
-              {days[d].map(([h, a], k) => {
-                const duels = r.pairings.slice(k * TEAM_SIZE, (k + 1) * TEAM_SIZE)
-                return (
-                  <div key={k} className="mb-2 last:mb-0">
-                    <p className="mb-1 text-[12px] font-semibold text-ink">
-                      {ordered[h]?.name} <span className="text-faint">vs</span> {ordered[a]?.name}
-                    </p>
-                    <ul className="space-y-1 text-[12px]">
-                      {duels.map((p) => (
-                        <li key={p.white + p.black} className="flex items-center gap-1.5" title={`${teamName(p.white)} – ${teamName(p.black)}`}>
-                          <PieceColor color="white" />
-                          <span className="truncate">{nameOf(p.white)}</span>
-                          <span className="text-faint">–</span>
-                          <PieceColor color="black" />
-                          <span className="truncate">{nameOf(p.black)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )
-              })}
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="mt-4">
-        <ErrorBox>{error}</ErrorBox>
-      </div>
-      <button className="btn-gold mt-3" disabled={busy || !draw.draw || !validStart} onClick={publish}>
-        {busy ? <Spinner className="text-night-950" /> : <Send size={17} />} Publier la semaine {variant}
-      </button>
-    </AdminCard>
-  )
-}
 
 /* --------------------------- Historique --------------------------- */
 

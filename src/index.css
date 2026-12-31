@@ -30,10 +30,6 @@
   --color-gold-500: #e3a01f;
   --color-gold-600: #b57d12;
 
-  /* Noël (thème actif jusqu'au 1er janvier, et pour l'affichage de décembre) */
-  --color-xmas-red: #e5484d;
-  --color-xmas-green: #2fa56b;
-
   --color-violet: #7c6cff;
   --color-win: #7fe3b8; /* montée, victoire */
   --color-draw: #7aa2ff;
@@ -43,13 +39,7 @@
   --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 0.25s ease-out both;
   --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
-  --animate-clash: clash 1.4s ease-in-out infinite;
-  --animate-ping-slow: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-  --animate-enter-left: enter-left 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-enter-right: enter-right 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-confetti: confetti 1.8s ease-in forwards;
-  --animate-crown: crown 1.2s ease-in-out 3;
-  --animate-tab-glow: tab-glow 1.8s ease-in-out infinite;
+  --animate-eclair: eclair 4s infinite;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
@@ -59,35 +49,10 @@
     from { opacity: 0; }
     to { opacity: 1; }
   }
-  @keyframes clash {
-    0%, 100% { transform: scale(1) rotate(0deg); }
-    15% { transform: scale(1.18) rotate(-8deg); }
-    30% { transform: scale(0.95) rotate(6deg); }
-    45% { transform: scale(1.05) rotate(0deg); }
-  }
-  @keyframes ping-slow {
-    0% { transform: scale(0.8); opacity: 0.9; }
-    100% { transform: scale(1.7); opacity: 0; }
-  }
-  @keyframes enter-left {
-    from { opacity: 0; transform: translateX(-28px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-  @keyframes enter-right {
-    from { opacity: 0; transform: translateX(28px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-  @keyframes confetti {
-    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(90px) rotate(540deg); opacity: 0; }
-  }
-  @keyframes crown {
-    0%, 100% { transform: translate(-50%, 0) rotate(0deg); }
-    50% { transform: translate(-50%, -4px) rotate(-10deg); }
-  }
-  @keyframes tab-glow {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 156, 143, 0.6), 0 8px 24px rgba(247, 183, 51, 0.35); }
-    50% { box-shadow: 0 0 0 9px rgba(255, 156, 143, 0), 0 8px 24px rgba(247, 183, 51, 0.35); }
+  @keyframes eclair {
+    0%, 88% { opacity: 0.35; }
+    92%, 97% { opacity: 1; }
+    100% { opacity: 0.35; }
   }
   @keyframes pulse-soft {
     0%, 100% { box-shadow: 0 0 0 0 rgba(247, 183, 51, 0.55); }
@@ -112,48 +77,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* ---------------- Thème de Noël (classe « xmas » sur <html>) ---------------- */
-html.xmas body {
-  background-image:
-    radial-gradient(120% 60% at 50% -10%, rgba(92, 72, 220, 0.24), transparent 60%),
-    radial-gradient(60% 40% at 0% 30%, rgba(47, 165, 107, 0.1), transparent 70%),
-    radial-gradient(60% 40% at 100% 70%, rgba(229, 72, 77, 0.1), transparent 70%),
-    radial-gradient(80% 50% at 100% 100%, rgba(60, 40, 160, 0.16), transparent 60%);
-}
-.snowflake {
-  position: absolute;
-  top: -12px;
-  border-radius: 999px;
-  background: var(--color-ink);
-  box-shadow: 0 0 6px rgba(241, 238, 228, 0.7);
-  animation-name: snow-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-@keyframes snow-fall {
-  0% { transform: translate3d(0, -10px, 0); }
-  100% { transform: translate3d(var(--drift, 0px), 105vh, 0); }
-}
-.garland-bulb {
-  display: block;
-  width: 6px;
-  height: 8px;
-  border-radius: 999px 999px 999px 999px;
-  box-shadow: 0 0 8px currentColor;
-  animation: twinkle 1.8s ease-in-out infinite;
-}
-.garland-bulb.bg-xmas-red { color: var(--color-xmas-red); }
-.garland-bulb.bg-xmas-green { color: var(--color-xmas-green); }
-.garland-bulb.bg-gold-300 { color: var(--color-gold-300); }
-@keyframes twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .snowfall { display: none; }
-  .garland-bulb { animation: none; }
 }
 
 @utility card {
@@ -226,7 +149,7 @@ textarea.input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-clash, .animate-ping-slow, .animate-pulse-soft, .animate-tab-glow, .animate-confetti, .animate-crown {
+  .animate-pulse-soft, .animate-eclair {
     animation: none;
   }
 }

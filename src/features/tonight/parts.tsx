@@ -12,6 +12,8 @@ import { ShadowMask } from '../shadows/ShadowMask'
 import { maskFor } from '../shadows/rules'
 import { useShadows } from '../shadows/useShadows'
 import { TIMEZONE } from './clock'
+import { CoinCount } from '../shop/CoinCount'
+import { useBalance } from '../tokens/useBalance'
 import type { TonightMatch } from './useTonight'
 
 const dayLabel = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric', month: 'long' })
@@ -23,10 +25,14 @@ export const eveningDate = (now: number) => {
 export type BandTone = 'night' | 'gold'
 
 export function TonightHeader({ now, band }: { now: number; band?: BandTone }) {
+  const balance = useBalance()
   return (
-    <div className={cx('flex h-16 items-center justify-between', band && '-mx-4 px-5', band === 'night' && 'bg-night-800', band === 'gold' && 'bg-gold-400 text-night-950')}>
+    <div className={cx('relative z-10 flex h-16 items-center justify-between', band && '-mx-4 px-5', band === 'night' && 'bg-night-800', band === 'gold' && 'bg-gold-400 text-night-950')}>
       <p className="text-[16px] font-semibold">{eveningDate(now)}</p>
-      <BellButton onGold={band === 'gold'} />
+      <div className="flex items-center gap-2">
+        <CoinCount balance={balance} plain />
+        <BellButton onGold={band === 'gold'} />
+      </div>
     </div>
   )
 }

@@ -2,7 +2,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useChampionship } from '../../state/championship'
-import { useGamesOf } from '../../components/matches'
+import { useGamesOf } from './useGamesOf'
 import { ErrorBox, PageLoader, cx } from '../../components/ui'
 import type { Outcome } from '../../lib/format'
 import { InfoRows } from '../participation/ui'

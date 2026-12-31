@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { rankJourney } from '../src/features/me/rules'
 import { bigScore, lastOutcomes, shadowLabel } from '../src/features/match/rules'
-import { hasResults, myPlace, ofName, orderStandings, ordinal } from '../src/features/standings/rules'
+import { hasResults, myPlace, ofName, orderStandings, ordinal, recordLine, weekTitle } from '../src/features/standings/rules'
 
 const row = (id: string, rank: number, points: number) => ({ participant_id: id, rank, points, display_name: id })
 
@@ -60,5 +60,18 @@ describe('fiche d’un match', () => {
     expect([shadowLabel(1), shadowLabel(6), shadowLabel(null)]).toEqual(['1re Ombre', '6e Ombre', 'Éveillé'])
     expect(bigScore('black_win')).toEqual(['0', '1'])
     expect(bigScore('draw')).toEqual(['½', '½'])
+  })
+})
+
+describe('classement de la semaine', () => {
+  it('donne le bilan sans les défaites', () => {
+    expect(recordLine(3, 0)).toBe('3 victoires')
+    expect(recordLine(2, 1)).toBe('2 victoires, 1 nulle')
+    expect(recordLine(0, 1)).toBe('1 nulle')
+    expect(recordLine(0, 0)).toBe('Aucun point')
+  })
+  it('titre la semaine par son premier jour', () => {
+    expect(weekTitle('2027-01-10')).toBe('Semaine du 10')
+    expect(weekTitle('2027-02-01')).toBe('Semaine du 1er')
   })
 })

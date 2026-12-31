@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isWeekStart, nextMonday, nextWeekStart, weekRange } from '../src/lib/format'
+import { isWeekStart, nextWeekStart, weekRange } from '../src/lib/format'
 
 // Dates locales (mois de 0 à 11) : nextWeekStart raisonne en jours, sans heure.
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d, 15, 30)
@@ -27,13 +27,7 @@ describe('la semaine commence le dimanche (janvier 2027)', () => {
     expect(isWeekStart('2027-01-04')).toBe(false) // lundi : réservé aux anciennes semaines
   })
 
-  it('affiche la semaine du dimanche au samedi, et décembre comme avant', () => {
+  it('affiche la semaine sur sept jours, du dimanche au samedi', () => {
     expect(weekRange('2027-01-03')).toBe('03/01 – 09/01')
-    expect(weekRange('2026-11-30')).toBe('30/11 – 06/12')
-    expect(weekRange('2026-12-21', 'christmas')).toBe('21/12 – 31/12')
-  })
-
-  it('la semaine de Noël garde son lundi', () => {
-    expect(nextMonday(day(2026, 12, 17))).toBe('2026-12-21')
   })
 })

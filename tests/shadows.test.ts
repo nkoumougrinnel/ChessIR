@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SHADOW_MASKS } from '../src/features/shadows/masks'
-import { ALL_PLACES, daysHeld, duplicatePlaces, heldLine, isHighPlace, maskFor, placeLabel } from '../src/features/shadows/rules'
+import { ALL_PLACES, daysHeld, duplicatePlaces, heldLine, isHighPlace, maskFor, placeLabel, maskNoun } from '../src/features/shadows/rules'
 
 describe('les 13 places', () => {
   it('chaque place a son masque, du Roi à la 12e', () => {
@@ -38,5 +38,14 @@ describe('un joueur par place', () => {
   it('repère les doublons, ignore les places vides', () => {
     expect(duplicatePlaces(['a', 'b', null, null, 'c'])).toEqual([])
     expect(duplicatePlaces(['a', 'b', 'a', null, 'b'])).toEqual([2, 4])
+  })
+})
+
+describe('maskNoun', () => {
+  it('garde le masque sans « Ombre de »', () => {
+    expect(maskNoun('Ombre du Néant')).toBe('le Néant')
+    expect(maskNoun('Ombre de la Foudre')).toBe('la Foudre')
+    expect(maskNoun('Ombre de l’Eau')).toBe('l’Eau')
+    expect(maskNoun('Roi du Soleil')).toBe('le Soleil')
   })
 })

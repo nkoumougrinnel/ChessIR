@@ -6,11 +6,9 @@ import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import * as api from '../../lib/api'
 import { friendlyError } from '../../lib/supabase'
-import { isCrownTournament } from '../../lib/phases'
 import { LiveDot, challengeState, useNow } from '../../components/challenge'
 import { EmptyState, ErrorBox, PageHeader, PageLoader, Spinner, cx } from '../../components/ui'
 import type { MatchLog } from '../../lib/types'
-import LegacyMatchDetailPage from '../../pages/MatchDetailPage'
 import { capitalize, seasonMonth } from '../standings/seasons'
 import { GAME_START, TIMEZONE, eveningClock } from '../tonight/clock'
 import { OutlineLink } from '../tonight/parts'
@@ -163,9 +161,7 @@ function Sheet() {
 }
 
 export default function MatchSheetPage() {
-  const { loading, tournament } = useChampionship()
+  const { loading } = useChampionship()
   if (loading) return <PageLoader />
-  // Décembre garde sa fiche (Noël, Survie) tant que janvier n'est pas créé.
-  if (isCrownTournament(tournament)) return <LegacyMatchDetailPage />
   return <Sheet />
 }

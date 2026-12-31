@@ -44,3 +44,15 @@ export function myPlace(ordered: Row[], myId: string | null | undefined): MyPlac
 
 /** Avant le premier résultat validé, tout le monde serait premier : on montre un écran vide à la place. */
 export const hasResults = (matches: Array<{ status: MatchStatus }>) => matches.some((m) => m.status === 'validated')
+
+/** « 2 victoires, 1 nulle », « 1 nulle », « Aucun point » : le bilan d'une semaine, sans les défaites. */
+export function recordLine(wins: number, draws: number): string {
+  const parts = [wins > 0 && `${wins} victoire${wins > 1 ? 's' : ''}`, draws > 0 && `${draws} nulle${draws > 1 ? 's' : ''}`].filter(Boolean)
+  return parts.length > 0 ? parts.join(', ') : 'Aucun point'
+}
+
+/** « Semaine du 10 », « Semaine du 1er » (date AAAA-MM-JJ du premier jour de la semaine). */
+export function weekTitle(startDate: string): string {
+  const day = Number(startDate.slice(8, 10))
+  return `Semaine du ${day === 1 ? '1er' : day}`
+}
