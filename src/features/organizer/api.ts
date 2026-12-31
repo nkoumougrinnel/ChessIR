@@ -16,3 +16,31 @@ const LOG_LIMIT = 1000
 export async function fetchDecisionLog(actions: readonly string[]): Promise<MatchLog[]> {
   return unwrap(await supabase.from('match_results').select('*').in('action', [...actions]).order('created_at', { ascending: false }).limit(LOG_LIMIT))
 }
+
+/** Suspendre un joueur : raison obligatoire, il perd son masque d'Ombre, ses résultats restent. */
+export async function suspendParticipant(participantId: string, reason: string): Promise<void> {
+  unwrap(await supabase.rpc('suspend_participant', { p_participant: participantId, p_reason: reason }))
+}
+
+export async function reinstateParticipant(participantId: string): Promise<void> {
+  unwrap(await supabase.rpc('reinstate_participant', { p_participant: participantId }))
+}
+
+/** Trace un changement de pseudo déjà enregistré par chesscom-sync, et prévient le joueur. */
+export async function recordUsernameChange(profileId: string, oldUsername: string | null, reason: string): Promise<void> {
+  unwrap(await supabase.rpc('record_username_change', { p_profile: profileId, p_old: oldUsername ?? '', p_reason: reason }))
+}
+
+export interface OrganizerDecision {
+  id: string
+  profile_id: string
+  kind: 'suspend' | 'reinstate' | 'chesscom_username'
+  comment: string | null
+  detail: string | null
+  actor_id: string | null
+  created_at: string
+}
+
+export async function fetchOrganizerDecisions(tournamentId: string): Promise<OrganizerDecision[]> {
+  return unwrap(await supabase.from('organizer_decisions').select('*').eq('tournament_id', tournamentId).order('created_at', { ascending: false }))
+}

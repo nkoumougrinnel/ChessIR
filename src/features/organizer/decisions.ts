@@ -37,3 +37,15 @@ export function decisionLine(log: Pick<MatchLog, 'action' | 'result' | 'comment'
       return { title: 'Partie Chess.com retirée', body: `${pair}.${reason}` }
   }
 }
+
+/** Une décision sur un joueur (suspension, retour, pseudo) : son titre et sa phrase. */
+export function playerDecisionLine(
+  d: { kind: 'suspend' | 'reinstate' | 'chesscom_username'; comment: string | null; detail: string | null },
+  name: string,
+  lostMask?: string,
+): { title: string; body: string } {
+  const reason = d.comment?.trim() ? ` ${d.comment.trim()}` : ''
+  if (d.kind === 'suspend') return { title: 'Participation suspendue', body: `${name}${lostMask ? `, perd ${lostMask}` : ''}.${reason}` }
+  if (d.kind === 'reinstate') return { title: 'Retour dans la saison', body: `${name} revient au tirage.` }
+  return { title: 'Pseudo Chess.com modifié', body: `${name}${d.detail ? `, ancien pseudo ${d.detail}` : ''}.${reason}` }
+}
