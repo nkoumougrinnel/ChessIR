@@ -42,6 +42,11 @@ const ShareDistinctionPage = lazy(() => import('./features/share/PlayerShares').
 const ShareMonthPage = lazy(() => import('./features/share/PlayerShares').then((m) => ({ default: m.ShareMonthPage })))
 const ShareStandingsPage = lazy(() => import('./features/share/BoardShares').then((m) => ({ default: m.ShareStandingsPage })))
 const ShareDrawPage = lazy(() => import('./features/share/BoardShares').then((m) => ({ default: m.ShareDrawPage })))
+const ShareMeetingPage = lazy(() => import('./features/share/TeamShares').then((m) => ({ default: m.ShareMeetingPage })))
+const ShareWeekPage = lazy(() => import('./features/share/TeamShares').then((m) => ({ default: m.ShareWeekPage })))
+const TeamPage = lazy(() => import('./features/teams/TeamPage'))
+const ProgramPage = lazy(() => import('./features/teams/ProgramPage').then((m) => ({ default: m.ProgramPage })))
+const MeetingPage = lazy(() => import('./features/teams/ProgramPage').then((m) => ({ default: m.MeetingPage })))
 const ShopPage = lazy(() => import('./features/shop/ShopPage'))
 const ItemPage = lazy(() => import('./features/shop/ItemPage'))
 const PostponePage = lazy(() => import('./features/shop/PostponePage'))
@@ -172,6 +177,12 @@ export default function App() {
               <Route path="partager/distinction/:id" element={<Suspense fallback={<PageLoader />}><ShareDistinctionPage /></Suspense>} />
               <Route path="partager/mois" element={<Suspense fallback={<PageLoader />}><ShareMonthPage /></Suspense>} />
               <Route path="partager/classement" element={<Suspense fallback={<PageLoader />}><ShareStandingsPage /></Suspense>} />
+              <Route path="equipe" element={<Suspense fallback={<PageLoader />}><TeamPage /></Suspense>} />
+              <Route path="equipes/programme" element={<Suspense fallback={<PageLoader />}><ProgramPage /></Suspense>} />
+              <Route path="equipes/:number" element={<Suspense fallback={<PageLoader />}><TeamPage /></Suspense>} />
+              <Route path="rencontres/:night/:home" element={<Suspense fallback={<PageLoader />}><MeetingPage /></Suspense>} />
+              <Route path="partager/rencontre/:night/:home" element={<Suspense fallback={<PageLoader />}><ShareMeetingPage /></Suspense>} />
+              <Route path="partager/semaine" element={<Suspense fallback={<PageLoader />}><ShareWeekPage /></Suspense>} />
               <Route path="boutique" element={<Suspense fallback={<PageLoader />}><ShopPage /></Suspense>} />
               <Route path="boutique/:item" element={<Suspense fallback={<PageLoader />}><ItemPage /></Suspense>} />
               <Route path="reporter/:matchId" element={<Suspense fallback={<PageLoader />}><PostponePage /></Suspense>} />

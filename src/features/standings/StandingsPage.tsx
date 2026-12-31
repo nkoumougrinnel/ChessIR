@@ -1,6 +1,6 @@
 /** Onglet « Classement » : la saison en cours, Général et Semaine (maquettes Classement, ClassementSemaine). */
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Share, Trophy } from 'lucide-react'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
@@ -12,6 +12,9 @@ import { seasonMonth } from './seasons'
 import { StandingsHero, UnderlineTabs } from './StandingsHero'
 import { StandingsTable } from './StandingsTable'
 import { WeekStandings } from './WeekStandings'
+import { TeamStandings } from '../teams/TeamStandings'
+import { SEASON } from '../participation/season'
+import { eveningClock } from '../tonight/clock'
 
 /** Places de la dernière semaine clôturée, pour les flèches ▲ ▼. */
 function usePreviousRanks() {
@@ -29,11 +32,20 @@ function usePreviousRanks() {
   return ranks
 }
 
+type Tab = 'general' | 'week' | 'teams'
+/** L'onglet dans l'adresse, en français : /classement?onglet=equipes. */
+const URL_OF: Record<Tab, string> = { general: '', week: 'semaine', teams: 'equipes' }
+const TAB_OF: Record<string, Tab> = { semaine: 'week', equipes: 'teams' }
+
 function CurrentStandings() {
   const { profile } = useAuth()
-  const { standings, me, tournament, matches, participantById } = useChampionship()
+  const { standings, me, tournament, matches, participantById, weeks } = useChampionship()
   const prevRank = usePreviousRanks()
-  const [tab, setTab] = useState<'general' | 'week'>('general')
+  const [params, setParams] = useSearchParams()
+  const tab = TAB_OF[params.get('onglet') ?? ''] ?? 'general'
+  const setTab = (v: Tab) => setParams(v === 'general' ? {} : { onglet: URL_OF[v] }, { replace: true })
+  // L'onglet Équipes : avant la semaine des équipes (« Elles arrivent »), puis dès qu'elle est publiée.
+  const withTeams = weeks.some((w) => w.kind === 'teams') || eveningClock(new Date()).date <= SEASON.teamWeekStart
   const rows = orderStandings(standings, (id) => participantById.get(id)?.rating)
   const started = hasResults(matches)
   const title = tournament ? `Classement de ${seasonMonth(tournament)}` : 'Classement'
@@ -43,8 +55,9 @@ function CurrentStandings() {
     </Link>
   )
 
-  // L'onglet Équipes revient au lot 4.
-  const tabs = <UnderlineTabs value={tab} onChange={setTab} options={[['general', 'Général'], ['week', 'Semaine']]} />
+  const options: Array<[Tab, string]> = [['general', 'Général'], ['week', 'Semaine']]
+  if (withTeams) options.push(['teams', 'Équipes'])
+  const tabs = <UnderlineTabs value={tab} onChange={setTab} options={options} />
   const rules = (
     <p className="mt-4 text-center text-[13px] leading-relaxed text-faint">
       Victoire 3 pts · Nulle 1 pt · Défaite 0 pt · Sans adversaire {tournament?.bye_points ?? 0} pts. À égalité : victoires, puis
@@ -52,6 +65,7 @@ function CurrentStandings() {
     </p>
   )
   if (started && tab === 'week') return <><WeekStandings tabs={tabs} />{rules}</>
+  if (started && tab === 'teams' && withTeams) return <TeamStandings tabs={tabs} />
 
   return (
     <>

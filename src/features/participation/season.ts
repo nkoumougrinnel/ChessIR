@@ -13,4 +13,7 @@ export const SEASON = {
   /** Même date, pour savoir jusqu'à quand rappeler la cotisation sur « Ce soir ». */
   returningPayByDate: '2027-01-09',
   minimumAge: 18,
+  /** La semaine des équipes : du dimanche 17 au samedi 23. Les équipes se forment la veille. */
+  teamWeekStart: '2027-01-17',
+  teamsFormedOn: '2027-01-16',
 } as const
