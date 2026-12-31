@@ -7,7 +7,7 @@ import { PhoneSetting } from '../tonight/OrganizerPhoneSetting'
 import { decideFee, fetchFees, remindUnpaidFees, setFeePaidByHand } from './api'
 import { FEE_AMOUNT, operatorLabel, type FeePayment } from './rules'
 
-const outline = 'min-h-11 rounded-[12px] border-2 border-night-500 px-4 text-[15px] font-semibold hover:bg-white/[0.04] disabled:opacity-50'
+const outline = 'min-h-11 rounded-[12px] border-2 border-night-400 px-4 text-[15px] font-semibold hover:bg-white/[0.04] disabled:opacity-50'
 const gold = 'btn-gold min-h-11 rounded-[12px] px-4 text-[15px]'
 
 export default function AdminFees() {
@@ -96,7 +96,7 @@ export default function AdminFees() {
         {players.map(({ p, name, fee }) => {
           const isPaid = fee?.status === 'paid'
           return (
-            <li key={p.id} className="flex min-h-[60px] items-center gap-3 border-t border-night-700 py-2">
+            <li key={p.id} className="flex min-h-[60px] items-center gap-3 border-t border-line py-2">
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[17px] font-semibold">{name}</span>
                 {p.status === 'pending' && <span className="block text-[14px] text-muted">Nouveau, en attente</span>}

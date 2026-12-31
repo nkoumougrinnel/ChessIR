@@ -67,7 +67,7 @@ export function PayForm({ initialOperator, onSent, later }: { initialOperator?: 
               onClick={() => setOperator(key)}
               className={cx(
                 'min-h-[52px] rounded-[14px] text-[18px] font-semibold',
-                operator === key ? 'border-2 border-ink bg-ink text-night-950' : 'border-2 border-night-500 hover:bg-white/[0.04]',
+                operator === key ? 'border-2 border-ink bg-ink text-night-950' : 'border-2 border-night-400 hover:bg-white/[0.04]',
               )}
             >
               {label}

@@ -77,7 +77,8 @@ export default function ShadowPage() {
         )}
       </header>
       {profile && (
-        <div className="px-5">
+        // Le bas de la fiche est sur le bleu plus clair, jusqu'à la barre d'onglets (maquette FicheOmbre).
+        <div className="-mb-32 min-h-[50dvh] bg-night-800 px-5 pt-1 pb-32">
           <InfoRows
             rows={[
               ['3 derniers matchs', <RecentForm key="form" outcomes={recent} />],
@@ -85,7 +86,7 @@ export default function ShadowPage() {
             ]}
           />
           {participant && (
-            <Link to={`/joueurs/${participant.id}`} className="flex min-h-[52px] items-center justify-between border-y border-night-600 text-[16px] font-semibold">
+            <Link to={`/joueurs/${participant.id}`} className="flex min-h-[52px] items-center justify-between border-y border-line text-[16px] font-semibold">
               Son profil complet <ChevronRight size={20} className="text-muted" />
             </Link>
           )}

@@ -31,17 +31,20 @@ export function Brand() {
   )
 }
 
-export function BellButton() {
+/** La cloche ; `onGold` sur un bandeau doré (icône et pastille en sombre). */
+export function BellButton({ onGold = false }: { onGold?: boolean }) {
   const { unread } = useChampionship()
   return (
     <Link
       to="/notifications"
-      className="relative grid size-10 place-items-center rounded-full text-ink hover:bg-white/5"
+      className={`relative grid size-11 place-items-center rounded-full hover:bg-white/5 ${onGold ? 'text-night-950' : 'text-ink'}`}
       aria-label={unread ? `Notifications (${unread} non lues)` : 'Notifications'}
     >
       <Bell size={22} />
       {unread > 0 && (
-        <span className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-gold-400 px-1 text-[11px] font-bold text-night-950">
+        <span
+          className={`absolute top-1 right-1 grid min-w-[18px] place-items-center rounded-full px-1 text-[11px] font-bold ${onGold ? 'bg-night-950 text-ink' : 'bg-gold-400 text-night-950'}`}
+        >
           {unread > 9 ? '9+' : unread}
         </span>
       )}

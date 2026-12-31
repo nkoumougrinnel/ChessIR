@@ -3,7 +3,7 @@ import type { ProgressPoint } from '../../components/ProgressChart'
 import { ordinal } from '../standings/rules'
 
 const W = 340
-const H = 150
+const H = 124
 const PAD = { l: 24, r: 24, t: 26, b: 34 }
 
 export function RankChart({ data }: { data: ProgressPoint[] }) {

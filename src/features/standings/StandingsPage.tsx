@@ -1,7 +1,7 @@
 /** Onglet « Classement » : la saison en cours (Général, Semaine) et les saisons précédentes. */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Share2, Trophy } from 'lucide-react'
+import { Share, Trophy } from 'lucide-react'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { useShareActions } from '../../hooks/useShareActions'
@@ -42,7 +42,7 @@ export function PastSeasons() {
       <ul>
         {seasons.map((s) => (
           <li key={s.id}>
-            <Link to={`/classement/saison/${s.id}`} className="flex min-h-[52px] items-center justify-between border-t border-night-700 text-[17px] font-semibold">
+            <Link to={`/classement/saison/${s.id}`} className="flex min-h-[52px] items-center justify-between border-t border-line text-[17px] font-semibold">
               {capitalize(seasonMonth(s))}
               <span className="text-[15px] font-normal text-muted">Voir le classement</span>
             </Link>
@@ -64,7 +64,7 @@ function CurrentStandings() {
   const title = tournament ? `Classement de ${seasonMonth(tournament)}` : 'Classement'
   const shareButton = started && rows.length > 0 && (
     <button onClick={() => share.standings(rows, { myId: me?.id })} className="grid size-11 place-items-center rounded-full hover:bg-white/5" aria-label="Partager le classement">
-      <Share2 size={22} />
+      <Share size={22} />
     </button>
   )
 

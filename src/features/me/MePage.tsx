@@ -17,7 +17,7 @@ const BADGES_SHOWN = 5
 
 function Row({ to, label, value }: { to: string; label: string; value?: string }) {
   return (
-    <Link to={to} className="flex min-h-[56px] items-center gap-3 border-t border-night-700 text-[17px] font-semibold">
+    <Link to={to} className="flex min-h-[56px] items-center gap-3 border-t border-line text-[17px] font-semibold">
       <span className="flex-1">{label}</span>
       {value && <span className="text-[15px] font-normal text-muted">{value}</span>}
       <ChevronRight size={18} className="text-faint" />
