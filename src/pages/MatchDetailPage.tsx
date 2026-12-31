@@ -37,6 +37,7 @@ import { exploitPossible, START_HEARTS } from '../lib/survival'
 import { useSurvival } from '../hooks/useSurvival'
 import { Hearts } from '../components/Christmas'
 import { ChallengeButton, ChallengeStatus } from '../components/challenge'
+import { OpponentWhatsApp } from '../features/participation/OpponentWhatsApp'
 import { useShareActions } from '../hooks/useShareActions'
 import { Avatar, EmptyState, ErrorBox, PageHeader, PageLoader, PieceColor, Spinner, StatusBadge, cx, useToast } from '../components/ui'
 
@@ -199,6 +200,7 @@ export default function MatchDetailPage() {
               <Megaphone size={16} /> Annoncer au groupe
             </button>
             <ChallengeStatus match={match} className="col-span-2" />
+            {weekOpen && <OpponentWhatsApp matchId={match.id} name={opponent?.display_name} className="col-span-2 min-w-0 truncate" />}
             {opponent?.chesscom_username && (
               <p className="col-span-2 -mt-1 text-center text-[12px] text-faint">
                 Sur Chess.com, choisissez les <strong className="text-muted">{myColor === 'white' ? 'Blancs' : 'Noirs'}</strong> : sinon
