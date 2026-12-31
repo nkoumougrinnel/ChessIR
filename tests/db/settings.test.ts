@@ -35,3 +35,12 @@ it("seul l'admin modifie le lien du groupe, qui doit être un lien WhatsApp vali
   const { data: cleared } = await service.from('app_settings').select('value').eq('key', 'whatsapp_group_url').single()
   expect(cleared!.value).toBeNull()
 })
+
+it("numéro de l'organisateur : enregistré au format international, lisible par les joueurs, modifiable par l'admin seul", async () => {
+  await expect(rpc(player.client, 'set_app_setting', { p_key: 'organizer_whatsapp', p_value: '6 77 00 00 00' })).rejects.toThrow(/administrateur/)
+  await expect(rpc(adminU.client, 'set_app_setting', { p_key: 'organizer_whatsapp', p_value: '1234' })).rejects.toThrow(/invalide/)
+  await rpc(adminU.client, 'set_app_setting', { p_key: 'organizer_whatsapp', p_value: '6 77 00 00 00' })
+  const { data } = await player.client.from('app_settings').select('value').eq('key', 'organizer_whatsapp').single()
+  expect(data!.value).toBe('+237677000000')
+  await service.from('app_settings').delete().eq('key', 'organizer_whatsapp')
+})
