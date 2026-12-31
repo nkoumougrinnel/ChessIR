@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Notifications** : regroupées par jour, « Rejoindre » sur un défi qui attend, « Tout marquer lu », écran vide avec « Activer les notifications » ; défis et aides au tutoiement.
 - **Compte** : « Mot de passe oublié » par un message WhatsApp déjà écrit pour l'organisateur ; après un mot de passe provisoire, le joueur choisit le sien avant tout ; nom, pseudo Chess.com et numéro WhatsApp se modifient un par un depuis Réglages.
 - **Fiche d'un match** : masques, note, 3 derniers matchs, points du mois et confrontations avant et pendant la partie, score en grand après ; « Me prévenir au début » et « Me donner le résultat » ; page « Décision de l'organisateur ». Icônes renommées pour que les téléphones remplacent l'ancienne.
 - **Cotisation** : 500 FCFA par MTN ou Orange Money vers les numéros de l'organisateur (réglages, jamais dans le code) ; le joueur donne les 4 derniers chiffres de la référence, l'organisateur répond « Reçu » ou « Non » ; un paiement refusé se corrige ; « Reçu » fait entrer un nouveau joueur au tirage ; rappel discret sur « Ce soir » jusqu'au samedi 9 ; page Cotisations pour l'organisateur. Chacun ne voit que son paiement.
