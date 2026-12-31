@@ -24,6 +24,8 @@ const SeasonFormPage = lazy(() => import('./SeasonFormPage'))
 const OrganizerPhonePage = lazy(() => import('./OrganizerPhonePage'))
 const ShadowsPage = lazy(() => import('./ShadowsPage'))
 const NamePage = lazy(() => import('./NamePage'))
+const TeamsFormPage = lazy(() => import('./TeamsFormPage'))
+const MeetingsPage = lazy(() => import('./MeetingsPage'))
 const AdminFees = lazy(() => import('../fee/AdminFees'))
 
 /** `guard` : réserve l'écran à l'administrateur et l'enveloppe d'un chargement. */
@@ -43,6 +45,8 @@ export function organizerRoutes(guard: (page: ReactNode) => ReactNode) {
     <Route key="organiser/joueurs/:profileId/suspendre" path="organiser/joueurs/:profileId/suspendre" element={guard(<SuspendPage />)} />,
     <Route key="organiser/joueurs/:profileId/pseudo" path="organiser/joueurs/:profileId/pseudo" element={guard(<UsernamePage />)} />,
     <Route key="organiser/joueurs/:profileId/nom" path="organiser/joueurs/:profileId/nom" element={guard(<NamePage />)} />,
+    <Route key="organiser/equipes" path="organiser/equipes" element={guard(<TeamsFormPage />)} />,
+    <Route key="organiser/rencontres" path="organiser/rencontres" element={guard(<MeetingsPage />)} />,
     <Route key="organiser/cotisations" path="organiser/cotisations" element={guard(<AdminFees />)} />,
     <Route key="organiser/saison" path="organiser/saison" element={guard(<SeasonPage />)} />,
     <Route key="organiser/saison/groupe" path="organiser/saison/groupe" element={guard(<GroupLinkPage />)} />,

@@ -7,6 +7,10 @@ import { nightName, ticketsTitle, whenLabel } from '../tickets/rules'
 import { useEveningMatches } from '../tonight/useTonight'
 import { ToSettle } from './ToSettle'
 import { usePlayers } from './usePlayers'
+import { SEASON } from '../participation/season'
+import { eveningClock } from '../tonight/clock'
+import { NIGHT_OFFSETS, TEAM_COUNT } from '../teams/rules'
+import { useTeamWeek } from '../teams/useTeamWeek'
 
 /** Les outils de la maquette Organiser, dans son ordre. */
 const TOOLS: Array<{ to: string; title: string; sub: string }> = [
@@ -20,6 +24,11 @@ const TOOLS: Array<{ to: string; title: string; sub: string }> = [
   { to: '/organiser/decisions', title: 'Décisions', sub: 'Tout est tracé' },
 ]
 
+const MEETINGS_TOOL = { to: '/organiser/rencontres', title: 'Rencontres', sub: `${NIGHT_OFFSETS.length} soirs` }
+/** La semaine des équipes va du dimanche au samedi : 6 jours après le premier. */
+const LAST_TEAM_DAY = 6
+const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+
 function Stat({ value, label, alert }: { value: number; label: string; alert?: boolean }) {
   return (
     <div>
@@ -32,8 +41,10 @@ function Stat({ value, label, alert }: { value: number; label: string; alert?: b
 function TicketsBlock() {
   const night = useTicketNight()
   const active = useChampionship().tournament?.status === 'active'
-  // Hors saison, le bloc Saison porte le seul bouton doré de l'écran.
-  if (!active || night.error || !night.candidates || !night.sent) return null
+  const teamWeek = useTeamWeek().week
+  // Hors saison, le bloc Saison porte le seul bouton doré ; pendant la semaine des équipes, aucun duel.
+  const inTeamWeek = !!teamWeek && !!night.date && night.date >= teamWeek.start_date && night.date <= addDays(teamWeek.start_date, LAST_TEAM_DAY)
+  if (!active || inTeamWeek || night.error || !night.candidates || !night.sent) return null
   const proposed = night.candidates.filter((c) => c.proposed).length
   const sent = night.sent.length
   return (
@@ -59,6 +70,23 @@ function TicketsBlock() {
   )
 }
 
+/** La veille de la semaine des équipes : les former et les publier, avant le dimanche midi (maquette OrganiserEquipes). */
+function TeamsBlock() {
+  const { tournament } = useChampionship()
+  const { loading, week } = useTeamWeek()
+  const today = eveningClock(new Date()).date
+  if (loading || week || tournament?.status !== 'active' || today < SEASON.teamsFormedOn || today > SEASON.teamWeekStart) return null
+  return (
+    <section className="border-b border-line py-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[18px] font-semibold">{TEAM_COUNT} équipes à former</h2>
+        <span className="shrink-0 text-[16px] text-muted">{today < SEASON.teamWeekStart ? 'Avant demain midi' : 'Avant midi'}</span>
+      </div>
+      <Link to="/organiser/equipes" className="btn-gold mt-4 h-12 w-full rounded-[12px] text-[17px]">Vérifier et publier</Link>
+    </section>
+  )
+}
+
 /** Sans saison en cours, la première chose à faire : la créer, ou finir de la préparer. */
 function SeasonBlock() {
   const { tournament } = useChampionship()
@@ -78,7 +106,10 @@ function SeasonBlock() {
 export default function OrganizerPage() {
   const { live, upcoming, finished } = useEveningMatches()
   const { free } = usePlayers()
+  const teamWeek = useTeamWeek().week
   const subOf = (t: (typeof TOOLS)[number]) => (t.to === '/organiser/joueurs' && free.length > 0 ? `${free.length} à inscrire` : t.sub)
+  // Pendant la semaine des équipes, Rencontres remplace Tirage (maquette OrganiserEquipes).
+  const tools = TOOLS.map((t) => (t.to === '/organiser/tirage' && teamWeek?.status === 'active' ? MEETINGS_TOOL : t))
   const disputed = finished.filter((m) => m.status === 'disputed').length
   return (
     <div className="pb-6">
@@ -93,10 +124,11 @@ export default function OrganizerPage() {
       </div>
       <SeasonBlock />
       <ToSettle />
+      <TeamsBlock />
       <TicketsBlock />
       <h2 className="mt-7 font-display text-[24px] font-bold">Gérer</h2>
       <div className="mt-4 grid grid-cols-2 gap-3">
-        {TOOLS.map((t) => (
+        {tools.map((t) => (
           <Link key={t.to} to={t.to} className="min-h-[72px] rounded-[14px] bg-night-800 px-4 py-3 hover:bg-night-700">
             <p className="text-[17px] font-semibold">{t.title}</p>
             <p className="text-[15px] text-muted">{subOf(t)}</p>

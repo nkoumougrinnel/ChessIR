@@ -55,7 +55,7 @@ export interface Participant {
   rating: number | null
   rating_games: number
   team_id: string | null
-  /** Rang dans l'équipe : 1 = capitaine … 5 ; 6 = remplaçant. */
+  /** Semaine des équipes : son échiquier (1 = meilleure note de l'équipe). */
   team_rank: number | null
   fee_paid: boolean
   /** Tournois de Noël : compétition et tête de série. */
@@ -71,7 +71,7 @@ export interface Week {
   status: 'active' | 'closed'
   published_at: string
   closed_at: string | null
-  /** 'teams' : semaine de la Guerre des Équipes. */
+  /** 'teams' : la semaine des équipes (5 soirs, deux parties par échiquier). */
   kind: 'swiss' | 'teams' | 'christmas'
 }
 
@@ -104,7 +104,7 @@ export interface Match {
   chesscom_checked_at: string | null
   /** Tournois de Noël : compétition, étape, manche et confrontation. */
   event: 'kings' | 'princes' | 'challengers' | 'clash' | 'survival' | null
-  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage' | 'duel' | null
+  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage' | 'duel' | 'team' | null
   leg: number | null
   tie_key: string | null
 }
