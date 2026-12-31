@@ -14,6 +14,46 @@ export interface ScoringMatch {
   black_id: string
   status: MatchStatus
   result: MatchResult | null
+  /** Facultatifs : les duels pour un masque ne comptent pas, une rencontre d'équipes compte une fois. */
+  stage?: string | null
+  round_id?: string
+  tie_key?: string | null
+}
+
+/** Comme la vue SQL : ni duel pour un masque, ni barrage au classement général. */
+const UNCOUNTED_STAGES = new Set(['duel', 'tiebreak'])
+const TEAM_STAGE = 'team'
+
+/**
+ * Une rencontre d'équipes = deux parties contre le même adversaire. Au général, elle compte comme
+ * un seul match : gagné par qui marque plus de 1 sur 2, nul à 1 – 1. Tant qu'une partie manque, rien.
+ */
+export function collapseTeamTies(matches: ScoringMatch[]): ScoringMatch[] {
+  const out: ScoringMatch[] = []
+  const ties = new Map<string, ScoringMatch[]>()
+  for (const m of matches) {
+    if (UNCOUNTED_STAGES.has(m.stage ?? '')) continue
+    if (m.stage !== TEAM_STAGE || !m.tie_key) {
+      out.push(m)
+      continue
+    }
+    const key = `${m.round_id}|${m.tie_key}`
+    ties.set(key, [...(ties.get(key) ?? []), m])
+  }
+  for (const legs of ties.values()) {
+    const [first] = legs
+    const done = legs.length === 2 && legs.every((l) => l.status === 'validated' && l.result)
+    // Score du joueur qui a les Blancs à la 1re partie, sur les deux parties.
+    const a = first.white_id
+    const score = done ? legs.reduce((s, l) => s + (l.result === 'draw' ? 0.5 : (l.result === 'white_win') === (l.white_id === a) ? 1 : 0), 0) : 0
+    out.push({
+      white_id: a,
+      black_id: first.black_id,
+      status: done ? 'validated' : 'scheduled',
+      result: done ? (score > 1 ? 'white_win' : score < 1 ? 'black_win' : 'draw') : null,
+    })
+  }
+  return out
 }
 
 export interface ScoringBye {
@@ -41,7 +81,7 @@ export function pointsFor(result: MatchResult, color: 'white' | 'black'): number
 }
 
 /**
- * Classement : seuls les matchs `validated` comptent. Départage :
+ * Classement : seuls les matchs `validated` comptent (rencontres d'équipes regroupées). Départage :
  * points ▸ victoires ▸ Buchholz (somme des points des adversaires) ▸ nom.
  * Deux joueurs parfaitement à égalité (hors nom) partagent le même rang.
  */
@@ -67,7 +107,7 @@ export function computeStandings(
     })
   }
 
-  for (const m of matches) {
+  for (const m of collapseTeamTies(matches)) {
     if (m.status !== 'validated' || !m.result) continue
     for (const color of ['white', 'black'] as const) {
       const id = color === 'white' ? m.white_id : m.black_id

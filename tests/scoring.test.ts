@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeStandings, pointsFor, type ScoringMatch } from '../src/lib/scoring'
+import { computeStandings, pointsFor, type ScoringMatch, collapseTeamTies } from '../src/lib/scoring'
 
 const players = ['A', 'B', 'C', 'D'].map((id) => ({ id, name: id }))
 const m = (white_id: string, black_id: string, result: ScoringMatch['result'], status: ScoringMatch['status'] = 'validated'): ScoringMatch => ({
@@ -76,5 +76,28 @@ describe('classement', () => {
     expect(rows.find((r) => r.participant_id === 'A')!.points).toBe(0)
     expect(rows.find((r) => r.participant_id === 'B')!.points).toBe(3)
     expect(rows.reduce((s, r) => s + r.points, 0)).toBe(3)
+  })
+})
+
+describe('rencontres d’équipes et duels', () => {
+  const leg = (white: string, black: string, result: 'white_win' | 'black_win' | 'draw' | null) => ({
+    white_id: white, black_id: black, status: result ? ('validated' as const) : ('scheduled' as const), result, stage: 'team', round_id: 'R', tie_key: 'b1',
+  })
+
+  it('deux parties comptent comme un match : 3 points à qui domine', () => {
+    const rows = computeStandings([{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }], [leg('A', 'B', 'white_win'), leg('B', 'A', 'draw')])
+    expect(rows.find((r) => r.participant_id === 'A')).toMatchObject({ played: 1, wins: 1, points: 3 })
+    expect(rows.find((r) => r.participant_id === 'B')).toMatchObject({ played: 1, losses: 1, points: 0 })
+  })
+
+  it('1 – 1 : un point chacun ; une partie manquante : rien', () => {
+    const tie = computeStandings([{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }], [leg('A', 'B', 'white_win'), leg('B', 'A', 'white_win')])
+    expect(tie.map((r) => r.points)).toEqual([1, 1])
+    expect(collapseTeamTies([leg('A', 'B', 'white_win'), leg('B', 'A', null)])[0].status).toBe('scheduled')
+  })
+
+  it('un duel pour un masque ne compte pas', () => {
+    const rows = computeStandings([{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }], [{ white_id: 'A', black_id: 'B', status: 'validated', result: 'white_win', stage: 'duel' }])
+    expect(rows.every((r) => r.played === 0)).toBe(true)
   })
 })
