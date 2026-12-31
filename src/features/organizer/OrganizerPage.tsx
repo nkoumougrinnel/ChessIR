@@ -11,6 +11,7 @@ import { BetsSwitch } from './BetsSwitch'
 const TOOLS: Array<{ to: string; title: string; sub: string }> = [
   { to: '/organiser/matchs', title: 'Matchs', sub: 'Voir et corriger' },
   { to: '/organiser/tirage', title: 'Tirage', sub: 'Publier la semaine' },
+  { to: '/organiser/phrases', title: 'Phrases de défi', sub: 'Retirer une phrase' },
   { to: '/admin/joueurs', title: 'Joueurs', sub: 'Inscrire, aider' },
   { to: '/admin/cotisations', title: 'Cotisations', sub: 'Qui a payé' },
   { to: '/admin/ombres', title: 'Ombres', sub: 'Les 12 masques' },

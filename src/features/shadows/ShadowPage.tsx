@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useChampionship } from '../../state/championship'
 import { useGamesOf } from '../../components/matches'
-import { Avatar, ErrorBox, PageLoader, cx } from '../../components/ui'
+import { ErrorBox, PageLoader, cx } from '../../components/ui'
 import type { Outcome } from '../../lib/format'
 import { InfoRows } from '../participation/ui'
 import { ShadowMask } from './ShadowMask'
@@ -11,6 +11,7 @@ import { useShadows } from './useShadows'
 import { ALL_PLACES, heldLine, maskFor, placeLabel } from './rules'
 import { useDuelNight } from '../tickets/useDuelNight'
 import { ChallengeWithTicket, tonightLine } from './ShadowDuel'
+import { FramedAvatar } from '../shop/FramedAvatar'
 
 const RECENT_GAMES = 3
 /** Largeur du grand masque : 170 px de haut (repère 60 × 72). */
@@ -70,7 +71,7 @@ export default function ShadowPage() {
         {profile && row ? (
           <>
             <div className="mt-6 flex items-center gap-3">
-              <Avatar name={profile.display_name} color={profile.avatar_color} size={56} ring src={avatarOf(profile.id)} />
+              <FramedAvatar profileId={profile.id} name={profile.display_name} color={profile.avatar_color} size={56} ring src={avatarOf(profile.id)} />
               <h1 className="min-w-0 truncate font-display text-[clamp(30px,10vw,44px)] leading-none font-extrabold tracking-[-1.5px]">
                 {profile.display_name}
               </h1>

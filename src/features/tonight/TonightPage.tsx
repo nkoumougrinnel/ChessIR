@@ -22,6 +22,7 @@ import { TonightHeader, type BandTone } from './parts'
 import { outcomeFor } from '../../lib/format'
 import type { ChesscomGame } from '../../lib/types'
 import { useTonight, type TonightMatch } from './useTonight'
+import { VictoryEntrance } from '../shop/VictoryEntrance'
 
 function Screen() {
   const { me, tournament } = useChampionship()
@@ -64,10 +65,10 @@ function Screen() {
     case 'live':
       return <LiveScreen tm={tonight!} challenge={challenge!} now={now} />
     case 'to-confirm':
-      return <ToConfirm tm={tonight!} game={detectedGame} />
+      return <><VictoryEntrance tm={tonight!} game={detectedGame} /><ToConfirm tm={tonight!} game={detectedGame} /></>
     case 'waiting':
     case 'done':
-      return <Done tm={tonight!} waiting={state === 'waiting'} />
+      return <><VictoryEntrance tm={tonight!} /><Done tm={tonight!} waiting={state === 'waiting'} /></>
     case 'disputed':
       return <Disputed tm={tonight!} />
   }

@@ -417,6 +417,8 @@ function logLabel(l: MatchLog, who: (id: string | null) => string) {
       return 'Partie Chess.com déliée par l’administrateur'
     case 'admin_postpone':
       return 'Reporté au lendemain par l’organisateur'
+    case 'joker':
+      return `${who(l.actor_id)} utilise son joker : match au lendemain`
   }
 }
 

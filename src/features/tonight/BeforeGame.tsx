@@ -17,6 +17,7 @@ import { duelStake, isDuel } from '../tickets/duel'
 import { EveningCount, LiveNow } from './EveningList'
 import { useOpponentPhone } from './useOpponentPhone'
 import type { TonightMatch } from './useTonight'
+import { useCosmetics } from '../shop/useCosmetics'
 
 const DETECT_EVERY_MS = 2 * 60_000 // même délai que la recherche Chess.com côté serveur
 const MINUTE = 60_000
@@ -67,7 +68,7 @@ export function GameDay({ tm, phase, minutes }: { tm: TonightMatch; phase: 'day'
           Défier maintenant
         </ChessComButton>
         {phone && <OutlineLink href={whatsappLink(phone)}>Écrire sur WhatsApp</OutlineLink>}
-        <CantPlayLink opponentName={name} />
+        <CantPlayLink opponentName={name} matchId={tm.match.id} duel={isDuel(tm.match)} />
         <EveningCount />
       </div>
     </>
@@ -83,6 +84,7 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
   const left = new Date(challenge.expires_at).getTime() - now
   const { rows } = useShadows()
   const place = rows.find((r) => r.profile_id === profileOf(tm.opponentId)?.id)?.place ?? null
+  const phrase = useCosmetics().phraseOf(profileOf(tm.opponentId)?.id)
 
   async function cancel() {
     setBusy(true)
@@ -106,6 +108,7 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
               <br />
               t’a défié
             </h1>
+            {phrase && <p className="mt-3 font-display text-[22px] leading-tight font-bold">« {phrase} »</p>}
           </>
         ) : (
           <>
