@@ -4,7 +4,8 @@
  * Actions (corps JSON { action, ... }) :
  *   temp-password  { profile_id }  donne un mot de passe provisoire à un joueur qui a oublié le sien.
  *                                  Le mot de passe est généré ici, renvoyé UNE fois à l'admin, jamais stocké en clair.
- *                                  Le compte est aussi marqué comme confirmé (accès immédiat).
+ *                                  Le compte est aussi marqué comme confirmé (accès immédiat), et le joueur devra
+ *                                  choisir son propre mot de passe à la connexion (user_metadata.must_change_password).
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -48,7 +49,11 @@ Deno.serve(async (req) => {
     if (!target) return json({ error: 'Joueur introuvable' }, 404)
 
     const password = generatePassword()
-    const { error } = await db.auth.admin.updateUserById(profileId, { password, email_confirm: true })
+    const { error } = await db.auth.admin.updateUserById(profileId, {
+      password,
+      email_confirm: true,
+      user_metadata: { must_change_password: true },
+    })
     if (error) return json({ error: error.message }, 500)
     return json({ password, display_name: target.display_name })
   } catch (e) {

@@ -37,23 +37,23 @@ export function friendlyError(message: string): string {
   if (/chesscom_username_check/.test(message)) return 'Pseudo Chess.com invalide (3 à 25 caractères : lettres, chiffres, - ou _).'
   if (/display_name_check/.test(message)) return 'Le nom doit contenir entre 2 et 40 caractères.'
   if (/declared_elo_check/.test(message)) return 'Elo invalide (entre 0 et 3500).'
-  if (/Failed to fetch/i.test(message)) return 'Connexion impossible. Vérifiez votre réseau.'
+  if (/Failed to fetch/i.test(message)) return 'Connexion impossible. Vérifie ton réseau.'
   if (/email rate limit/i.test(message))
-    return "Le service d'envoi d'e-mails est momentanément saturé. Réessayez plus tard ou prévenez l'administrateur."
-  if (/only request this after|rate limit/i.test(message)) return 'Trop de tentatives rapprochées : patientez une minute puis réessayez.'
-  if (/should be different from the old/i.test(message)) return "Choisissez un mot de passe différent de l'ancien."
+    return "Le service d'envoi d'e-mails est momentanément saturé. Réessaie plus tard ou préviens l'organisateur."
+  if (/only request this after|rate limit/i.test(message)) return 'Trop de tentatives rapprochées : attends une minute puis réessaie.'
+  if (/should be different from the old/i.test(message)) return "Choisis un mot de passe différent de l'ancien."
   if (/Auth session missing|session.*expired/i.test(message))
-    return 'Lien expiré ou déjà utilisé : demandez un nouveau lien de réinitialisation.'
-  if (/Email not confirmed/i.test(message)) return "Adresse e-mail pas encore confirmée : ouvrez l'e-mail de confirmation."
+    return 'Lien expiré ou déjà utilisé : demande un nouveau lien.'
+  if (/Email not confirmed/i.test(message)) return "Adresse e-mail pas encore confirmée : ouvre l'e-mail de confirmation."
   // Erreurs techniques de la base : on les traduit en phrases compréhensibles.
-  if (/weeks_tournament_id_start_date_key/.test(message)) return 'Une semaine commence déjà à cette date : choisissez une autre date de début.'
-  if (/weeks_tournament_id_number_key/.test(message)) return 'Cette semaine existe déjà : rechargez la page.'
-  if (/duplicate key value/i.test(message)) return 'Cet élément existe déjà : rechargez la page, l\'action a peut-être déjà été faite.'
-  if (/violates foreign key/i.test(message)) return 'Élément introuvable ou encore utilisé ailleurs : rechargez la page.'
+  if (/weeks_tournament_id_start_date_key/.test(message)) return 'Une semaine commence déjà à cette date : choisis une autre date de début.'
+  if (/weeks_tournament_id_number_key/.test(message)) return 'Cette semaine existe déjà : recharge la page.'
+  if (/duplicate key value/i.test(message)) return 'Cet élément existe déjà : recharge la page, l\'action a peut-être déjà été faite.'
+  if (/violates foreign key/i.test(message)) return 'Élément introuvable ou encore utilisé ailleurs : recharge la page.'
   if (/violates check constraint/i.test(message)) return 'Valeur refusée par les règles du championnat.'
   if (/permission denied|row-level security|not authorized|Accès réservé/i.test(message))
-    return /Accès réservé/.test(message) ? message : "Action non autorisée pour votre compte."
-  if (/JWT expired|invalid JWT/i.test(message)) return 'Session expirée : reconnectez-vous.'
-  if (/NetworkError|Load failed|timeout/i.test(message)) return 'Connexion instable : réessayez dans un instant.'
+    return /Accès réservé/.test(message) ? message : "Action non autorisée pour ton compte."
+  if (/JWT expired|invalid JWT/i.test(message)) return 'Session expirée : reconnecte-toi.'
+  if (/NetworkError|Load failed|timeout/i.test(message)) return 'Connexion instable : réessaie dans un instant.'
   return message
 }
