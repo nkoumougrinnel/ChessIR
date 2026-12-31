@@ -66,7 +66,7 @@ export function SheetHeader({
 
 export function CompareRow({ label, left, right }: { label: string; left: ReactNode; right: ReactNode }) {
   return (
-    <div className="grid min-h-[54px] grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-night-700">
+    <div className="grid min-h-[54px] grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-line">
       <span className="font-display text-[19px] font-bold">{left}</span>
       <span className="text-center text-[15px] text-muted">{label}</span>
       <span className="text-right font-display text-[19px] font-bold">{right}</span>

@@ -30,6 +30,17 @@ export function NextMatchRows({ withRank = false }: { withRank?: boolean }) {
   return <InfoRows rows={rows} />
 }
 
+/** « Ton prochain match · Jeudi 14, 22 h », en bas de « Bien joué ». */
+export function NextMatchLine() {
+  const { next } = useTonight()
+  return (
+    <div className="-mx-4 mt-8 flex min-h-[64px] items-center justify-between gap-3 bg-night-800 px-5">
+      <span className="text-[15px] text-muted">Ton prochain match</span>
+      <span className="font-display text-[20px] font-bold">{next ? nextLabel(next.round.play_date) : 'Après le tirage'}</span>
+    </div>
+  )
+}
+
 export function RestScreen() {
   return (
     <div className="pt-4">

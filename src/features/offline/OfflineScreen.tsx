@@ -1,7 +1,7 @@
 /** Pas de réseau (écran HorsLigne) : à la place de la page, barre d'onglets gardée. */
 import { useState, type ReactNode } from 'react'
 import { Spinner } from '../../components/ui'
-import { Knight } from '../notifications/Knight'
+import { Knight } from '../../components/Knight'
 import { BigButton } from '../participation/ui'
 import { TIMEZONE } from '../tonight/clock'
 

@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { useInstall } from '../../lib/pwa'
 import { BigButton } from '../participation/ui'
+import { AppIcon } from '../auth/AppIcon'
 
-const ICON = '/icons/icon-192-2027.png'
 const IOS_STEPS = ['Ouvre l’app dans Safari', 'Touche le bouton Partager', 'Choisis « Sur l’écran d’accueil »']
 const isAndroid = () => /android/i.test(navigator.userAgent)
 
@@ -17,7 +17,7 @@ export default function InstallPage() {
       <button onClick={() => navigate(-1)} className="-ml-2 grid size-11 place-items-center rounded-full hover:bg-white/5" aria-label="Retour">
         <ChevronLeft size={28} />
       </button>
-      <img src={ICON} alt="" width={88} height={88} className="mt-6 rounded-[22%] border border-night-600" />
+      <AppIcon size={86} className="mt-6" />
       <h1 className="mt-6 font-display text-[clamp(38px,11.5vw,50px)] leading-[1.02] font-extrabold tracking-[-2px]">Garde Chess IR sous la main</h1>
       {installed ? (
         <p className="mt-4 text-[17px] leading-snug text-muted">C’est fait : Chess IR est sur ton écran d’accueil.</p>

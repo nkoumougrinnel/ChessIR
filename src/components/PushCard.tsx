@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BellOff, BellRing, Share, SquarePlus, Volume2, VolumeX, X } from 'lucide-react'
+import { BellRing, Share, SquarePlus, X } from 'lucide-react'
 import { useSoundEnabled } from '../lib/sound'
 import { usePush } from '../lib/push'
 import { isIOS } from '../lib/pwa'
@@ -39,14 +39,13 @@ export function PushCard({ placement }: { placement: 'home' | 'settings' }) {
 
   if (placement === 'settings') {
     return (
-      <section className="card px-4 py-3.5">
-        <div className="flex items-center gap-3">
-          {status === 'on' ? <BellRing size={20} className="text-gold-400" /> : <BellOff size={20} className="text-faint" />}
+      <section className="border-t border-line py-3">
+        <div className="flex min-h-11 items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-medium">Notifications sur ce téléphone</p>
-            <p className="text-[12px] text-muted">
+            <p className="text-[17px] font-semibold">Notifications sur ce téléphone</p>
+            <p className="text-[14px] text-muted">
               {status === 'on'
-                ? 'Activées : défis, matchs en direct, résultats.'
+                ? 'Défis, matchs en direct, résultats. Même app fermée.'
                 : status === 'denied'
                   ? 'Bloquées dans les réglages du téléphone.'
                   : status === 'ios-install'
@@ -65,7 +64,7 @@ export function PushCard({ placement }: { placement: 'home' | 'settings' }) {
         </div>
         {status === 'denied' && <DeniedHelp />}
         {status === 'ios-install' && <IosHelp />}
-        {error && <p className="mt-2 text-[12px] text-loss">{error}</p>}
+        {error && <p className="mt-2 text-[13px] text-loss">{error}</p>}
       </section>
     )
   }
@@ -131,11 +130,10 @@ function IosHelp() {
 export function SoundSetting() {
   const [on, setOn] = useSoundEnabled()
   return (
-    <section className="card flex items-center gap-3 px-4 py-3.5">
-      {on ? <Volume2 size={20} className="text-gold-400" /> : <VolumeX size={20} className="text-faint" />}
+    <section className="flex min-h-[64px] items-center gap-3 border-t border-line py-3">
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-medium">Son des alertes</p>
-        <p className="text-[12px] text-muted">Défi reçu, match en direct (app ouverte).</p>
+        <p className="text-[17px] font-semibold">Son des alertes</p>
+        <p className="text-[14px] text-muted">Défi reçu, match en direct, app ouverte.</p>
       </div>
       <Switch on={on} label="Son des alertes" onChange={() => setOn(!on)} />
     </section>
@@ -150,9 +148,9 @@ function Switch({ on, label, onChange, disabled }: { on: boolean; label: string;
       aria-label={label}
       disabled={disabled}
       onClick={onChange}
-      className={cx('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-gold-400' : 'bg-white/15')}
+      className={cx('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-gold-400' : 'bg-night-600')}
     >
-      <span className={cx('absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform', on && 'translate-x-5')} />
+      <span className={cx('absolute top-1 left-1 size-5 rounded-full transition-transform', on ? 'translate-x-5 bg-night-950' : 'bg-ink')} />
     </button>
   )
 }

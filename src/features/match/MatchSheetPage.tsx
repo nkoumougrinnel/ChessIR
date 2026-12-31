@@ -112,7 +112,7 @@ function Sheet() {
       {sub && <p className="mt-2 text-[17px] text-muted">{sub}</p>}
 
       {!finished && (
-        <div className="mt-8 border-b border-night-700">
+        <div className="mt-8 border-b border-line">
           <CompareRow label="Note Chess IR" left={data.white.rating ?? '—'} right={data.black.rating ?? '—'} />
           <CompareRow label="3 derniers matchs" left={<Form outcomes={data.formOf(match.white_id)} />} right={<Form outcomes={data.formOf(match.black_id)} right />} />
           <CompareRow label={tournament ? `Points en ${seasonMonth(tournament)}` : 'Points'} left={data.pointsOf(match.white_id)} right={data.pointsOf(match.black_id)} />

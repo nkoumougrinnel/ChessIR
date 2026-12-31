@@ -4,7 +4,7 @@ import { ChevronLeft, MailCheck } from 'lucide-react'
 import { authLink, friendlyError, supabase } from '../lib/supabase'
 import { useAuth } from '../state/auth'
 import { ErrorBox, PageLoader, Spinner } from '../components/ui'
-import logo from '../assets/logo.png'
+import { AppIcon } from '../features/auth/AppIcon'
 import { PasswordField } from '../features/auth/fields'
 import { BigButton } from '../features/participation/ui'
 
@@ -140,7 +140,7 @@ export default function ResetPasswordPage() {
           <ChevronLeft size={26} />
         </button>
       ) : (
-        <img src={logo} alt="" width={64} height={64} className="mt-6 rounded-[22%]" />
+        <AppIcon size={66} className="mt-6" />
       )}
       {title}
       {!session ? (

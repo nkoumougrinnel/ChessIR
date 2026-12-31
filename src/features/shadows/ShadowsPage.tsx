@@ -11,7 +11,7 @@ const SHADOW_PLACES = Array.from({ length: SHADOW_COUNT }, (_, i) => i + 1)
 
 export default function ShadowsPage() {
   const { profiles } = useChampionship()
-  const { loading, error, byPlace, king, myPlace } = useShadows()
+  const { loading, error, byPlace, king } = useShadows()
   const nameOf = (place: number) => {
     const row = byPlace.get(place)
     return row ? (profiles.get(row.profile_id)?.display_name ?? '—') : null
@@ -51,14 +51,13 @@ export default function ShadowsPage() {
             <Link
               to={`/ombres/${place}`}
               className={cx(
-                'flex min-h-[56px] items-center gap-4 border-b border-night-950/40 px-5 hover:bg-white/[0.04]',
+                'flex min-h-11 items-center gap-4 border-b border-night-950/40 px-5 hover:bg-white/[0.04]',
                 place > LAST_HIGH_PLACE ? 'bg-night-700' : 'bg-night-800',
-                place === myPlace && 'ring-2 ring-inset ring-gold-400/60',
               )}
             >
-              <span className="w-7 font-display text-[20px] font-extrabold">{place}</span>
-              <ShadowMask place={place} size={30} />
-              <span className={cx('min-w-0 flex-1 truncate text-[17px] font-semibold', !nameOf(place) && 'text-faint')}>
+              <span className="w-7 font-display text-[18px] font-extrabold">{place}</span>
+              <ShadowMask place={place} size={28} />
+              <span className={cx('min-w-0 flex-1 truncate text-[16px] font-semibold', !nameOf(place) && 'text-faint')}>
                 {nameOf(place) ?? 'Place libre'}
               </span>
               <ChevronRight size={20} className="text-muted" />

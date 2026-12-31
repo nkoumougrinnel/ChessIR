@@ -7,7 +7,7 @@ import { maskFor } from '../shadows/rules'
 import { useShadows } from '../shadows/useShadows'
 import { joinSeason } from './api'
 import { SEASON } from './season'
-import { BigButton, BigTitle, Hero, InfoRows, Lead, Note, TextLink } from './ui'
+import { BigButton, HeroTitle, InfoRows, Note, TextLink } from './ui'
 
 const AGE_NOTE = `Saison réservée aux ${SEASON.minimumAge} ans et plus.`
 
@@ -32,12 +32,11 @@ export function JoinScreen({ returning, previousRank, onJoined }: { returning: b
 
   return (
     <div className="pb-4">
-      <Hero className="h-[34dvh] min-h-48" />
-      <div className="pt-7 animate-rise">
-        <BigTitle>{returning ? `Tu rejoues en ${SEASON.name} ?` : `Tu joues en ${SEASON.name} ?`}</BigTitle>
-        <Lead>
-          {returning && previousRank ? `Tu as fini à la ${previousRank === 1 ? '1re' : `${previousRank}e`} place en décembre.` : 'La saison commence dimanche.'}
-        </Lead>
+      <HeroTitle
+        title={returning ? `Tu rejoues en ${SEASON.name} ?` : `Tu joues en ${SEASON.name} ?`}
+        lead={returning && previousRank ? `Tu as fini ${previousRank === 1 ? '1er' : `${previousRank}e`} en décembre.` : 'La saison commence dimanche.'}
+      />
+      <div>
         <InfoRows
           rows={
             returning

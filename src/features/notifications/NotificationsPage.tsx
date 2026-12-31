@@ -11,7 +11,7 @@ import { challengeState, useNow } from '../../components/challenge'
 import { PageLoader, Spinner } from '../../components/ui'
 import { useShadows } from '../shadows/useShadows'
 import { BigButton } from '../participation/ui'
-import { Knight } from './Knight'
+import { Knight } from '../../components/Knight'
 import { NotificationRow } from './NotificationRow'
 import { dayHeading, type ChallengeNow } from './rules'
 
@@ -110,7 +110,7 @@ export default function NotificationsPage() {
             return (
               <div key={n.id}>
                 {first && (
-                  <div className="mt-7 flex items-end justify-between border-b border-night-700 pb-3">
+                  <div className="mt-7 flex items-end justify-between border-b border-line pb-3">
                     <h2 className="font-display text-[20px] font-bold">{day}</h2>
                     {i === 0 && hasUnread.current && (
                       <button onClick={() => void markAll()} className="min-h-11 text-[16px] underline underline-offset-4">
@@ -119,7 +119,7 @@ export default function NotificationsPage() {
                     )}
                   </div>
                 )}
-                <div className="border-b border-night-700">
+                <div className="border-b border-line">
                   <NotificationRow n={n} now={now} challenge={c?.state} maskPlace={c?.place} />
                 </div>
               </div>

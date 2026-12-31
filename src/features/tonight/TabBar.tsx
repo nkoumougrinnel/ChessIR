@@ -30,7 +30,7 @@ export function TabBar({ organizer, attention }: { organizer: boolean; attention
   const { pathname } = useLocation()
   const tabs = organizer ? [...TABS, ORGANIZER] : TABS
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-night-700 bg-night-950/95 backdrop-blur-lg">
+    <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-night-950/95 backdrop-blur-lg">
       <div className="mx-auto flex max-w-lg">
         {tabs.map((tab) => {
           const on = isOn(tab, pathname)

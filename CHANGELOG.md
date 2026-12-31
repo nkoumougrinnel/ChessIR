@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Fidélité aux maquettes** : couleurs, champs et boutons repris des fichiers source ; titres posés sur le bandeau à l'accueil ; « La saison arrive » en plein écran ; à 22 h, anneau doré du compte à rebours ; défi reçu sur bandeau doré avec le masque de l'adversaire ; bandeaux bleus pour le défi envoyé, le direct, le résultat et la fin de soirée.
 - **Installer et hors ligne** : page « Garde Chess IR sous la main » (bouton Android, étapes iPhone) ; écran « Pas de connexion » à la place de la page quand le réseau tombe, rechargé dès qu'il revient.
 - **Notifications** : regroupées par jour, « Rejoindre » sur un défi qui attend, « Tout marquer lu », écran vide avec « Activer les notifications » ; défis et aides au tutoiement.
 - **Compte** : « Mot de passe oublié » par un message WhatsApp déjà écrit pour l'organisateur ; après un mot de passe provisoire, le joueur choisit le sien avant tout ; nom, pseudo Chess.com et numéro WhatsApp se modifient un par un depuis Réglages.

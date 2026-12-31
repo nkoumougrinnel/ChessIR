@@ -156,8 +156,8 @@ export function ChallengeStatus({ match, className }: { match: Match; className?
 export function LiveDot({ className }: { className?: string }) {
   return (
     <span className={cx('relative inline-flex size-2.5 shrink-0', className)} aria-hidden>
-      <span className="absolute inset-0 animate-ping rounded-full bg-loss opacity-75" />
-      <span className="relative inline-flex size-2.5 rounded-full bg-loss" />
+      <span className="absolute inset-0 animate-ping rounded-full bg-gold-400 opacity-75" />
+      <span className="relative inline-flex size-2.5 rounded-full bg-gold-400" />
     </span>
   )
 }
