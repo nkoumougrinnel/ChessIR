@@ -42,6 +42,7 @@ const AdminAwards = lazy(() => import('./admin/AdminAwards'))
 const AdminTeams = lazy(() => import('./admin/AdminTeams'))
 const AdminChristmas = lazy(() => import('./admin/AdminChristmas'))
 const AdminShadows = lazy(() => import('./features/shadows/AdminShadows'))
+const AdminFees = lazy(() => import('./features/fee/AdminFees'))
 
 /** Retire l'écran de lancement quand la session et les données du championnat sont chargées. */
 function SplashGate() {
@@ -162,6 +163,7 @@ export default function App() {
               <Route path="equipes" element={<AdminTeams />} />
               <Route path="noel" element={<AdminChristmas />} />
               <Route path="ombres" element={<AdminShadows />} />
+              <Route path="cotisations" element={<AdminFees />} />
               <Route path="matchs" element={<AdminMatches />} />
               <Route path="matchs/:id" element={<AdminMatchDetail />} />
               <Route path="classements" element={<AdminStandings />} />
