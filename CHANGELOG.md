@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Outils de l'organisateur** : « À régler » sur Organiser (Relancer, reporter au lendemain, forfait) ; Matchs soir par soir ; Arbitrage avec les huit décisions et la raison visible par les deux joueurs ; Tirage de la semaine soir par soir, Refaire et Publier.
 - **Duel pour un masque** : choisir son Ombre crée le match du soir (défiant avec les Blancs) ; s'il gagne, les deux échangent leurs places (« Tu deviens Ombre de… »), une nulle laisse le masque ; absences réglées par l'organisateur ; le duel ne compte ni pour le classement ni pour la note.
 - **Choisir son Ombre** : le joueur ouvre son ticket doré, voit les Ombres libres et défie l'une d'elles (le premier qui choisit l'obtient ; Frontière jusqu'à 10 h, Éveillés jusqu'à midi) ; l'Ombre est prévenue ; un soir sans match, « Ce soir » montre le ticket et les duels du soir.
 - **Tickets** : l'app propose les tickets d'un soir de duel sur les 3 derniers matchs (2 victoires, 3 pour viser une Ombre haute) ; l'organisateur vérifie, change si besoin et envoie depuis le nouvel onglet Organiser ; le joueur est prévenu et a jusqu'à midi (10 h pour Frontière).
