@@ -4,11 +4,12 @@ import { Link } from 'react-router-dom'
 import { cx } from '../../components/ui'
 
 /** Le soleil et le cavalier sur le bandeau du haut. */
-export function Hero({ className, tone = 'night' }: { className?: string; tone?: 'night' | 'gold' }) {
+/** `crop` : bandeau plus large que haut, on garde le bas de l'illustration (le soleil et le cavalier). */
+export function Hero({ className, tone = 'night', crop = false }: { className?: string; tone?: 'night' | 'gold'; crop?: boolean }) {
   const gold = tone === 'gold'
   return (
     <div aria-hidden className={cx('relative -mx-4 overflow-hidden', gold ? 'bg-gold-400' : 'bg-night-800', className)}>
-      <svg viewBox="0 0 390 400" preserveAspectRatio="xMidYMax meet" className="absolute inset-0 size-full">
+      <svg viewBox="0 0 390 400" preserveAspectRatio={crop ? 'xMidYMax slice' : 'xMidYMax meet'} className="absolute inset-0 size-full">
         {!gold && <circle cx="300" cy="400" r="128" className="fill-gold-400" />}
         <g transform={gold ? 'translate(115 150) scale(.96)' : 'translate(206 224) scale(.96)'} className="fill-night-950">
           <path d="M76 38C66 74 64 118 70 162H50C45 128 48 98 58 76 65 61 73 50 76 38Z" />
