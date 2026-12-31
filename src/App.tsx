@@ -35,6 +35,8 @@ import ShadowPage from './features/shadows/ShadowPage'
 
 // Espace admin chargé à la demande : les participants ne téléchargent pas ce code.
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
+const OrganizerPage = lazy(() => import('./features/organizer/OrganizerPage'))
+const SendTicketsPage = lazy(() => import('./features/tickets/SendTicketsPage'))
 const AdminDashboard = lazy(() => import('./admin/AdminDashboard'))
 const AdminPlayers = lazy(() => import('./admin/AdminPlayers'))
 const AdminWeeks = lazy(() => import('./admin/AdminWeeks'))
@@ -154,6 +156,8 @@ export default function App() {
               <Route path="regles" element={<RulesPage />} />
               <Route path="ombres" element={<ShadowsPage />} />
               <Route path="ombres/:place" element={<ShadowPage />} />
+              <Route path="organiser" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerPage /></Suspense></RequireAdmin>} />
+              <Route path="organiser/tickets" element={<RequireAdmin><Suspense fallback={<PageLoader />}><SendTicketsPage /></Suspense></RequireAdmin>} />
             </Route>
             <Route
               path="/admin"

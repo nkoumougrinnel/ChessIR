@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Tickets** : l'app propose les tickets d'un soir de duel sur les 3 derniers matchs (2 victoires, 3 pour viser une Ombre haute) ; l'organisateur vérifie, change si besoin et envoie depuis le nouvel onglet Organiser ; le joueur est prévenu et a jusqu'à midi (10 h pour Frontière).
 - **Fidélité aux maquettes** : couleurs, champs et boutons repris des fichiers source ; titres posés sur le bandeau à l'accueil ; « La saison arrive » en plein écran ; à 22 h, anneau doré du compte à rebours ; défi reçu sur bandeau doré avec le masque de l'adversaire ; bandeaux bleus pour le défi envoyé, le direct, le résultat et la fin de soirée.
 - **Installer et hors ligne** : page « Garde Chess IR sous la main » (bouton Android, étapes iPhone) ; écran « Pas de connexion » à la place de la page quand le réseau tombe, rechargé dès qu'il revient.
 - **Notifications** : regroupées par jour, « Rejoindre » sur un défi qui attend, « Tout marquer lu », écran vide avec « Activer les notifications » ; défis et aides au tutoiement.
