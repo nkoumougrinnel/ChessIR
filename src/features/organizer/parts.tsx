@@ -27,3 +27,25 @@ export function OrgaTitle({ children, className }: { children: ReactNode; classN
 
 /** Petit bouton à bordure, dans une ligne de liste. */
 export const smallOutline = 'min-h-11 shrink-0 rounded-[12px] border-2 border-night-400 px-4 text-[15px] font-semibold hover:bg-white/[0.04] disabled:opacity-50'
+
+/** Une ligne avec un interrupteur (Fonctions, inscriptions). */
+export function SwitchRow({ label, sub, on, busy, onToggle }: { label: string; sub: string; on: boolean; busy?: boolean; onToggle: () => void }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={onToggle}
+      disabled={busy}
+      className="flex min-h-[72px] w-full items-center gap-4 border-t border-line text-left disabled:opacity-60"
+    >
+      <span className="flex-1">
+        <span className="block text-[17px] font-semibold">{label}</span>
+        <span className="text-[14px] text-muted">{sub}</span>
+      </span>
+      <span className={cx('relative h-8 w-14 shrink-0 rounded-full transition-colors', on ? 'bg-gold-400' : 'bg-night-600')}>
+        <span className={cx('absolute top-1 size-6 rounded-full transition-all', on ? 'left-7 bg-night-950' : 'left-1 bg-ink')} />
+      </span>
+    </button>
+  )
+}
