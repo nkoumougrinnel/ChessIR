@@ -1,6 +1,7 @@
 /** Onglet Organiser : la soirée en chiffres, les tickets à envoyer, puis les outils (maquette Organiser). */
 import { Link } from 'react-router-dom'
 import { cx } from '../../components/ui'
+import { useChampionship } from '../../state/championship'
 import { useTicketNight } from '../tickets/useTicketNight'
 import { nightName, ticketsTitle, whenLabel } from '../tickets/rules'
 import { useEveningMatches } from '../tonight/useTonight'
@@ -30,7 +31,9 @@ function Stat({ value, label, alert }: { value: number; label: string; alert?: b
 
 function TicketsBlock() {
   const night = useTicketNight()
-  if (night.error || !night.candidates || !night.sent) return null
+  const active = useChampionship().tournament?.status === 'active'
+  // Hors saison, le bloc Saison porte le seul bouton doré de l'écran.
+  if (!active || night.error || !night.candidates || !night.sent) return null
   const proposed = night.candidates.filter((c) => c.proposed).length
   const sent = night.sent.length
   return (
@@ -56,6 +59,22 @@ function TicketsBlock() {
   )
 }
 
+/** Sans saison en cours, la première chose à faire : la créer, ou finir de la préparer. */
+function SeasonBlock() {
+  const { tournament } = useChampionship()
+  if (tournament?.status === 'active') return null
+  const draft = tournament?.status === 'draft'
+  return (
+    <section className="border-b border-line py-5">
+      <h2 className="text-[18px] font-semibold">{draft ? `« ${tournament.name} » en préparation` : 'Pas de saison en cours'}</h2>
+      <p className="mt-1 text-[15px] text-muted">{draft ? 'Publie les Ombres, ouvre les inscriptions, puis lance-la.' : 'Crée la saison du mois pour ouvrir les inscriptions.'}</p>
+      <Link to="/organiser/saison" className="btn-gold mt-4 h-12 w-full rounded-[12px] text-[17px]">
+        {draft ? 'Préparer la saison' : 'Créer la saison'}
+      </Link>
+    </section>
+  )
+}
+
 export default function OrganizerPage() {
   const { live, upcoming, finished } = useEveningMatches()
   const { free } = usePlayers()
@@ -72,6 +91,7 @@ export default function OrganizerPage() {
           <Stat value={disputed} label="contesté" alert={disputed > 0} />
         </div>
       </div>
+      <SeasonBlock />
       <ToSettle />
       <TicketsBlock />
       <h2 className="mt-7 font-display text-[24px] font-bold">Gérer</h2>
@@ -83,10 +103,6 @@ export default function OrganizerPage() {
           </Link>
         ))}
       </div>
-      {/* L'ancien espace reste joignable jusqu'à la création de la saison de janvier, puis disparaît. */}
-      <Link to="/admin" className="mt-6 flex min-h-11 items-center justify-center text-[16px] font-medium underline underline-offset-4">
-        Tout l'espace organisateur
-      </Link>
     </div>
   )
 }

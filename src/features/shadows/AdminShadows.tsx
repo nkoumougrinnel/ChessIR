@@ -1,4 +1,4 @@
-/** Organisateur : nommer le Roi et les 12 Ombres, puis publier. */
+/** Organisateur : nommer le Roi et les 12 Ombres, puis publier (Organiser → Saison → Les Ombres). */
 import { useEffect, useMemo, useState } from 'react'
 import { Wand2 } from 'lucide-react'
 import { useChampionship } from '../../state/championship'
@@ -27,7 +27,7 @@ export default function AdminShadows() {
 
   if (loading) return <PageLoader />
   if (!tournament || tournament.status === 'finished')
-    return <p className="card px-4 py-5 text-center text-[14px] text-muted">Crée d'abord le championnat du mois pour nommer ses Ombres.</p>
+    return <p className="text-[17px] text-muted">Crée d’abord la saison du mois pour nommer ses Ombres.</p>
 
   async function run(kind: 'propose' | 'publish') {
     setBusy(kind)
@@ -50,24 +50,24 @@ export default function AdminShadows() {
   }
 
   return (
-    <div className="space-y-3">
-      <p className="text-[13px] text-muted">
-        La 1re place du classement final de décembre devient le Roi, les 12 suivantes les Ombres. Un absent cède sa place au
+    <div className="space-y-4">
+      <p className="text-[16px] leading-snug text-muted">
+        La 1re place du classement final du mois dernier devient le Roi, les 12 suivantes les Ombres. Un absent cède sa place au
         suivant inscrit. Tu gardes le dernier mot : corrige si besoin, puis publie. Le Roi ne joue ni le classement ni le tirage.
       </p>
-      <button className="btn-ghost w-full" disabled={busy !== null} onClick={() => run('propose')}>
-        {busy === 'propose' ? <Spinner /> : <Wand2 size={16} />} Proposer depuis décembre
+      <button className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border-2 border-night-400 text-[17px] font-semibold disabled:opacity-50" disabled={busy !== null} onClick={() => run('propose')}>
+        {busy === 'propose' ? <Spinner /> : <Wand2 size={18} />} Proposer depuis le mois dernier
       </button>
-      <ul className="card divide-y divide-white/[0.06]">
+      <ul className="divide-y divide-line border-y border-line">
         {ALL_PLACES.map((place) => {
           const id = slots[place]
           const status = id ? statusOf.get(id) : undefined
           return (
-            <li key={place} className="flex items-center gap-3 px-3.5 py-2.5">
-              <ShadowMask place={place} size={26} />
-              <div className="w-20 shrink-0">
-                <p className="text-[14px] font-semibold">{placeLabel(place)}</p>
-                <p className="truncate text-[11px] text-faint">{maskFor(place).name}</p>
+            <li key={place} className="flex items-center gap-3 py-3">
+              <ShadowMask place={place} size={32} />
+              <div className="w-24 shrink-0">
+                <p className="text-[16px] font-semibold">{placeLabel(place)}</p>
+                <p className="truncate text-[13px] text-muted">{maskFor(place).name}</p>
               </div>
               <div className="min-w-0 flex-1">
                 <select
@@ -84,15 +84,15 @@ export default function AdminShadows() {
                     </option>
                   ))}
                 </select>
-                {dup.includes(place) && <p className="mt-1 text-[12px] text-loss">Ce joueur occupe déjà une autre place.</p>}
-                {place > 0 && status === undefined && id && <p className="mt-1 text-[12px] text-warn">Pas inscrit à la saison.</p>}
+                {dup.includes(place) && <p className="mt-1 text-[14px] text-loss">Ce joueur occupe déjà une autre place.</p>}
+                {place > 0 && status === undefined && id && <p className="mt-1 text-[14px] text-warn">Pas inscrit à la saison.</p>}
               </div>
             </li>
           )
         })}
       </ul>
       <ErrorBox>{error}</ErrorBox>
-      <button className="btn-gold w-full" disabled={busy !== null || dup.length > 0} onClick={() => run('publish')}>
+      <button className="btn-gold h-[58px] w-full rounded-[14px] font-display text-[20px]" disabled={busy !== null || dup.length > 0} onClick={() => run('publish')}>
         {busy === 'publish' ? <Spinner className="text-night-950" /> : 'Publier'}
       </button>
       {toastNode}
