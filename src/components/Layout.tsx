@@ -6,21 +6,13 @@ import { useAuth } from '../state/auth'
 import { challengeState, IncomingChallengeBanner, useNow } from './challenge'
 import { play } from '../lib/sound'
 import logo from '../assets/logo.png'
-import { isChristmasSeason } from '../lib/season'
-import { SantaHat, Snowfall } from './Festive'
 import { TabBar } from '../features/tonight/TabBar'
 import { OfflineScreen } from '../features/offline/OfflineScreen'
 import { useOnline } from '../features/offline/useOnline'
 
 
 export function Logo({ size = 28 }: { size?: number }) {
-  if (!isChristmasSeason()) return <img src={logo} alt="" width={size} height={size} className="rounded-[22%]" />
-  return (
-    <span className="relative inline-block" style={{ width: size, height: size }}>
-      <img src={logo} alt="" width={size} height={size} className="rounded-[22%]" />
-      <SantaHat size={size} />
-    </span>
-  )
+  return <img src={logo} alt="" width={size} height={size} className="rounded-[22%]" />
 }
 
 export function Brand() {
@@ -136,14 +128,8 @@ export default function Layout() {
     if (navigator.onLine) window.dispatchEvent(new Event('online'))
   }
 
-  const xmas = isChristmasSeason()
-  useEffect(() => {
-    document.documentElement.classList.toggle('xmas', xmas)
-  }, [xmas])
-
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
-      {xmas && location.pathname === '/' && <Snowfall />}
       <IncomingChallengeBanner />
       <main key={location.pathname} className="relative z-10 flex-1 px-4 pb-28 animate-fade">
         {online ? <Outlet /> : <OfflineScreen bell={<BellButton />} onRetry={retry} />}

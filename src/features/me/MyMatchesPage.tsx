@@ -9,30 +9,10 @@ import type { ParticipantGame } from '../../lib/types'
 import { TIMEZONE, eveningClock } from '../tonight/clock'
 import { capitalize, seasonMonth, useSeasons } from '../standings/seasons'
 import { useMyGames } from './myGames'
-import { outcomeFor } from '../../lib/format'
+import { dayMonth, pillOf } from './pills'
 
-const DAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, day: 'numeric', month: 'long' })
 const WEEKDAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric' })
 const noon = (d: string) => new Date(`${d}T12:00:00+01:00`)
-
-const PILL: Record<string, [string, string]> = {
-  W: ['Victoire', 'bg-gold-400 text-night-950'],
-  D: ['Nulle', 'bg-night-600 text-ink'],
-  L: ['Défaite', 'border-2 border-night-400'],
-  unplayed: ['Non joué', 'border-2 border-night-600 text-muted'],
-  pending: ['En attente', 'border-2 border-night-600 text-muted'],
-  disputed: ['Contesté', 'border-2 border-loss/60 text-loss'],
-}
-
-const DUEL_OUTCOME = { win: 'W', draw: 'D', loss: 'L' } as const
-
-function pillOf(g: ParticipantGame) {
-  if (g.status === 'validated' && g.outcome) return PILL[g.outcome]
-  // Un duel ne compte pas au classement : la vue ne donne pas son résultat, on le retrouve ici.
-  if (g.status === 'validated' && g.result && g.stage === 'duel') return PILL[DUEL_OUTCOME[outcomeFor(g.result, g.color)]]
-  if (g.status === 'scheduled') return PILL.unplayed
-  return PILL[g.status] ?? PILL.pending
-}
 
 export default function MyMatchesPage() {
   const { profile } = useAuth()
@@ -114,7 +94,7 @@ export default function MyMatchesPage() {
           <ul>
             {past.map((g) => {
               const [label, cls] = pillOf(g)
-              return row(g, <span className={cx('shrink-0 rounded-full px-4 py-1.5 text-[15px] font-semibold', cls)}>{label}</span>, DAY.format(noon(g.play_date)))
+              return row(g, <span className={cx('shrink-0 rounded-full px-4 py-1.5 text-[15px] font-semibold', cls)}>{label}</span>, dayMonth(g.play_date))
             })}
           </ul>
         </section>

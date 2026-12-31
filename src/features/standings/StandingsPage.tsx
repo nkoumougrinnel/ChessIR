@@ -1,4 +1,4 @@
-/** Onglet « Classement » : la saison en cours (Général, Semaine) et les saisons précédentes. */
+/** Onglet « Classement » : la saison en cours, Général et Semaine (maquettes Classement, ClassementSemaine). */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Share, Trophy } from 'lucide-react'
@@ -6,11 +6,9 @@ import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { fetchWeekSnapshots } from '../../lib/api'
 import { withoutSuspended } from '../../lib/ranking'
-import { isCrownTournament } from '../../lib/phases'
 import { EmptyState, PageLoader } from '../../components/ui'
-import LegacyStandingsPage from '../../pages/StandingsPage'
 import { hasResults, myPlace, orderStandings } from './rules'
-import { capitalize, seasonMonth, useSeasons } from './seasons'
+import { seasonMonth } from './seasons'
 import { StandingsHero, UnderlineTabs } from './StandingsHero'
 import { StandingsTable } from './StandingsTable'
 import { WeekStandings } from './WeekStandings'
@@ -29,27 +27,6 @@ function usePreviousRanks() {
       .catch(() => setRanks(new Map()))
   }, [ref?.id, participants])
   return ranks
-}
-
-export function PastSeasons() {
-  const { tournament } = useChampionship()
-  const seasons = useSeasons()?.filter((s) => s.id !== tournament?.id && s.status === 'finished')
-  if (!seasons?.length) return null
-  return (
-    <section className="mt-8">
-      <h2 className="mb-1 text-[15px] font-semibold text-muted">Saisons précédentes</h2>
-      <ul>
-        {seasons.map((s) => (
-          <li key={s.id}>
-            <Link to={`/classement/saison/${s.id}`} className="flex min-h-[52px] items-center justify-between border-t border-line text-[17px] font-semibold">
-              {capitalize(seasonMonth(s))}
-              <span className="text-[15px] font-normal text-muted">Voir le classement</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
 }
 
 function CurrentStandings() {
@@ -84,7 +61,6 @@ function CurrentStandings() {
           </p>
         </>
       )}
-      <PastSeasons />
     </>
   )
 }
@@ -92,14 +68,11 @@ function CurrentStandings() {
 export default function StandingsPage() {
   const { loading, tournament } = useChampionship()
   if (loading) return <PageLoader />
-  // Décembre garde ses onglets (Équipes, Noël) tant que janvier n'est pas créé.
-  if (isCrownTournament(tournament)) return <LegacyStandingsPage />
   if (!tournament)
     return (
       <>
         <EmptyState icon={Trophy} title="Pas encore de classement">L'organisateur n'a pas encore créé le championnat.</EmptyState>
-        <PastSeasons />
-      </>
+        </>
     )
   return <CurrentStandings />
 }

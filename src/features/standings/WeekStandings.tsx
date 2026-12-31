@@ -45,7 +45,7 @@ export function WeekStandings() {
         </button>
         <p className="text-center text-[14px] text-muted">
           <span className="block font-semibold text-ink">Semaine {pad2(week.number)}</span>
-          {weekRange(week.start_date, week.kind)} · {week.id === activeWeek?.id ? 'en cours' : 'clôturée'}
+          {weekRange(week.start_date)} · {week.id === activeWeek?.id ? 'en cours' : 'clôturée'}
         </p>
         <button className={arrow} disabled={idx === 0} onClick={() => setIdx((i) => i - 1)} aria-label="Semaine suivante">
           <ChevronRight size={22} />

@@ -9,6 +9,7 @@ import { DECEMBER, JANUARY } from '../distinctions/rules'
 import { maskFor, placeLabel } from '../shadows/rules'
 import { distinctionPoster, maskPoster, monthPoster } from './posters'
 import { monthLabel, ratingDelta } from './rules'
+import { seasonMonth } from '../standings/seasons'
 import { SharePage, type ShareSpec } from './SharePage'
 import { usePosterPlayer } from './usePosterPlayer'
 
@@ -72,7 +73,7 @@ export function ShareDistinctionPage() {
 
 export function ShareMonthPage() {
   const { profile } = useAuth()
-  const { me, standings, matches, achievements } = useChampionship()
+  const { me, standings, matches, achievements, tournament } = useChampionship()
   const people = usePosterPlayer()
   const [earned, setEarned] = useState<Set<string> | null>(null)
   useEffect(() => {
@@ -90,12 +91,13 @@ export function ShareMonthPage() {
     ]
     const icons = achievements.filter((x) => x.edition === JANUARY && earned.has(x.id)).map((x) => x.icon)
     const player = people.ofProfile(profile.id, profile.display_name)
+    const month = tournament ? seasonMonth(tournament) : 'mois'
     return {
-      title: 'Mon mois de janvier',
+      title: `Mon mois de ${month}`,
       filename: 'chessir-mon-mois.png',
       text: `Mon mois sur Chess IR : ${stats[0][0]} place, ${stats[1][0]} ${stats[1][1]}.`,
       note: 'Offert à tout le monde le dernier jour du mois.',
-      build: () => monthPoster({ title: 'Mon janvier', player, stats, icons, month: monthLabel() }),
+      build: () => monthPoster({ title: `Mon ${month}`, player, stats, icons, month: monthLabel() }),
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile, me, earned, people.loading, people.key])
