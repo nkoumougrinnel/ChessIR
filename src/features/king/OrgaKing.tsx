@@ -4,37 +4,20 @@ import { Link } from 'react-router-dom'
 import { cx, ErrorBox, PageHeader, PageLoader, Spinner } from '../../components/ui'
 import { useChampionship } from '../../state/championship'
 import { admin } from '../../lib/api'
-import { friendlyError } from '../../lib/supabase'
 import { Note } from '../participation/ui'
 import { OrgaTitle } from '../organizer/parts'
+import { useAction } from '../organizer/useAction'
 import { KING_PLACE } from '../shadows/rules'
 import { useShadows } from '../shadows/useShadows'
 import { BoutRow } from './KingScreens'
 import { delayKingBouts, fetchKingFirstNight, launchKingBout, prepareKingBouts } from './api'
-import { nextBout } from './rules'
+import { allSettled, nextBout } from './rules'
+import { PublishPodium } from '../podium/PodiumBlock'
+import { usePodium } from '../podium/usePodium'
 import { useKing, type KingItem } from './useKing'
 
 const DAY = 86_400_000
 const dayBefore = (date: string) => new Date(Date.parse(`${date}T12:00:00Z`) - DAY).toISOString().slice(0, 10)
-
-/** Une action de l'organisateur : occupé, erreur, puis relecture. */
-function useAction(after: () => Promise<unknown> | void) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const run = async (fn: () => Promise<unknown>) => {
-    setBusy(true)
-    setError(null)
-    try {
-      await fn()
-      await after()
-    } catch (e) {
-      setError(friendlyError((e as Error).message))
-    } finally {
-      setBusy(false)
-    }
-  }
-  return { busy, error, run }
-}
 
 /** Onglet Organiser : préparer les combats (dès le jeudi), puis ouvrir la soirée du Roi. */
 export function KingBlock() {
@@ -89,10 +72,12 @@ export default function OrgaKingPage() {
     await reload()
   })
   const [forfeit, setForfeit] = useState(false)
-  if (k.loading) return <PageLoader />
+  const podium = usePodium()
+  if (k.loading || podium.loading) return <PageLoader />
   const next = nextBout(k.tonight)
   const live = k.tonight.find((b) => b.state === 'live') ?? null
   const focus = live ?? next
+  const over = allSettled(k.bouts.map((b) => b.state)) && !podium.published
   return (
     <>
       <div className="-mx-4 bg-night-800 px-5 pb-6">
@@ -133,6 +118,7 @@ export default function OrgaKingPage() {
           <Note>Il prévient l’Ombre, le Roi et ceux qui regardent.</Note>
         </>
       )}
+      {over && <PublishPodium onDone={async () => { await podium.reload(); await reload() }} />}
     </>
   )
 }
