@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Partage du résultat** : le lien « Partager » d'après-partie n'apparaît plus pour un résultat contesté ou tranché par l'organisateur.
 - **Organiser complet** : créer, préparer et lancer la saison, publier les Ombres, ouvrir les inscriptions, ton numéro WhatsApp, clôturer la semaine depuis Tirage, lier une partie Chess.com en arbitrage, corriger le nom d'un joueur ; plus de renvoi vers l'ancien espace.
 - **Organiser, décisions sur un joueur** : échanger un joueur dans le tirage avant de publier, suspendre (raison, masque perdu) et réintégrer, changer un pseudo Chess.com avec sa raison ; tout apparaît dans Décisions.
 - **Organiser, gérer** : écrans Joueurs, fiche d'un joueur, mot de passe provisoire, comptes à inscrire, Saison (avec la vérification des calculs et le lien du groupe), Décisions et Fonctions ; Cotisations dans l'app.
