@@ -24,6 +24,8 @@ import {
   Shield,
   Sword,
   Ticket,
+  Moon,
+  Handshake,
   type LucideIcon,
 } from 'lucide-react'
 import { fetchPlayerAchievements } from '../lib/api'
@@ -55,6 +57,8 @@ const ICONS: Record<string, LucideIcon> = {
   'rotate-ccw': RotateCcw,
   'calendar-heart': CalendarHeart,
   gem: Gem,
+  moon: Moon,
+  handshake: Handshake,
 }
 
 export const achievementIcon = (icon: string) => ICONS[icon] ?? Award

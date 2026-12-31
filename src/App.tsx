@@ -40,6 +40,8 @@ const SendTicketsPage = lazy(() => import('./features/tickets/SendTicketsPage'))
 const TicketPage = lazy(() => import('./features/tickets/TicketPage'))
 const TokensPage = lazy(() => import('./features/tokens/TokensPage'))
 const DuelPage = lazy(() => import('./features/bets/DuelPage'))
+const DistinctionsPage = lazy(() => import('./features/distinctions/DistinctionsPage'))
+const OrganizerAwardsPage = lazy(() => import('./features/organizer/AwardsPage'))
 const ShopPage = lazy(() => import('./features/shop/ShopPage'))
 const ItemPage = lazy(() => import('./features/shop/ItemPage'))
 const PostponePage = lazy(() => import('./features/shop/PostponePage'))
@@ -157,7 +159,7 @@ export default function App() {
               <Route path="profil/nom" element={<EditNamePage />} />
               <Route path="profil/chesscom" element={<EditChesscomPage />} />
               <Route path="profil/whatsapp" element={<EditWhatsAppPage />} />
-              <Route path="profil/recompenses" element={<AwardsPage />} />
+              <Route path="profil/recompenses" element={<Suspense fallback={<PageLoader />}><DistinctionsPage /></Suspense>} />
               <Route path="joueurs/:participantId" element={<ProfilePage />} />
               <Route path="joueurs/:participantId/historique" element={<PlayerHistoryPage />} />
               <Route path="recompenses" element={<AwardsPage />} />
@@ -178,6 +180,7 @@ export default function App() {
               <Route path="organiser/matchs/:id" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ArbitragePage /></Suspense></RequireAdmin>} />
               <Route path="organiser/tirage" element={<RequireAdmin><Suspense fallback={<PageLoader />}><DrawPage /></Suspense></RequireAdmin>} />
               <Route path="organiser/phrases" element={<RequireAdmin><Suspense fallback={<PageLoader />}><PhrasesPage /></Suspense></RequireAdmin>} />
+              <Route path="organiser/recompenses" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerAwardsPage /></Suspense></RequireAdmin>} />
             </Route>
             <Route
               path="/admin"
