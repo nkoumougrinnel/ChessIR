@@ -44,7 +44,7 @@ function loadLogo() {
     const img = new Image()
     img.onload = () => resolve(img)
     img.onerror = () => resolve(null)
-    img.src = '/icon-512.png'
+    img.src = '/icons/icon-512-2027.png'
   })
   return logoPromise
 }
