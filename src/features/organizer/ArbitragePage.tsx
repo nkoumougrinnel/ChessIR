@@ -10,6 +10,7 @@ import { TIMEZONE } from '../tonight/clock'
 import { postponeMatch } from './api'
 import { dayLabel, decisionAction, decisions, stateLabel, type Decision } from './rules'
 import { useMatchStates } from './useMatchStates'
+import { ArbitrageGames } from './ArbitrageGames'
 
 const hour = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, hour: 'numeric', minute: '2-digit' })
 /** « 22 h 05 ». */
@@ -33,7 +34,8 @@ export default function ArbitragePage() {
   const { match, playDate, state } = row
   const W = nameOf(match.white_id)
   const B = nameOf(match.black_id)
-  const game = gamesOfMatch(match.id)[0]
+  const games = gamesOfMatch(match.id)
+  const game = games.find((g) => g.id === match.chesscom_game_id) ?? games[0]
   const tries = challenges.filter((c) => c.match_id === match.id).sort((a, b) => a.created_at.localeCompare(b.created_at))
   const challenger = tries[0] ? nameOf(tries[0].challenger_id) : null
   const sub = state === 'late' ? `${dayLabel(playDate)}, limite de 22 h 45 passée` : `${dayLabel(playDate)}, ${stateLabel(state, match.result).text.toLowerCase()}`
@@ -93,6 +95,7 @@ export default function ArbitragePage() {
           {busy === 'search' ? 'Recherche…' : 'Rechercher'}
         </button>
       </div>
+      <ArbitrageGames match={match} W={W} B={B} reason={comment} />
       <h2 className="mt-7 font-display text-[22px] font-bold">Ta décision</h2>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {decisions(W, B, playDate).map((d) => (
