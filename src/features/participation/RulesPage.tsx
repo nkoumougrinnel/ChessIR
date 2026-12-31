@@ -5,12 +5,13 @@ import { RULES } from './rules'
 export default function RulesPage() {
   return (
     <>
-      <PageHeader title="Les règles" back />
-      <dl className="pb-4">
+      <PageHeader title="" back />
+      <h1 className="font-display text-[clamp(40px,12vw,48px)] leading-none font-extrabold tracking-[-2px]">Les règles</h1>
+      <dl className="mt-5 pb-4">
         {RULES.map((r) => (
-          <div key={r.title} className="border-t border-night-600 py-4 first:border-t-0">
+          <div key={r.title} className="border-t border-line py-3">
             <dt className="font-display text-[17px] font-bold">{r.title}</dt>
-            <dd className="mt-1 text-[15px] leading-relaxed text-muted">{r.text}</dd>
+            <dd className="mt-1 text-[15px] leading-snug text-muted">{r.text}</dd>
           </div>
         ))}
       </dl>

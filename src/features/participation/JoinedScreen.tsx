@@ -1,10 +1,10 @@
 /** Après la participation : « Tu es dans la saison » (une fois), ou l'attente de vérification. */
-import { Link } from 'react-router-dom'
 import { useChampionship } from '../../state/championship'
 import { FeeFlow } from '../fee/FeeFlow'
 import { useMyFee } from '../fee/useMyFee'
 import { SEASON } from './season'
-import { BigButton, BigTitle, Hero, InfoRows, TextLink } from './ui'
+import { BigButton, HeroTitle, InfoRows, TextLink } from './ui'
+import { OutlineLink } from '../tonight/parts'
 
 function Links() {
   const { whatsappUrl } = useChampionship()
@@ -20,21 +20,21 @@ export function WelcomeInScreen({ onStart }: { onStart: () => void }) {
   const { step } = useMyFee()
   const fee =
     step === 'paid' ? 'Payée' : step === 'declared' ? 'En vérification' : (
-      <Link to="/cotisation" className="underline underline-offset-4">À payer avant le {SEASON.returningPayBy}</Link>
+      `À payer avant le ${SEASON.returningPayBy}`
     )
   return (
     <div className="pb-4">
-      <Hero tone="gold" className="h-[34dvh] min-h-48" />
-      <div className="pt-7 animate-rise">
-        <BigTitle>Tu es dans la saison</BigTitle>
+      <HeroTitle tone="gold" title="Tu es dans la saison" />
+      <div>
         <InfoRows
-          rows={[
-            ['Cotisation', fee],
-            ['Premier match', SEASON.firstMatch],
-            ['Ton adversaire', 'Annoncé samedi'],
-          ]}
+          rows={
+            step === 'paid'
+              ? [['Cotisation', fee], ['Premier match', SEASON.firstMatch], ['Ton adversaire', 'Annoncé samedi']]
+              : [['Premier match', SEASON.firstMatch], ['Ton adversaire', 'Annoncé samedi'], ['Cotisation', fee]]
+          }
         />
         <BigButton onClick={onStart}>C'est parti</BigButton>
+        {step !== 'paid' && step !== 'declared' && <OutlineLink to="/cotisation">Payer maintenant</OutlineLink>}
         <Links />
       </div>
     </div>
