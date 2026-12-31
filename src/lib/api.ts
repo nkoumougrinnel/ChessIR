@@ -20,6 +20,7 @@ import type {
 } from './types'
 import type { WeekDraw } from './pairing'
 import type { ChesscomGame, ChesscomProfile, MatchChallenge } from './types'
+import type { FeatureKey } from './features'
 
 /* ----------------------------- Lectures ----------------------------- */
 
@@ -155,7 +156,7 @@ export const admin = {
   async createTournament(name: string, byePoints: number) {
     return unwrap(await supabase.rpc('create_tournament', { p_name: name, p_bye_points: byePoints })) as string
   },
-  async setSetting(key: 'whatsapp_group_url' | 'organizer_whatsapp' | 'fee_mtn_number' | 'fee_orange_number' | 'bets_enabled', value: string) {
+  async setSetting(key: 'whatsapp_group_url' | 'organizer_whatsapp' | 'fee_mtn_number' | 'fee_orange_number' | FeatureKey, value: string) {
     unwrap(await supabase.rpc('set_app_setting', { p_key: key, p_value: value }))
   },
   async linkGame(matchId: string, gameId: string | null, comment: string) {
