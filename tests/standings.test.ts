@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { rankJourney } from '../src/features/me/rules'
 import { hasResults, myPlace, ofName, orderStandings, ordinal } from '../src/features/standings/rules'
 
 const row = (id: string, rank: number, points: number) => ({ participant_id: id, rank, points, display_name: id })
@@ -27,5 +28,14 @@ describe('classement', () => {
   it('attend le premier résultat validé', () => {
     expect(hasResults([{ status: 'scheduled' }, { status: 'pending' }])).toBe(false)
     expect(hasResults([{ status: 'validated' }])).toBe(true)
+  })
+})
+
+describe('courbe des places', () => {
+  it('résume le parcours', () => {
+    expect(rankJourney([13, 6, 3, 3])).toBe('De la 13e à la 3e place')
+    expect(rankJourney([3, 5, 3])).toBe('Toujours 3e')
+    expect(rankJourney([4, 1])).toBe('De la 4e à la 1re place')
+    expect(rankJourney([7])).toBeNull()
   })
 })

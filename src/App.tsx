@@ -13,6 +13,8 @@ import TonightPage from './features/tonight/TonightPage'
 import EveningMatchesPage from './features/tonight/EveningList'
 import { ContestPage, DeclarePage } from './features/tonight/ResultForms'
 import MyMatchesPage from './features/me/MyMatchesPage'
+import MePage from './features/me/MePage'
+import SettingsPage from './features/me/SettingsPage'
 import MatchDetailPage from './pages/MatchDetailPage'
 import StandingsPage from './features/standings/StandingsPage'
 import PastStandingsPage from './features/standings/PastStandingsPage'
@@ -128,7 +130,8 @@ export default function App() {
               <Route path="arene" element={<ArenaPage />} />
               <Route path="classement" element={<StandingsPage />} />
               <Route path="classement/saison/:id" element={<PastStandingsPage />} />
-              <Route path="profil" element={<ProfilePage />} />
+              <Route path="profil" element={<MePage />} />
+              <Route path="profil/reglages" element={<SettingsPage />} />
               <Route path="profil/modifier" element={<EditProfilePage />} />
               <Route path="profil/recompenses" element={<AwardsPage />} />
               <Route path="joueurs/:participantId" element={<ProfilePage />} />
