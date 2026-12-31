@@ -30,12 +30,16 @@ describe('numéro WhatsApp (même règle que normalize_phone en base)', () => {
 })
 
 describe('écran d’inscription à montrer', () => {
-  const base: SeasonState = { registrationOpen: true, status: null, hasPhone: true, isReturning: false, beforeFirstDraw: true, seenNews: false, seenWelcome: false }
+  const base: SeasonState = { registrationOpen: true, status: null, hasPhone: true, isReturning: false, beforeFirstDraw: true, isKing: false, seenNews: false, seenWelcome: false }
   const step = (patch: Partial<SeasonState>) => seasonStep({ ...base, ...patch })
 
   it('rien tant que les inscriptions ne sont pas ouvertes', () => {
     expect(step({ registrationOpen: false })).toBe('none')
     expect(step({ registrationOpen: false, isReturning: true, hasPhone: false })).toBe('none')
+  })
+
+  it('le Roi ne s’inscrit pas : il ne joue pas le classement', () => {
+    expect(step({ isKing: true, isReturning: true })).toBe('none')
   })
 
   it('joueur de décembre : nouveautés, puis numéro s’il manque, puis la question', () => {

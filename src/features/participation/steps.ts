@@ -14,6 +14,8 @@ export interface SeasonState {
   isReturning: boolean
   /** Championnat pas terminé et aucune semaine encore tirée. */
   beforeFirstDraw: boolean
+  /** Je suis le Roi : je ne joue pas le classement, donc pas d'inscription. */
+  isKing: boolean
   /** Déjà vu, sur ce téléphone : l'écran « Chess IR a changé ». */
   seenNews: boolean
   /** Déjà vu, sur ce téléphone : l'écran « Tu es dans la saison ». */
@@ -31,7 +33,7 @@ export type SeasonStep =
 export function seasonStep(s: SeasonState): SeasonStep {
   if (s.status === 'pending') return 'pending'
   if (s.status === 'active') return s.seenWelcome || !s.beforeFirstDraw ? 'none' : 'welcome'
-  if (s.status === 'suspended' || !s.registrationOpen) return 'none'
+  if (s.status === 'suspended' || s.isKing || !s.registrationOpen) return 'none'
   if (s.isReturning && !s.seenNews) return 'news'
   if (!s.hasPhone) return 'phone'
   return 'join'
