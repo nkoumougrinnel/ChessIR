@@ -12,6 +12,8 @@ import { OutlineLink } from '../tonight/parts'
 import { shadowTitle } from './players'
 import { InfoLink, OrgaTitle } from './parts'
 import { usePlayers } from './usePlayers'
+import { reinstateParticipant } from './api'
+import { KING_PLACE } from '../shadows/rules'
 
 const MASK = 96
 const CC_STATUS = { verified: 'Vérifié', not_found: 'Introuvable', error: 'À revérifier' } as const
@@ -23,6 +25,7 @@ export default function PlayerCardPage() {
   const [phone, setPhone] = useState<string | null | undefined>(undefined)
   const [syncing, setSyncing] = useState(false)
   const [synced, setSynced] = useState(false)
+  const [reinstating, setReinstating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     fetchContacts([profileId]).then((m) => setPhone(m.get(profileId) ?? null), () => setPhone(null))
@@ -35,6 +38,19 @@ export default function PlayerCardPage() {
   const cc = chesscomProfiles.get(profileId)
   const played = participant ? matches.filter((m) => (m.white_id === participant.id || m.black_id === participant.id) && m.status === 'validated').length : 0
   const status = !participant ? 'pas inscrit' : participant.status === 'suspended' ? 'suspendu' : 'inscrit'
+
+  async function reinstate() {
+    setReinstating(true)
+    setError(null)
+    try {
+      await reinstateParticipant(participant!.id)
+      await reload()
+    } catch (e) {
+      setError(friendlyError((e as Error).message))
+    } finally {
+      setReinstating(false)
+    }
+  }
 
   async function resync() {
     setSyncing(true)
@@ -62,7 +78,7 @@ export default function PlayerCardPage() {
       </div>
       <div className="mt-6 border-b border-line">
         <InfoLink label="Nom" value={profile.display_name} />
-        <InfoLink label="Pseudo Chess.com" value={!profile.chesscom_username ? 'Absent' : cc ? CC_STATUS[cc.status] : 'Pas vérifié'} />
+        <InfoLink label="Pseudo Chess.com" value={!profile.chesscom_username ? 'Absent' : cc ? CC_STATUS[cc.status] : 'Pas vérifié'} to={`/organiser/joueurs/${profileId}/pseudo`} />
         <InfoLink label="Note Chess IR" value={participant?.rating ?? '—'} />
         <InfoLink label="WhatsApp" value={phone === undefined ? '' : phone ? 'Ajouté' : 'Absent'} href={phone ? whatsappLink(phone) : undefined} />
         {participant && <InfoLink label="Cotisation" value="Voir" to="/organiser/cotisations" />}
@@ -76,6 +92,18 @@ export default function PlayerCardPage() {
           </OutlineLink>
         )}
         <OutlineLink to={`/organiser/joueurs/${profileId}/mot-de-passe`}>Donner un mot de passe provisoire</OutlineLink>
+        {participant && participant.status !== 'suspended' && (
+          <>
+            <OutlineLink to={`/organiser/joueurs/${profileId}/suspendre`}>Suspendre sa participation</OutlineLink>
+            <p className="mt-3 text-[16px] leading-snug text-muted">Suspendu, il n’est plus tiré au sort et perd son titre d’Ombre. Ses résultats restent.</p>
+          </>
+        )}
+        {participant?.status === 'suspended' && place !== KING_PLACE && (
+          <>
+            <OutlineLink onClick={() => void reinstate()}>{reinstating ? <Spinner /> : 'Réintégrer'}</OutlineLink>
+            <p className="mt-3 text-[16px] leading-snug text-muted">Il revient au prochain tirage, sans son ancien masque.</p>
+          </>
+        )}
       </div>
     </div>
   )

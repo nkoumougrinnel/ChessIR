@@ -2,11 +2,18 @@
 import { useState } from 'react'
 import { useChampionship } from '../../state/championship'
 import { admin } from '../../lib/api'
+import { PageLoader } from '../../components/ui'
 import { Field } from '../auth/fields'
 import { EditLayout } from '../me/EditField'
 import { isGroupLink } from './season'
 
 export default function GroupLinkPage() {
+  const { loading } = useChampionship()
+  // Le champ part du lien enregistré : on attend qu'il soit chargé.
+  return loading ? <PageLoader /> : <GroupLinkForm />
+}
+
+function GroupLinkForm() {
   const { whatsappUrl, reload } = useChampionship()
   const [url, setUrl] = useState(whatsappUrl ?? '')
   const valid = isGroupLink(url)

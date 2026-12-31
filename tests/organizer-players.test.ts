@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { freeAccounts, matchesSearch, shadowTitle } from '../src/features/organizer/players'
 import { standingsDiffs } from '../src/features/organizer/verify'
 import { gameLabel, hourLabel, isGroupLink } from '../src/features/organizer/season'
-import { decisionLine } from '../src/features/organizer/decisions'
+import { decisionLine, playerDecisionLine } from '../src/features/organizer/decisions'
 
 describe('organisateur, les joueurs', () => {
   it('donne le titre de chacun', () => {
@@ -62,5 +62,16 @@ describe('les décisions', () => {
       body: 'Ricko contre Jovan, victoire de Jovan.',
     })
     expect(decisionLine({ action: 'admin_postpone', result: null, comment: 'Coupure de courant.' }, c).title).toBe('Match reporté à vendredi')
+  })
+})
+
+describe('les décisions sur un joueur', () => {
+  it('dit la suspension, le retour et le pseudo', () => {
+    expect(playerDecisionLine({ kind: 'suspend', comment: 'Absent.', detail: '7' }, 'Ricko', 'le Poison')).toEqual({
+      title: 'Participation suspendue',
+      body: 'Ricko, perd le Poison. Absent.',
+    })
+    expect(playerDecisionLine({ kind: 'reinstate', comment: null, detail: null }, 'Ricko').body).toBe('Ricko revient au tirage.')
+    expect(playerDecisionLine({ kind: 'chesscom_username', comment: 'Compte fermé.', detail: 'old' }, 'Ricko').body).toBe('Ricko, ancien pseudo old. Compte fermé.')
   })
 })

@@ -59,6 +59,8 @@ const SeasonPage = lazy(() => import('./features/organizer/SeasonPage'))
 const GroupLinkPage = lazy(() => import('./features/organizer/GroupLinkPage'))
 const DecisionsPage = lazy(() => import('./features/organizer/DecisionsPage'))
 const FeaturesPage = lazy(() => import('./features/organizer/FeaturesPage'))
+const SuspendPage = lazy(() => import('./features/organizer/SuspendPage'))
+const UsernamePage = lazy(() => import('./features/organizer/UsernamePage'))
 const AdminDashboard = lazy(() => import('./admin/AdminDashboard'))
 const AdminPlayers = lazy(() => import('./admin/AdminPlayers'))
 const AdminWeeks = lazy(() => import('./admin/AdminWeeks'))
@@ -201,6 +203,8 @@ export default function App() {
               <Route path="organiser/joueurs/libres" element={orga(<FreeAccountsPage />)} />
               <Route path="organiser/joueurs/:profileId" element={orga(<PlayerCardPage />)} />
               <Route path="organiser/joueurs/:profileId/mot-de-passe" element={orga(<TempPasswordPage />)} />
+              <Route path="organiser/joueurs/:profileId/suspendre" element={orga(<SuspendPage />)} />
+              <Route path="organiser/joueurs/:profileId/pseudo" element={orga(<UsernamePage />)} />
               <Route path="organiser/cotisations" element={orga(<AdminFees />)} />
               <Route path="organiser/saison" element={orga(<SeasonPage />)} />
               <Route path="organiser/saison/groupe" element={orga(<GroupLinkPage />)} />
