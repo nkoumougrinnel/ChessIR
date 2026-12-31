@@ -10,7 +10,7 @@ import { generateTeamWeek, teamRoundRobin, TEAM_SIZE } from '../lib/teams'
 import type { Week } from '../lib/types'
 import { ErrorBox, PageLoader, PieceColor, Spinner, StatusBadge, cx } from '../components/ui'
 import { AdminCard } from './AdminLayout'
-import { dayName, ddmm, nextMonday, parseDay, toIsoDay, weekLabel, weekRange, STATUS_LABEL } from '../lib/format'
+import { dayName, ddmm, isWeekStart, nextWeekStart, parseDay, toIsoDay, weekLabel, weekRange, STATUS_LABEL } from '../lib/format'
 import type { MatchStatus } from '../lib/types'
 
 export default function AdminWeeks() {
@@ -202,10 +202,7 @@ function NewDraw() {
   const { tournament, participants, standings, matches, byes, weeks, nameOf, reload } = useChampionship()
   const lastStart = weeks[0]?.start_date
   const minDate = lastStart ? addDays(lastStart, 7) : undefined
-  const [startDate, setStartDate] = useState(() => {
-    const n = nextMonday()
-    return minDate && n < minDate ? minDate : n
-  })
+  const [startDate, setStartDate] = useState(() => nextWeekStart(new Date(), minDate))
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -238,7 +235,7 @@ function NewDraw() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active.length, standings, matches, byes, isFirst, byRating, seed])
 
-  const isMonday = parseDay(startDate).getDay() === 1
+  const validStart = isWeekStart(startDate)
 
   async function publish() {
     if (!draw.draw || !tournament) return
@@ -270,14 +267,14 @@ function NewDraw() {
       </p>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="label">Lundi de la semaine</span>
+          <span className="label">Dimanche de la semaine</span>
           <input type="date" className="input w-auto" value={startDate} min={minDate} onChange={(e) => setStartDate(e.target.value)} />
         </label>
         <button className="btn-ghost text-[15px]" onClick={() => setSeed(Math.floor(Math.random() * 1e9))}>
           <RefreshCw size={16} /> Nouveau tirage
         </button>
       </div>
-      {!isMonday && <ErrorBox>La date choisie doit être un lundi.</ErrorBox>}
+      {!validStart && <ErrorBox>La date choisie doit être un dimanche.</ErrorBox>}
       {draw.error && <ErrorBox>{draw.error}</ErrorBox>}
 
       {draw.draw && (
@@ -325,7 +322,7 @@ function NewDraw() {
       <div className="mt-4">
         <ErrorBox>{error}</ErrorBox>
       </div>
-      <button className="btn-gold mt-3" disabled={busy || !draw.draw || !isMonday} onClick={publish}>
+      <button className="btn-gold mt-3" disabled={busy || !draw.draw || !validStart} onClick={publish}>
         {busy ? <Spinner className="text-night-950" /> : <Send size={17} />} Publier et verrouiller
       </button>
     </AdminCard>
@@ -338,15 +335,12 @@ function TeamDraw() {
   const { tournament, participants, teams, weeks, nameOf, reload } = useChampionship()
   const lastStart = weeks[0]?.start_date
   const minDate = lastStart ? addDays(lastStart, 7) : undefined
-  const [startDate, setStartDate] = useState(() => {
-    const n = nextMonday()
-    return minDate && n < minDate ? minDate : n
-  })
+  const [startDate, setStartDate] = useState(() => nextWeekStart(new Date(), minDate))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const teamWeeks = weeks.filter((w) => w.kind === 'teams').length
   const variant = teamWeeks === 0 ? 'A' : 'B'
-  const isMonday = parseDay(startDate).getDay() === 1
+  const validStart = isWeekStart(startDate)
   const ordered = [...teams].sort((a, b) => a.number - b.number)
 
   const draw = useMemo(() => {
@@ -397,10 +391,10 @@ function TeamDraw() {
         {variant === 'A' ? "L'équipe qui reçoit joue avec les Blancs." : 'Mêmes rencontres que la semaine A, couleurs inversées.'}
       </p>
       <label className="mb-4 block">
-        <span className="label">Lundi de la semaine</span>
+        <span className="label">Dimanche de la semaine</span>
         <input type="date" className="input w-auto" value={startDate} min={minDate} onChange={(e) => setStartDate(e.target.value)} />
       </label>
-      {!isMonday && <ErrorBox>La date choisie doit être un lundi.</ErrorBox>}
+      {!validStart && <ErrorBox>La date choisie doit être un dimanche.</ErrorBox>}
       {draw.error && <ErrorBox>{draw.error}</ErrorBox>}
       {draw.draw && (
         <div className="grid gap-3 sm:grid-cols-3">
@@ -437,7 +431,7 @@ function TeamDraw() {
       <div className="mt-4">
         <ErrorBox>{error}</ErrorBox>
       </div>
-      <button className="btn-gold mt-3" disabled={busy || !draw.draw || !isMonday} onClick={publish}>
+      <button className="btn-gold mt-3" disabled={busy || !draw.draw || !validStart} onClick={publish}>
         {busy ? <Spinner className="text-night-950" /> : <Send size={17} />} Publier la semaine {variant}
       </button>
     </AdminCard>
