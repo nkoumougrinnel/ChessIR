@@ -19,7 +19,7 @@ const TABS: Tab[] = [
   { to: '/classement', label: 'Classement' },
   { to: '/profil', label: 'Moi', also: ['/joueurs', '/recompenses', '/regles', '/notifications'] },
 ]
-const ORGANIZER: Tab = { to: '/admin', label: 'Organiser' }
+const ORGANIZER: Tab = { to: '/organiser', label: 'Organiser', also: ['/admin'] }
 
 function isOn(tab: Tab, path: string) {
   if (tab.to === '/') return path === '/' || !!tab.also?.some((p) => path.startsWith(p))
