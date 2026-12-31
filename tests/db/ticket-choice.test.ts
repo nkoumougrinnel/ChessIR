@@ -48,6 +48,8 @@ beforeAll(async () => {
   january = (await rpc(adminU.client, 'create_tournament', { p_name: 'Janvier choix', p_bye_points: 3 })) as string
   await service.from('participants').insert(users().slice(1).map((u) => ({ tournament_id: january, profile_id: u.id, status: 'active' })))
   await service.from('shadows').insert(Object.entries(s).map(([place, u]) => ({ tournament_id: january, place: Number(place), profile_id: u.id })))
+  // La semaine du mercredi (elle commence le dimanche) : le duel choisi y devient un match.
+  await service.from('weeks').insert({ tournament_id: january, number: 1, start_date: dateOf(Date.parse(wednesday) - 3 * DAY) })
   t10 = await ticket(s[10], 'inter_low', wednesday)
   t11 = await ticket(s[11], 'inter_low', wednesday)
   t5 = await ticket(s[5], 'inter_high', wednesday)
@@ -74,7 +76,8 @@ describe('choisir son Ombre', () => {
     await expect(choose(s[11], t11, 8)).rejects.toThrow(/attaque ce soir/)
     await expect(choose(s[10], t10, 7)).rejects.toThrow(/déjà choisi/)
     const note = (await service.from('notifications').select('title, link').eq('profile_id', s[9].id).eq('type', 'ticket')).data!
-    expect(note).toEqual([{ title: 'Ombre 10 te défie', link: '/ombres/9' }])
+    const duel = (await service.from('tickets').select('match_id').eq('id', t10).single()).data!.match_id
+    expect(note).toEqual([{ title: 'Ombre 10 te défie', link: `/matchs/${duel}` }])
   })
 
   it('un joueur déjà défié ne peut plus attaquer', async () => {
