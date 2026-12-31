@@ -15,6 +15,7 @@ import { ContestPage, DeclarePage } from './features/tonight/ResultForms'
 import MyMatchesPage from './features/me/MyMatchesPage'
 import MePage from './features/me/MePage'
 import SettingsPage from './features/me/SettingsPage'
+import FeePage from './features/fee/FeePage'
 import MatchDetailPage from './pages/MatchDetailPage'
 import StandingsPage from './features/standings/StandingsPage'
 import PastStandingsPage from './features/standings/PastStandingsPage'
@@ -41,6 +42,7 @@ const AdminAwards = lazy(() => import('./admin/AdminAwards'))
 const AdminTeams = lazy(() => import('./admin/AdminTeams'))
 const AdminChristmas = lazy(() => import('./admin/AdminChristmas'))
 const AdminShadows = lazy(() => import('./features/shadows/AdminShadows'))
+const AdminFees = lazy(() => import('./features/fee/AdminFees'))
 
 /** Retire l'écran de lancement quand la session et les données du championnat sont chargées. */
 function SplashGate() {
@@ -132,6 +134,7 @@ export default function App() {
               <Route path="classement/saison/:id" element={<PastStandingsPage />} />
               <Route path="profil" element={<MePage />} />
               <Route path="profil/reglages" element={<SettingsPage />} />
+              <Route path="cotisation" element={<FeePage />} />
               <Route path="profil/modifier" element={<EditProfilePage />} />
               <Route path="profil/recompenses" element={<AwardsPage />} />
               <Route path="joueurs/:participantId" element={<ProfilePage />} />
@@ -160,6 +163,7 @@ export default function App() {
               <Route path="equipes" element={<AdminTeams />} />
               <Route path="noel" element={<AdminChristmas />} />
               <Route path="ombres" element={<AdminShadows />} />
+              <Route path="cotisations" element={<AdminFees />} />
               <Route path="matchs" element={<AdminMatches />} />
               <Route path="matchs/:id" element={<AdminMatchDetail />} />
               <Route path="classements" element={<AdminStandings />} />

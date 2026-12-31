@@ -13,6 +13,7 @@ import HomePage from '../../pages/HomePage'
 import { BeforeDrawCard } from '../participation/BeforeDrawCard'
 import { SeasonFlow } from '../participation/SeasonFlow'
 import { useSeason } from '../participation/useSeason'
+import { FeeReminder } from '../fee/FeeReminder'
 import { Done, Disputed, ToConfirm } from './AfterGame'
 import { ChallengeScreen, GameDay, LiveScreen } from './BeforeGame'
 import { LiveNow } from './EveningList'
@@ -99,6 +100,7 @@ export default function TonightPage() {
           <InstallCard dismissible />
         </div>
       )}
+      {me && <FeeReminder />}
     </>
   )
 }

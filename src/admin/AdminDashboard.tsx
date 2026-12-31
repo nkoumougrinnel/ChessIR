@@ -61,7 +61,6 @@ export default function AdminDashboard() {
           }
         />
         <WhatsAppSetting />
-      <OrganizerPhoneSetting />
         <OrganizerPhoneSetting />
       </div>
     )
@@ -278,6 +277,7 @@ export default function AdminDashboard() {
       )}
 
       <WhatsAppSetting />
+      <OrganizerPhoneSetting />
 
       {/* Zone sensible, repliée */}
       <details className="group card px-4 py-3">

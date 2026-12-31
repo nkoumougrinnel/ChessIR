@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Bell, CalendarPlus, CheckCircle2, Clock, AlertTriangle, Trophy, Gavel, Radio, Sparkles, Swords } from 'lucide-react'
+import { Award, Bell, CalendarPlus, CheckCircle2, Clock, AlertTriangle, Trophy, Gavel, Radio, Sparkles, Swords, Wallet } from 'lucide-react'
 import { fetchNotifications, markNotificationsRead } from '../lib/api'
 import type { Notification } from '../lib/types'
 import { useChampionship } from '../state/championship'
@@ -18,6 +18,7 @@ const ICON = {
   game_detected: Sparkles,
   challenge: Swords,
   live: Radio,
+  fee: Wallet,
 } as Record<string, typeof Bell>
 
 export default function NotificationsPage() {

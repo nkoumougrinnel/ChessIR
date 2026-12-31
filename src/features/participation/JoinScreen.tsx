@@ -62,7 +62,7 @@ export function JoinScreen({ returning, previousRank, onJoined }: { returning: b
           )}
         </div>
         <BigButton onClick={join} disabled={busy || !tournament}>
-          {busy ? <Spinner className="text-night-950" /> : returning ? 'Oui, je participe' : 'Participer'}
+          {busy ? <Spinner className="text-night-950" /> : returning ? 'Oui, je participe' : 'Participer et payer'}
         </BigButton>
         <Note>{returning ? 'Tu joues tout de suite, tu paies dans la semaine.' : 'Tu joues dès que ta cotisation est vérifiée.'}</Note>
         <Note>{AGE_NOTE}</Note>
