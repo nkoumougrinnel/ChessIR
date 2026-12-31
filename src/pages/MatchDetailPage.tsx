@@ -415,6 +415,8 @@ function logLabel(l: MatchLog, who: (id: string | null) => string) {
       return l.comment?.startsWith('Résultat repris') ? 'Partie Chess.com associée à la déclaration' : 'Partie Chess.com liée par l’administrateur'
     case 'unlink_game':
       return 'Partie Chess.com déliée par l’administrateur'
+    case 'admin_postpone':
+      return 'Reporté au lendemain par l’organisateur'
   }
 }
 
