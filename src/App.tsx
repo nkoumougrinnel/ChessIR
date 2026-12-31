@@ -14,7 +14,8 @@ import EveningMatchesPage from './features/tonight/EveningList'
 import { ContestPage, DeclarePage } from './features/tonight/ResultForms'
 import MatchesPage from './pages/MatchesPage'
 import MatchDetailPage from './pages/MatchDetailPage'
-import StandingsPage from './pages/StandingsPage'
+import StandingsPage from './features/standings/StandingsPage'
+import PastStandingsPage from './features/standings/PastStandingsPage'
 import ProfilePage from './pages/ProfilePage'
 import EditProfilePage from './pages/EditProfilePage'
 import AwardsPage from './pages/AwardsPage'
@@ -126,6 +127,7 @@ export default function App() {
               <Route path="matchs/:id/contester" element={<ContestPage />} />
               <Route path="arene" element={<ArenaPage />} />
               <Route path="classement" element={<StandingsPage />} />
+              <Route path="classement/saison/:id" element={<PastStandingsPage />} />
               <Route path="profil" element={<ProfilePage />} />
               <Route path="profil/modifier" element={<EditProfilePage />} />
               <Route path="profil/recompenses" element={<AwardsPage />} />
