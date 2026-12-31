@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Organiser complet** : créer, préparer et lancer la saison, publier les Ombres, ouvrir les inscriptions, ton numéro WhatsApp, clôturer la semaine depuis Tirage, lier une partie Chess.com en arbitrage, corriger le nom d'un joueur ; plus de renvoi vers l'ancien espace.
 - **Organiser, décisions sur un joueur** : échanger un joueur dans le tirage avant de publier, suspendre (raison, masque perdu) et réintégrer, changer un pseudo Chess.com avec sa raison ; tout apparaît dans Décisions.
 - **Organiser, gérer** : écrans Joueurs, fiche d'un joueur, mot de passe provisoire, comptes à inscrire, Saison (avec la vérification des calculs et le lien du groupe), Décisions et Fonctions ; Cotisations dans l'app.
 - **Écrans joueur fidèles** : jetons dans l'en-tête, défi d'une Ombre haute, masque perdu ou gardé, hors tirage après le samedi 9, Moi avant le premier match, classement de la semaine, étapes de décembre dans Mes matchs, formes des distinctions, décision ouverte depuis les notifications, mot de passe oublié sans détour par e-mail.
