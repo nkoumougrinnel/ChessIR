@@ -18,6 +18,7 @@ export interface ScoringMatch {
   stage?: string | null
   round_id?: string
   tie_key?: string | null
+  leg?: number | null
 }
 
 /** Comme la vue SQL : ni duel pour un masque, ni barrage au classement général. */
@@ -25,8 +26,9 @@ const UNCOUNTED_STAGES = new Set(['duel', 'tiebreak'])
 const TEAM_STAGE = 'team'
 
 /**
- * Une rencontre d'équipes = deux parties contre le même adversaire. Au général, elle compte comme
- * un seul match : gagné par qui marque plus de 1 sur 2, nul à 1 – 1. Tant qu'une partie manque, rien.
+ * Un échiquier d'équipes = deux parties contre le même adversaire, plus une 3e à 1 – 1. Au général,
+ * il compte comme un seul match : gagné par qui marque plus de 1 sur 2, sinon par le gagnant de la 3e
+ * (nul si elle est nulle). Tant qu'il n'est pas décidé, rien.
  */
 export function collapseTeamTies(matches: ScoringMatch[]): ScoringMatch[] {
   const out: ScoringMatch[] = []
@@ -41,16 +43,21 @@ export function collapseTeamTies(matches: ScoringMatch[]): ScoringMatch[] {
     ties.set(key, [...(ties.get(key) ?? []), m])
   }
   for (const legs of ties.values()) {
-    const [first] = legs
-    const done = legs.length === 2 && legs.every((l) => l.status === 'validated' && l.result)
-    // Score du joueur qui a les Blancs à la 1re partie, sur les deux parties.
+    const ordered = [...legs].sort((x, y) => (x.leg ?? 1) - (y.leg ?? 1))
+    const [first, second, third] = ordered
+    // Points du joueur qui a les Blancs à la 1re partie.
     const a = first.white_id
-    const score = done ? legs.reduce((s, l) => s + (l.result === 'draw' ? 0.5 : (l.result === 'white_win') === (l.white_id === a) ? 1 : 0), 0) : 0
+    const pts = (l: ScoringMatch | undefined) =>
+      l && l.status === 'validated' && l.result ? (l.result === 'draw' ? 0.5 : (l.result === 'white_win') === (l.white_id === a) ? 1 : 0) : null
+    const p1 = pts(first)
+    const p2 = pts(second)
+    const two = p1 !== null && p2 !== null ? p1 + p2 : null
+    const decided = two === null ? null : two !== 1 ? (two > 1 ? 1 : 0) : pts(third)
     out.push({
       white_id: a,
       black_id: first.black_id,
-      status: done ? 'validated' : 'scheduled',
-      result: done ? (score > 1 ? 'white_win' : score < 1 ? 'black_win' : 'draw') : null,
+      status: decided === null ? 'scheduled' : 'validated',
+      result: decided === null ? null : decided === 1 ? 'white_win' : decided === 0 ? 'black_win' : 'draw',
     })
   }
   return out

@@ -6,7 +6,9 @@
 --   l'enregistre et crée les 5 soirs d'un seul geste (pas de pg_cron).
 -- - Chaque échiquier : deux parties (leg 1 et 2, couleurs inversées), reliées
 --   par tie_key. Au général, elles comptent comme UN match : 3 points à qui
---   domine (plus de 1 sur 2), 1 chacun à 1 – 1.
+--   domine (plus de 1 sur 2). À 1 – 1, une 3e partie (leg 3, Blancs au moins
+--   bien noté) décide : 3 points au gagnant, 1 chacun si elle est nulle.
+--   Pour l'équipe, chaque partie gagnée vaut 1 point, la 3e aussi.
 -- - Échiquier vide : le joueur seul reçoit 3 points (une exemption).
 --   Plusieurs exemptions par soir deviennent donc possibles.
 -- - Aucun duel pour un masque pendant la semaine des équipes.
@@ -16,6 +18,9 @@
 -- Une équipe peut dépasser 6 joueurs quand la saison grandit.
 alter table public.participants drop constraint if exists participants_team_rank_check;
 alter table public.participants add constraint participants_team_rank_check check (team_rank >= 1);
+
+alter table public.matches drop constraint matches_leg_check;
+alter table public.matches add constraint matches_leg_check check (leg in (1, 2, 3));
 
 alter table public.matches drop constraint matches_stage_check;
 alter table public.matches add constraint matches_stage_check
@@ -33,8 +38,9 @@ returns text language sql immutable set search_path = '' as $$
 $$;
 
 -- ---------------------------------------------------------------------
--- Le classement : une rencontre d'équipes (deux parties) compte une fois,
--- sur la 2de partie, quand les deux sont validées. Colonnes inchangées.
+-- Le classement : un échiquier d'équipes compte une fois. Sur la 2de partie
+-- s'il est décidé en deux parties, sur la 3e s'il a fallu la jouer.
+-- Colonnes inchangées.
 -- ---------------------------------------------------------------------
 create or replace view public.participant_games with (security_invoker = true) as
 SELECT m.id AS match_id,
@@ -55,8 +61,10 @@ SELECT m.id AS match_id,
         CASE
             WHEN m.stage = 'team' THEN
             CASE
-                WHEN m.leg = 2 AND tie.done = 2 THEN
-                CASE WHEN tie.score > 1 THEN 'W' WHEN tie.score = 1 THEN 'D' ELSE 'L' END
+                WHEN m.leg = 2 AND tie.done = 2 AND tie.score <> 1 THEN
+                CASE WHEN tie.score > 1 THEN 'W' ELSE 'L' END
+                WHEN m.leg = 3 AND tie.done = 2 AND tie.score = 1 AND tie.decider IS NOT NULL THEN
+                CASE WHEN tie.decider = 1 THEN 'W' WHEN tie.decider = 0.5 THEN 'D' ELSE 'L' END
                 ELSE NULL::text
             END
             WHEN m.status = 'validated'::text AND (m.stage IS NULL OR m.stage <> ALL (ARRAY['tiebreak'::text, 'duel'::text])) THEN
@@ -70,8 +78,10 @@ SELECT m.id AS match_id,
         CASE
             WHEN m.stage = 'team' THEN
             CASE
-                WHEN m.leg = 2 AND tie.done = 2 THEN
-                CASE WHEN tie.score > 1 THEN 3 WHEN tie.score = 1 THEN 1 ELSE 0 END
+                WHEN m.leg = 2 AND tie.done = 2 AND tie.score <> 1 THEN
+                CASE WHEN tie.score > 1 THEN 3 ELSE 0 END
+                WHEN m.leg = 3 AND tie.done = 2 AND tie.score = 1 AND tie.decider IS NOT NULL THEN
+                CASE WHEN tie.decider = 1 THEN 3 WHEN tie.decider = 0.5 THEN 1 ELSE 0 END
                 ELSE NULL::integer
             END
             WHEN m.status = 'validated'::text AND (m.stage IS NULL OR m.stage <> ALL (ARRAY['tiebreak'::text, 'duel'::text])) THEN
@@ -87,12 +97,16 @@ SELECT m.id AS match_id,
      JOIN rounds r ON r.id = m.round_id
      JOIN weeks w ON w.id = r.week_id
      CROSS JOIN LATERAL ( VALUES (m.white_id,m.black_id,'white'::text,m.white_rank_at_draw,m.black_rank_at_draw), (m.black_id,m.white_id,'black'::text,m.black_rank_at_draw,m.white_rank_at_draw)) s(participant_id, opponent_id, color, own_rank_at_draw, opponent_rank_at_draw)
-     -- Les deux parties de l'échiquier : combien sont validées, et le score du joueur sur 2.
+     -- Les parties de l'échiquier : combien des deux premières sont validées, le score du joueur
+     -- sur ces deux-là, et son score à la 3e (null tant qu'elle n'est pas validée).
      LEFT JOIN LATERAL (
-       SELECT count(*) FILTER (WHERE o.status = 'validated') AS done,
+       SELECT count(*) FILTER (WHERE o.leg IN (1, 2) AND o.status = 'validated') AS done,
               sum(CASE WHEN o.result = 'draw' THEN 0.5
                        WHEN (o.result = 'white_win') = (o.white_id = s.participant_id) THEN 1
-                       ELSE 0 END) FILTER (WHERE o.status = 'validated') AS score
+                       ELSE 0 END) FILTER (WHERE o.leg IN (1, 2) AND o.status = 'validated') AS score,
+              sum(CASE WHEN o.result = 'draw' THEN 0.5
+                       WHEN (o.result = 'white_win') = (o.white_id = s.participant_id) THEN 1
+                       ELSE 0 END) FILTER (WHERE o.leg = 3 AND o.status = 'validated') AS decider
        FROM matches o
        WHERE m.stage = 'team' AND o.stage = 'team' AND o.round_id = m.round_id AND o.tie_key = m.tie_key
      ) tie ON true;
@@ -271,3 +285,57 @@ end $$;
 
 create trigger tickets_not_in_team_week before insert on public.tickets
   for each row execute function public.no_ticket_in_team_week();
+
+-- ---------------------------------------------------------------------
+-- La 3e partie : créée dès que les deux premières sont validées à 1 – 1,
+-- retirée (si elle n'est pas jouée) quand une correction défait le 1 – 1.
+-- Les Blancs au moins bien noté ; à note égale, au joueur qui avait les
+-- Noirs à la 1re partie.
+-- ---------------------------------------------------------------------
+create or replace function public.team_decider()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  v_first public.matches;
+  v_done int;
+  v_score numeric;
+  v_white uuid;
+  v_black uuid;
+  v_profile uuid;
+begin
+  select * into v_first from public.matches
+  where round_id = new.round_id and tie_key = new.tie_key and leg = 1;
+  if not found then return null; end if;
+  -- Score du joueur qui avait les Blancs à la 1re partie, sur les deux premières.
+  select count(*) filter (where status = 'validated'),
+         sum(case when result = 'draw' then 0.5 when (result = 'white_win') = (white_id = v_first.white_id) then 1 else 0 end)
+           filter (where status = 'validated')
+    into v_done, v_score
+  from public.matches where round_id = new.round_id and tie_key = new.tie_key and leg in (1, 2);
+
+  if v_done = 2 and v_score = 1 then
+    if exists (select 1 from public.matches where round_id = new.round_id and tie_key = new.tie_key and leg = 3) then return null; end if;
+    if (select coalesce(rating, 0) from public.participants where id = v_first.white_id)
+       < (select coalesce(rating, 0) from public.participants where id = v_first.black_id) then
+      v_white := v_first.white_id; v_black := v_first.black_id;
+    else
+      v_white := v_first.black_id; v_black := v_first.white_id;
+    end if;
+    insert into public.matches (tournament_id, round_id, white_id, black_id, white_rank_at_draw, black_rank_at_draw, stage, leg, tie_key)
+    values (v_first.tournament_id, v_first.round_id, v_white, v_black,
+            (select rank from public.standings where participant_id = v_white),
+            (select rank from public.standings where participant_id = v_black),
+            'team', 3, v_first.tie_key);
+    for v_profile in select profile_id from public.participants where id in (v_white, v_black) loop
+      perform public.notify(v_profile, 'challenge', '1 – 1 : la 3e partie décide',
+        'Une dernière partie de blitz, tout de suite. Le moins bien noté a les Blancs.', '/');
+    end loop;
+  else
+    delete from public.matches
+    where round_id = new.round_id and tie_key = new.tie_key and leg = 3 and status = 'scheduled';
+  end if;
+  return null;
+end $$;
+
+create trigger matches_team_decider after update of status, result on public.matches
+  for each row when (new.stage = 'team' and new.leg in (1, 2))
+  execute function public.team_decider();

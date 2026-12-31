@@ -66,27 +66,38 @@ describe('programme', () => {
 })
 
 describe('score', () => {
+  const L = (result: 'white_win' | 'black_win' | 'draw' | null, homeWhite: boolean) => ({ result, homeWhite })
+
   it('compte les deux parties, couleurs inversées', () => {
-    // Échiquier 1 : l'équipe à domicile a les Blancs, puis les Noirs.
-    expect(boardScore(1, ['white_win', 'black_win'])).toEqual({ home: 2, away: 0 })
-    expect(boardScore(1, ['white_win', 'white_win'])).toEqual({ home: 1, away: 1 })
-    // Échiquier 2 : l'équipe à domicile commence avec les Noirs.
-    expect(boardScore(2, ['black_win', 'draw'])).toEqual({ home: 1.5, away: 0.5 })
-    expect(boardScore(1, ['draw', null])).toBeNull()
+    expect(boardScore([L('white_win', true), L('black_win', false), null])).toEqual({ home: 2, away: 0 })
+    expect(boardScore([L('black_win', false), L('draw', true), null])).toEqual({ home: 1.5, away: 0.5 })
+    expect(boardScore([L('draw', true), null, null])).toBeNull()
   })
 
-  it('3 points au général pour qui domine, 1 chacun à égalité', () => {
-    expect(generalPoints(2)).toBe(3)
-    expect(generalPoints(1.5)).toBe(3)
-    expect(generalPoints(1)).toBe(1)
-    expect(generalPoints(0.5)).toBe(0)
+  it('à 1 – 1, la 3e partie décide ; chaque partie gagnée vaut 1', () => {
+    const oneAll = [L('white_win', true), L('white_win', false)] as const
+    expect(boardScore([...oneAll, null])).toBeNull()
+    expect(boardScore([...oneAll, L(null, true)])).toBeNull()
+    // Le moins bien noté (ici l'équipe à l'extérieur) a les Blancs et gagne.
+    expect(boardScore([...oneAll, L('white_win', false)])).toEqual({ home: 1, away: 2 })
+    expect(boardScore([L('draw', true), L('draw', false), L('draw', true)])).toEqual({ home: 1.5, away: 1.5 })
   })
 
-  it('un échiquier vide compte 1 – 1, la rencontre attend les parties en cours', () => {
+  it('3 points au général pour qui gagne l’échiquier, 1 chacun si la 3e est nulle', () => {
+    expect(generalPoints(2, null)).toBe(3)
+    expect(generalPoints(1.5, null)).toBe(3)
+    expect(generalPoints(0.5, null)).toBe(0)
+    expect(generalPoints(1, null)).toBeNull()
+    expect(generalPoints(1, 1)).toBe(3)
+    expect(generalPoints(1, 0.5)).toBe(1)
+    expect(generalPoints(1, 0)).toBe(0)
+  })
+
+  it('un échiquier vide compte 1 – 1, la rencontre attend les échiquiers pas décidés', () => {
     const s = meetingScore([
-      { board: 1, home: 'A', away: 'B', legs: ['white_win', 'black_win'] },
-      { board: 2, home: 'C', away: null, legs: [null, null] },
-      { board: 3, home: 'D', away: 'E', legs: ['draw', null] },
+      { board: 1, home: 'A', away: 'B', legs: [L('white_win', true), L('black_win', false), null] },
+      { board: 2, home: 'C', away: null, legs: [null, null, null] },
+      { board: 3, home: 'D', away: 'E', legs: [L('draw', true), null, null] },
     ])
     expect(s).toEqual({ home: 3, away: 1, finished: false })
   })
@@ -126,7 +137,7 @@ describe('noms et clés', () => {
 
 describe('buildMeetings', () => {
   const rounds = [{ id: 'R1', number: 1, play_date: '2027-01-17' }]
-  const leg = (id: string, white: string, black: string, n: 1 | 2, key: string, result: 'white_win' | 'draw' | null) => ({
+  const leg = (id: string, white: string, black: string, n: 1 | 2 | 3, key: string, result: 'white_win' | 'draw' | null) => ({
     id, round_id: 'R1', white_id: white, black_id: black, status: result ? 'validated' : 'scheduled', result, leg: n, tie_key: key,
   })
   const seats: Record<string, { team: number; board: number }> = { X: { team: 6, board: 2 } }
@@ -134,16 +145,20 @@ describe('buildMeetings', () => {
   it('reconstruit les échiquiers, les vides et le score', () => {
     const meetings = buildMeetings(
       rounds,
-      [leg('a', 'A', 'B', 1, 'n1-1v6-b1', 'white_win'), leg('b', 'B', 'A', 2, 'n1-1v6-b1', 'draw')],
+      [leg('a', 'A', 'B', 1, 'n1-1v6-b1', 'white_win'), leg('b', 'B', 'A', 2, 'n1-1v6-b1', 'white_win'), leg('c', 'B', 'A', 3, 'n1-1v6-b1', 'draw')],
       [{ round_id: 'R1', participant_id: 'X' }],
       (id) => seats[id] ?? null,
     )
     expect(meetings).toHaveLength(1)
     const [m] = meetings
     expect([m.home, m.away]).toEqual([1, 6])
-    expect(m.boards[0]).toMatchObject({ board: 1, home: 'A', away: 'B', legs: ['white_win', 'draw'], legIds: ['a', 'b'] })
+    expect(m.boards[0]).toMatchObject({
+      board: 1, home: 'A', away: 'B', legIds: ['a', 'b', 'c'],
+      legs: [{ result: 'white_win', homeWhite: true }, { result: 'white_win', homeWhite: false }, { result: 'draw', homeWhite: false }],
+    })
     expect(m.boards[1]).toMatchObject({ board: 2, home: null, away: 'X' })
-    expect(m.score).toEqual({ home: 2.5, away: 1.5, finished: true })
+    // 1 – 1 puis 3e nulle : 1,5 – 1,5 sur l'échiquier, plus 1 – 1 pour l'échiquier vide.
+    expect(m.score).toEqual({ home: 2.5, away: 2.5, finished: true })
   })
 })
 

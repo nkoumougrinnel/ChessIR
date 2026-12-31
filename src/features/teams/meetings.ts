@@ -1,10 +1,10 @@
 /**
  * Les rencontres de la semaine des équipes, reconstruites à partir des matchs publiés
- * (deux parties par échiquier, reliées par tie_key) et des échiquiers vides (exemptions).
+ * (deux parties par échiquier, plus une 3e à 1 – 1, reliées par tie_key) et des échiquiers vides (exemptions).
  * Fonction pure, testée dans tests/teams.test.ts.
  */
 import type { MatchResult } from '../../lib/scoring'
-import { SCHEDULE, meetingScore, parseTieKey, type MeetingBoard, type MeetingScore } from './rules'
+import { SCHEDULE, homeWhiteInFirstLeg, meetingScore, parseTieKey, type MeetingBoard, type MeetingScore } from './rules'
 
 export interface TeamLeg {
   id: string
@@ -22,7 +22,7 @@ export interface Meeting {
   date: string
   home: number
   away: number
-  boards: Array<MeetingBoard & { legIds: [string | null, string | null] }>
+  boards: Array<MeetingBoard & { legIds: [string | null, string | null, string | null] }>
   score: MeetingScore
 }
 
@@ -42,22 +42,24 @@ export function buildMeetings(
     for (const [home, away] of pairs) {
       const boards = new Map<number, Meeting['boards'][number]>()
       const slot = (board: number) => {
-        if (!boards.has(board)) boards.set(board, { board, home: null, away: null, legs: [null, null], legIds: [null, null] })
+        if (!boards.has(board)) boards.set(board, { board, home: null, away: null, legs: [null, null, null], legIds: [null, null, null] })
         return boards.get(board)!
       }
-      for (const l of legs) {
-        const key = l.round_id === round.id && l.tie_key ? parseTieKey(l.tie_key) : null
-        if (!key || key.home !== home || key.away !== away) continue
-        const b = slot(key.board)
-        const i = l.leg === 2 ? 1 : 0
-        b.legs[i] = l.status === 'validated' ? l.result : null
-        b.legIds[i] = l.id
-        // À la 1re partie, l'équipe à domicile a les Blancs aux échiquiers impairs.
-        if (i === 0) {
-          const homeWhite = key.board % 2 === 1
+      const mine = legs
+        .map((l) => ({ l, key: l.round_id === round.id && l.tie_key ? parseTieKey(l.tie_key) : null }))
+        .filter((x) => x.key && x.key.home === home && x.key.away === away)
+        .sort((x, y) => (x.l.leg ?? 1) - (y.l.leg ?? 1))
+      for (const { l, key } of mine) {
+        const b = slot(key!.board)
+        // La 1re partie fixe qui joue pour qui : l'équipe à domicile a les Blancs aux échiquiers impairs.
+        if (l.leg === 1) {
+          const homeWhite = homeWhiteInFirstLeg(key!.board)
           b.home = homeWhite ? l.white_id : l.black_id
           b.away = homeWhite ? l.black_id : l.white_id
         }
+        const i = Math.min(Math.max((l.leg ?? 1) - 1, 0), 2)
+        b.legs[i] = { result: l.status === 'validated' ? l.result : null, homeWhite: l.white_id === b.home }
+        b.legIds[i] = l.id
       }
       for (const bye of byes) {
         if (bye.round_id !== round.id) continue

@@ -25,7 +25,7 @@ export const SCHEDULE: ReadonlyArray<ReadonlyArray<readonly [number, number]>> =
 
 /** Points de partie d'un échiquier vide : 1 – 1 (le joueur seul reçoit en plus 3 points au général). */
 export const EMPTY_BOARD_POINTS = 1
-/** Points au général pour celui qui domine ses deux parties, et pour chacun à égalité. */
+/** Points au général : à qui gagne l'échiquier (en deux parties ou à la 3e), et à chacun si la 3e est nulle. */
 export const TIE_WIN_POINTS = 3
 export const TIE_DRAW_POINTS = 1
 
@@ -63,33 +63,53 @@ export function formTeams(shadowAt: (place: number) => TeamCandidate | null, awa
   return teams.map((t) => ({ number: t.number, members: [...t.players].sort(byStrength).map((p) => p.participantId) }))
 }
 
-/** Au 1er soir, l'équipe citée en premier a les Blancs aux échiquiers impairs ; la seconde partie inverse les couleurs. */
+/** Aux échiquiers impairs, l'équipe citée en premier a les Blancs à la 1re partie ; la 2de inverse les couleurs. */
 export const homeWhiteInFirstLeg = (board: number) => board % 2 === 1
 
-/** Points d'une partie pour les Blancs : 1, ½ ou 0. */
-const whiteScore = (r: MatchResult) => (r === 'white_win' ? 1 : r === 'draw' ? 0.5 : 0)
-
-/**
- * Un échiquier : les deux parties, la 1re puis la 2de. Score de l'équipe à domicile et de l'autre,
- * ou null tant qu'une partie n'est pas jouée et validée.
- */
-export function boardScore(board: number, legs: [MatchResult | null, MatchResult | null]): { home: number; away: number } | null {
-  const [first, second] = legs
-  if (!first || !second) return null
-  const homeWhite = homeWhiteInFirstLeg(board)
-  const home = (homeWhite ? whiteScore(first) : 1 - whiteScore(first)) + (homeWhite ? 1 - whiteScore(second) : whiteScore(second))
-  return { home, away: 2 - home }
+/** Une partie d'un échiquier : son résultat (null tant qu'elle n'est pas validée), et la couleur de l'équipe à domicile. */
+export interface BoardLeg {
+  result: MatchResult | null
+  homeWhite: boolean
 }
 
-/** Points au général pour un joueur qui a marqué `score` sur 2 : 3 s'il domine, 1 à égalité, 0 sinon. */
-export const generalPoints = (score: number) => (score > 1 ? TIE_WIN_POINTS : score === 1 ? TIE_DRAW_POINTS : 0)
+/** Points d'une partie pour l'équipe à domicile : 1, ½ ou 0. */
+const homePoints = (l: BoardLeg & { result: MatchResult }) => {
+  const white = l.result === 'white_win' ? 1 : l.result === 'draw' ? 0.5 : 0
+  return l.homeWhite ? white : 1 - white
+}
+const played = (l: BoardLeg | null): l is BoardLeg & { result: MatchResult } => !!l?.result
+
+/**
+ * Un échiquier : les deux parties, puis la 3e si elles finissent à 1 – 1 (null si elle n'existe pas).
+ * Score de chaque équipe (chaque partie gagnée vaut 1, la 3e aussi), ou null tant que l'échiquier n'est pas décidé.
+ */
+export function boardScore(legs: [BoardLeg | null, BoardLeg | null, BoardLeg | null]): { home: number; away: number } | null {
+  const [first, second, third] = legs
+  if (!played(first) || !played(second)) return null
+  const two = homePoints(first) + homePoints(second)
+  if (two !== 1) return { home: two, away: 2 - two }
+  if (!played(third)) return null
+  const last = homePoints(third)
+  return { home: 1 + last, away: 2 - last }
+}
+
+/**
+ * Points au général pour un joueur : 3 s'il domine les deux parties, sinon (1 – 1) selon la 3e :
+ * 3 s'il la gagne, 1 si elle est nulle, 0 s'il la perd ; null tant qu'elle n'est pas jouée.
+ */
+export function generalPoints(two: number, third: number | null): number | null {
+  if (two !== 1) return two > 1 ? TIE_WIN_POINTS : 0
+  if (third === null) return null
+  return third === 1 ? TIE_WIN_POINTS : third === 0.5 ? TIE_DRAW_POINTS : 0
+}
 
 export interface MeetingBoard {
   board: number
   /** null : pas de joueur à cet échiquier dans cette équipe. */
   home: string | null
   away: string | null
-  legs: [MatchResult | null, MatchResult | null]
+  /** La 1re partie, la 2de, la 3e (null si elle n'existe pas). */
+  legs: [BoardLeg | null, BoardLeg | null, BoardLeg | null]
 }
 
 export interface MeetingScore {
@@ -99,7 +119,7 @@ export interface MeetingScore {
   finished: boolean
 }
 
-/** Score d'une rencontre : échiquiers joués, plus 1 – 1 pour chaque échiquier vide. */
+/** Score d'une rencontre : échiquiers décidés, plus 1 – 1 pour chaque échiquier vide. */
 export function meetingScore(boards: MeetingBoard[]): MeetingScore {
   let home = 0
   let away = 0
@@ -110,7 +130,7 @@ export function meetingScore(boards: MeetingBoard[]): MeetingScore {
       away += EMPTY_BOARD_POINTS
       continue
     }
-    const s = boardScore(b.board, b.legs)
+    const s = boardScore(b.legs)
     if (!s) {
       finished = false
       continue

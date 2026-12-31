@@ -24,7 +24,8 @@ function nightOf(dates: string[], today: string): string | null {
 /** Ce qu'il faut savoir d'une rencontre, en une ligne : échiquiers vides, parties à jouer. */
 function meetingLine(m: Meeting): string {
   const empty = m.boards.filter((b) => !b.home || !b.away)
-  const left = m.boards.reduce((s, b) => s + (b.home && b.away ? b.legs.filter((l) => l === null).length : 0), 0)
+  // Parties créées pas encore validées (la 3e n'existe que si l'échiquier est à 1 – 1).
+  const left = m.boards.reduce((s, b) => s + b.legIds.filter((id, i) => id !== null && !b.legs[i]?.result).length, 0)
   const emptyText = empty.length === 1 ? `${empty[0].board}e échiquier vide, 1 – 1` : empty.length > 1 ? `${empty.length} échiquiers vides` : ''
   const leftText = left === 0 ? 'Terminée' : `${left} partie${left > 1 ? 's' : ''} à jouer`
   return emptyText ? `${emptyText}. ${leftText}` : leftText

@@ -86,6 +86,29 @@ describe('publier la semaine des équipes', () => {
     expect(st!.find((r) => r.participant_id === part[5])).toMatchObject({ points: 0, played: 1 })
   })
 
+  it('à 1 – 1, crée la 3e partie (Blancs au moins bien noté), qui décide', async () => {
+    const key = 'n1-2v5-b1' // Ombre 2 (1480) contre Ombre 5 (1420)
+    const legs = (await service.from('matches').select('id, leg, white_id').eq('tie_key', key).order('leg')).data!
+    const now = new Date().toISOString()
+    await service.from('matches').update({ status: 'validated', result: 'white_win', validated_at: now }).eq('id', legs[0].id)
+    await service.from('matches').update({ status: 'validated', result: 'white_win', validated_at: now }).eq('id', legs[1].id)
+    let third = (await service.from('matches').select('id, white_id, black_id, status').eq('tie_key', key).eq('leg', 3)).data!
+    expect(third).toHaveLength(1)
+    expect(third[0].white_id).toBe(part[4])
+    // Une correction qui défait le 1 – 1 retire la 3e partie pas jouée.
+    await service.from('matches').update({ status: 'scheduled', result: null, validated_at: null }).eq('id', legs[1].id)
+    expect((await service.from('matches').select('id').eq('tie_key', key).eq('leg', 3)).data).toHaveLength(0)
+    await service.from('matches').update({ status: 'validated', result: 'white_win', validated_at: now }).eq('id', legs[1].id)
+    third = (await service.from('matches').select('id, white_id, black_id, status').eq('tie_key', key).eq('leg', 3)).data!
+    let st = (await service.from('standings').select('participant_id, points, played').in('participant_id', [part[1], part[4]])).data!
+    expect(st.every((r) => r.played === 0)).toBe(true)
+    // L'Ombre 5 gagne la 3e avec les Blancs : 3 points pour elle, 0 pour l'Ombre 2.
+    await service.from('matches').update({ status: 'validated', result: 'white_win', validated_at: now }).eq('id', third[0].id)
+    st = (await service.from('standings').select('participant_id, points, played, wins').in('participant_id', [part[1], part[4]])).data!
+    expect(st.find((r) => r.participant_id === part[4])).toMatchObject({ points: 3, played: 1, wins: 1 })
+    expect(st.find((r) => r.participant_id === part[1])).toMatchObject({ points: 0, played: 1 })
+  })
+
   it('refuse un ticket de duel pendant la semaine', async () => {
     const { error } = await service.from('tickets').insert({
       tournament_id: t, play_date: '2027-01-20', kind: 'inter_low', profile_id: players[10].id, wins: 2, played: 2, choose_until: '2027-01-20T11:00:00Z',

@@ -80,20 +80,24 @@ describe('classement', () => {
 })
 
 describe('rencontres d’équipes et duels', () => {
-  const leg = (white: string, black: string, result: 'white_win' | 'black_win' | 'draw' | null) => ({
-    white_id: white, black_id: black, status: result ? ('validated' as const) : ('scheduled' as const), result, stage: 'team', round_id: 'R', tie_key: 'b1',
+  const leg = (white: string, black: string, result: 'white_win' | 'black_win' | 'draw' | null, n = 1) => ({
+    white_id: white, black_id: black, status: result ? ('validated' as const) : ('scheduled' as const), result, stage: 'team', round_id: 'R', tie_key: 'b1', leg: n,
   })
 
   it('deux parties comptent comme un match : 3 points à qui domine', () => {
-    const rows = computeStandings([{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }], [leg('A', 'B', 'white_win'), leg('B', 'A', 'draw')])
+    const rows = computeStandings([{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }], [leg('A', 'B', 'white_win'), leg('B', 'A', 'draw', 2)])
     expect(rows.find((r) => r.participant_id === 'A')).toMatchObject({ played: 1, wins: 1, points: 3 })
     expect(rows.find((r) => r.participant_id === 'B')).toMatchObject({ played: 1, losses: 1, points: 0 })
   })
 
-  it('1 – 1 : un point chacun ; une partie manquante : rien', () => {
-    const tie = computeStandings([{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }], [leg('A', 'B', 'white_win'), leg('B', 'A', 'white_win')])
-    expect(tie.map((r) => r.points)).toEqual([1, 1])
-    expect(collapseTeamTies([leg('A', 'B', 'white_win'), leg('B', 'A', null)])[0].status).toBe('scheduled')
+  it('1 – 1 : la 3e décide (nulle : un point chacun) ; tant qu’elle manque, rien', () => {
+    const P = [{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }]
+    const oneAll = [leg('A', 'B', 'white_win'), leg('B', 'A', 'white_win', 2)]
+    expect(collapseTeamTies(oneAll)[0].status).toBe('scheduled')
+    expect(computeStandings(P, [...oneAll, leg('B', 'A', 'draw', 3)]).map((r) => r.points)).toEqual([1, 1])
+    const third = computeStandings(P, [...oneAll, leg('B', 'A', 'white_win', 3)])
+    expect(third.find((r) => r.participant_id === 'B')).toMatchObject({ points: 3, wins: 1, played: 1 })
+    expect(collapseTeamTies([leg('A', 'B', 'white_win'), leg('B', 'A', null, 2)])[0].status).toBe('scheduled')
   })
 
   it('un duel pour un masque ne compte pas', () => {
