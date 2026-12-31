@@ -38,6 +38,7 @@ const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const OrganizerPage = lazy(() => import('./features/organizer/OrganizerPage'))
 const SendTicketsPage = lazy(() => import('./features/tickets/SendTicketsPage'))
 const TicketPage = lazy(() => import('./features/tickets/TicketPage'))
+const TokensPage = lazy(() => import('./features/tokens/TokensPage'))
 const OrganizerMatchesPage = lazy(() => import('./features/organizer/MatchesPage'))
 const ArbitragePage = lazy(() => import('./features/organizer/ArbitragePage'))
 const DrawPage = lazy(() => import('./features/organizer/DrawPage'))
@@ -161,6 +162,7 @@ export default function App() {
               <Route path="ombres" element={<ShadowsPage />} />
               <Route path="ombres/:place" element={<ShadowPage />} />
               <Route path="ticket" element={<Suspense fallback={<PageLoader />}><TicketPage /></Suspense>} />
+              <Route path="jetons" element={<Suspense fallback={<PageLoader />}><TokensPage /></Suspense>} />
               <Route path="organiser" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerPage /></Suspense></RequireAdmin>} />
               <Route path="organiser/tickets" element={<RequireAdmin><Suspense fallback={<PageLoader />}><SendTicketsPage /></Suspense></RequireAdmin>} />
               <Route path="organiser/matchs" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerMatchesPage /></Suspense></RequireAdmin>} />
