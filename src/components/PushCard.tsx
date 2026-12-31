@@ -50,7 +50,7 @@ export function PushCard({ placement }: { placement: 'home' | 'settings' }) {
                 : status === 'denied'
                   ? 'Bloquées dans les réglages du téléphone.'
                   : status === 'ios-install'
-                    ? "Installez d'abord l'app sur l'écran d'accueil."
+                    ? "Installe d'abord l'app sur l'écran d'accueil."
                     : 'Désactivées.'}
             </p>
           </div>
@@ -84,9 +84,9 @@ export function PushCard({ placement }: { placement: 'home' | 'settings' }) {
           <BellRing size={22} />
         </span>
         <div>
-          <p className="font-display text-[17px] font-semibold">Ne ratez aucun défi</p>
+          <p className="font-display text-[17px] font-semibold">Ne rate aucun défi</p>
           <p className="mt-0.5 text-[13px] text-muted">
-            Soyez prévenu sur votre téléphone, même app fermée, quand on vous défie ou qu'un match passe en direct.
+            Sois prévenu sur ton téléphone, même app fermée, quand on te défie ou qu'un match passe en direct.
           </p>
         </div>
       </div>
@@ -110,8 +110,8 @@ function DeniedHelp() {
         <p className="mt-1">Réglages de l'iPhone › Notifications › Chess IR › Autoriser les notifications.</p>
       ) : (
         <p className="mt-1">
-          Touchez l'icône à gauche de l'adresse (ou les ⋮ de l'app) › Paramètres du site › Notifications › Autoriser, puis
-          revenez ici.
+          Touche l'icône à gauche de l'adresse (ou les ⋮ de l'app) › Paramètres du site › Notifications › Autoriser, puis
+          reviens ici.
         </p>
       )}
     </div>
@@ -121,8 +121,8 @@ function DeniedHelp() {
 function IosHelp() {
   return (
     <p className="mt-3 flex flex-wrap items-center gap-1 rounded-xl bg-white/[0.04] px-3 py-2.5 text-[13px] text-muted">
-      Sur iPhone, les notifications ne marchent que depuis l'app installée : touchez <Share size={14} className="inline text-ink" />{' '}
-      puis « Sur l'écran d'accueil » <SquarePlus size={14} className="inline text-ink" />, et ouvrez Chess IR depuis l'icône.
+      Sur iPhone, les notifications ne marchent que depuis l'app installée : touche <Share size={14} className="inline text-ink" />{' '}
+      puis « Sur l'écran d'accueil » <SquarePlus size={14} className="inline text-ink" />, et ouvre Chess IR depuis l'icône.
     </p>
   )
 }
