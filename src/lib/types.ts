@@ -104,7 +104,7 @@ export interface Match {
   chesscom_checked_at: string | null
   /** Tournois de Noël : compétition, étape, manche et confrontation. */
   event: 'kings' | 'princes' | 'challengers' | 'clash' | 'survival' | null
-  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage' | null
+  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage' | 'duel' | null
   leg: number | null
   tie_key: string | null
 }
@@ -145,6 +145,8 @@ export interface ParticipantGame {
   opponent_rank_at_draw: number | null
   outcome: 'W' | 'D' | 'L' | null
   points: number | null
+  /** 'duel' pour un duel pour un masque : ni outcome ni points (ils ne comptent pas). */
+  stage: Match['stage']
 }
 
 export interface StandingRow {

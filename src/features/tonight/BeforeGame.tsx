@@ -12,6 +12,8 @@ import { Band, CantPlayLink, ChessComButton, COLOR_LABEL, Kicker, LinkPair, Oppo
 import { Countdown } from './Countdown'
 import { ShadowMask } from '../shadows/ShadowMask'
 import { useShadows } from '../shadows/useShadows'
+import { placeLabel } from '../shadows/rules'
+import { duelStake, isDuel } from '../tickets/duel'
 import { EveningCount, LiveNow } from './EveningList'
 import { useOpponentPhone } from './useOpponentPhone'
 import type { TonightMatch } from './useTonight'
@@ -27,7 +29,9 @@ const minSec = (ms: number) => {
 
 /** Journée, 22 h, et après 22 h 45. */
 export function GameDay({ tm, phase, minutes }: { tm: TonightMatch; phase: 'day' | 'hour' | 'late'; minutes: number }) {
-  const { nameOf } = useChampionship()
+  const { nameOf, profileOf } = useChampionship()
+  const { rows } = useShadows()
+  const stake = isDuel(tm.match) ? duelStake(tm.match, (pid) => rows.find((r) => r.profile_id === profileOf(pid)?.id)?.place ?? null) : null
   const phone = useOpponentPhone(tm.match.id)
   const name = nameOf(tm.opponentId)
   if (phase !== 'day') {
@@ -54,7 +58,7 @@ export function GameDay({ tm, phase, minutes }: { tm: TonightMatch; phase: 'day'
     <>
       <div className="-mx-4 bg-night-800 px-5 pt-2 pb-0">
         <p className="font-display text-[clamp(88px,30vw,150px)] leading-[.85] font-extrabold tracking-[-6px]">22 h</p>
-        <Sub>Ou plus tôt, si vous êtes prêts</Sub>
+        <Sub>{stake !== null ? `Duel pour la ${placeLabel(stake)} place` : 'Ou plus tôt, si vous êtes prêts'}</Sub>
         <Hero crop className="mt-2 -mx-5 h-52" />
       </div>
       <div className="pt-6">

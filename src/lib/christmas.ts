@@ -342,8 +342,9 @@ export function groupCup(seeds: string[], matches: XMatch[], event: GroupEvent):
 }
 
 /** Libellé lisible d'un match de Noël (cartes, notifications). */
-export function stageLabel(m: Pick<XMatch, 'event' | 'stage' | 'leg'>): string | null {
-  if (!m.event || !m.stage) return null
+export function stageLabel(m: Pick<XMatch, 'event' | 'leg'> & { stage: XMatch['stage'] | 'duel' }): string | null {
+  // Le duel pour un masque (janvier) n'a pas de libellé de Noël.
+  if (!m.event || !m.stage || m.stage === 'duel') return null
   const crownStage = m.stage === 'ticket' || m.stage === 'challenge' || m.stage === 'revenge'
   if (m.event === 'survival') return 'La Survie'
   const ev = m.event === 'clash' ? 'Choc des Couronnes' : crownStage ? EVENT_NAME[m.event].crown : EVENT_NAME[m.event].cup

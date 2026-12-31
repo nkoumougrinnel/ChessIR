@@ -11,7 +11,13 @@ const SATURDAY = 6
 const NOON = 12 * 60
 
 export function NightDuels({ duels, date, today }: { duels: NightDuel[]; date: string; today: string }) {
-  const { profiles } = useChampionship()
+  const { profiles, matches, roundById, participants } = useChampionship()
+  /** La fiche du duel (le match), ou la fiche de l'Ombre si le match n'est pas encore chargé. */
+  const linkOf = (d: NightDuel) => {
+    const target = participants.find((p) => p.profile_id === d.target)?.id
+    const m = matches.find((x) => x.stage === 'duel' && x.black_id === target && roundById.get(x.round_id)?.play_date === date)
+    return m ? `/matchs/${m.id}` : `/ombres/${d.target_place}`
+  }
   const nameOf = (id: string) => profiles.get(id)?.display_name ?? 'Joueur'
   const saturday = new Date(`${date}T12:00:00Z`).getUTCDay() === SATURDAY
   const beforeNoon = date > today || eveningClock(new Date()).minutes < NOON
@@ -24,7 +30,7 @@ export function NightDuels({ duels, date, today }: { duels: NightDuel[]; date: s
       <ul className="mt-3 divide-y divide-line border-y border-line">
         {duels.map((d) => (
           <li key={d.target_place}>
-            <Link to={`/ombres/${d.target_place}`} className="flex min-h-[64px] items-center gap-3 py-3">
+            <Link to={linkOf(d)} className="flex min-h-[64px] items-center gap-3 py-3">
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[17px] font-semibold">
                   {nameOf(d.attacker)} <span className="font-normal text-muted">défie</span> {nameOf(d.target)}

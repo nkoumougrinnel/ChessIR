@@ -9,6 +9,7 @@ import type { ParticipantGame } from '../../lib/types'
 import { TIMEZONE, eveningClock } from '../tonight/clock'
 import { capitalize, seasonMonth, useSeasons } from '../standings/seasons'
 import { useMyGames } from './myGames'
+import { outcomeFor } from '../../lib/format'
 
 const DAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, day: 'numeric', month: 'long' })
 const WEEKDAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric' })
@@ -23,8 +24,12 @@ const PILL: Record<string, [string, string]> = {
   disputed: ['Contesté', 'border-2 border-loss/60 text-loss'],
 }
 
+const DUEL_OUTCOME = { win: 'W', draw: 'D', loss: 'L' } as const
+
 function pillOf(g: ParticipantGame) {
   if (g.status === 'validated' && g.outcome) return PILL[g.outcome]
+  // Un duel ne compte pas au classement : la vue ne donne pas son résultat, on le retrouve ici.
+  if (g.status === 'validated' && g.result && g.stage === 'duel') return PILL[DUEL_OUTCOME[outcomeFor(g.result, g.color)]]
   if (g.status === 'scheduled') return PILL.unplayed
   return PILL[g.status] ?? PILL.pending
 }

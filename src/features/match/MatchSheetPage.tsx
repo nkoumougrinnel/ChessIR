@@ -18,6 +18,8 @@ import { OutlineLink } from '../tonight/parts'
 import { bigScore } from './rules'
 import { CompareRow, Form, SheetHeader } from './SheetParts'
 import { useSheetData } from './useSheetData'
+import { placeLabel } from '../shadows/rules'
+import { duelStake, isDuel } from '../tickets/duel'
 
 const DAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric', month: 'long' })
 const SHORT = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric' })
@@ -75,16 +77,17 @@ function Sheet() {
 
   let title: React.ReactNode
   let sub: string | null = null
+  const stake = isDuel(match) ? duelStake(match, data.placeOf) : null
   if (match.status === 'validated' && match.result) {
     const winner = match.result === 'draw' ? null : nameOf(match.result === 'white_win' ? match.white_id : match.black_id)
     title = winner ? `${winner} a gagné` : 'Partie nulle'
-    sub = `${capitalize(DAY.format(noon(round.play_date)))}, classement général`
+    sub = `${capitalize(DAY.format(noon(round.play_date)))}, ${stake !== null ? `duel pour la ${placeLabel(stake)} place` : 'classement général'}`
   } else if (match.status === 'unplayed') {
     title = 'Non joué'
-    sub = `${capitalize(DAY.format(noon(round.play_date)))}, aucun point`
+    sub = stake !== null ? 'Duel non joué : l’Ombre garde son masque' : `${capitalize(DAY.format(noon(round.play_date)))}, aucun point`
   } else if (match.status === 'pending') {
     title = 'Résultat à confirmer'
-    sub = 'Les points arrivent quand l’adversaire a confirmé.'
+    sub = stake !== null ? 'Le résultat compte quand l’adversaire a confirmé.' : 'Les points arrivent quand l’adversaire a confirmé.'
   } else if (match.status === 'disputed') {
     title = 'Résultat contesté'
     sub = 'L’organisateur regarde la partie et décide.'
@@ -95,6 +98,7 @@ function Sheet() {
     const today = round.play_date === clock.date
     title = today ? 'Ce soir, 22 h' : `${capitalize(SHORT.format(noon(round.play_date)))}, 22 h`
     if (today && clock.minutes < GAME_START) sub = `Commence dans ${inHours(GAME_START - clock.minutes)}`
+    if (stake !== null) sub = `Duel pour la ${placeLabel(stake)} place${sub ? `. ${sub}` : ''}`
   }
   const score = match.status === 'validated' && match.result ? bigScore(match.result) : null
   const winnerLeft = match.result === 'white_win'
