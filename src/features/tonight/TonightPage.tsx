@@ -34,6 +34,8 @@ import { TeamTonight } from '../teams/TeamTonight'
 import { useElection } from '../election/useElection'
 import { ElectionTonight, electionMoment } from '../election/ElectionTonight'
 import { useTitleNight } from '../titles/useTitleNight'
+import { useKing } from '../king/useKing'
+import { KingTonight, kingMoment } from '../king/KingTonight'
 import { TitleChoiceCard, TitleTonight, titleMoment } from '../titles/TitleTonight'
 
 function Screen() {
@@ -114,6 +116,7 @@ export default function TonightPage() {
   const fee = useMyFee()
   const election = useElection()
   const titleNight = useTitleNight()
+  const king = useKing()
 
   if (loading) return <PageLoader />
   if (season.loading || season.error || season.step !== 'none') return <SeasonFlow season={season} />
@@ -131,6 +134,10 @@ export default function TonightPage() {
         <BetweenSeasons />
       </>
     )
+
+  // Fin de saison : les combats du Roi (29–31).
+  const kMoment = kingMoment(king, state)
+  if (kMoment) return <KingTonight k={king} moment={kMoment} />
 
   // Fin de saison : les duels des élus (dimanche) et des titres (mercredi).
   const tMoment = me ? titleMoment(titleNight, state, tonight) : null
