@@ -127,8 +127,8 @@ export function ChallengeStatus({ match, className }: { match: Match; className?
     state === 'live'
       ? `En direct ${liveSince(challenge, now)}`
       : mine
-        ? `Défi envoyé : votre adversaire a ${countdown(remaining)} pour répondre`
-        : `${nameOf(challenge.challenger_id)} vous défie : répondez dans ${countdown(remaining)}`
+        ? `Défi envoyé : ton adversaire a ${countdown(remaining)} pour répondre`
+        : `${nameOf(challenge.challenger_id)} te défie : réponds dans ${countdown(remaining)}`
 
   return (
     <div
@@ -163,7 +163,7 @@ export function LiveDot({ className }: { className?: string }) {
 }
 
 /**
- * Bandeau global « X vous défie » : visible sur tous les écrans tant que le délai
+ * Bandeau global « X te défie » : visible sur tous les écrans tant que le délai
  * de réponse court (sauf sur la fiche du match concerné, qui l'affiche déjà).
  */
 export function IncomingChallengeBanner() {
@@ -192,8 +192,8 @@ export function IncomingChallengeBanner() {
       <div className="mx-auto flex max-w-lg items-center gap-3 rounded-2xl border border-gold-400/40 bg-night-850/95 px-3 py-2.5 shadow-2xl backdrop-blur-lg">
         <Avatar name={p?.display_name ?? '?'} color={p?.avatar_color} size={36} src={avatarOf(p?.id)} />
         <Link to={`/matchs/${match.id}`} className="min-w-0 flex-1">
-          <p className="truncate text-[14px] font-semibold">{nameOf(incoming.challenger_id)} vous défie !</p>
-          <p className="text-[12px] text-muted">Répondez dans {countdown(new Date(incoming.expires_at).getTime() - now)}</p>
+          <p className="truncate text-[14px] font-semibold">{nameOf(incoming.challenger_id)} te défie !</p>
+          <p className="text-[12px] text-muted">Réponds dans {countdown(new Date(incoming.expires_at).getTime() - now)}</p>
         </Link>
         <ChallengeButton match={match} className="py-2 text-[13px]" />
       </div>
