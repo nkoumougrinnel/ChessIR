@@ -15,7 +15,7 @@ const TOOLS: Array<{ to: string; title: string; sub: string }> = [
   { to: '/admin/joueurs', title: 'Joueurs', sub: 'Inscrire, aider' },
   { to: '/admin/cotisations', title: 'Cotisations', sub: 'Qui a payé' },
   { to: '/admin/ombres', title: 'Ombres', sub: 'Les 12 masques' },
-  { to: '/admin/recompenses', title: 'Récompenses', sub: 'Badges et titres' },
+  { to: '/organiser/recompenses', title: 'Récompenses', sub: 'Pour une exception' },
 ]
 
 function Stat({ value, label, alert }: { value: number; label: string; alert?: boolean }) {
