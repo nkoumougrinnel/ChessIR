@@ -31,6 +31,8 @@ import { useShadows } from '../shadows/useShadows'
 import { isHighPlace } from '../shadows/rules'
 import { maskMoment } from '../tickets/duel'
 import { TeamTonight } from '../teams/TeamTonight'
+import { useElection } from '../election/useElection'
+import { ElectionTonight, electionMoment } from '../election/ElectionTonight'
 
 function Screen() {
   const { me, tournament } = useChampionship()
@@ -108,6 +110,7 @@ export default function TonightPage() {
   const opponentPlace = rows.find((r) => r.profile_id === profileOf(tonight?.opponentId ?? '')?.id)?.place ?? null
   const highChallenger = opponentPlace != null && isHighPlace(opponentPlace)
   const fee = useMyFee()
+  const election = useElection()
 
   if (loading) return <PageLoader />
   if (season.loading || season.error || season.step !== 'none') return <SeasonFlow season={season} />
@@ -125,6 +128,9 @@ export default function TonightPage() {
         <BetweenSeasons />
       </>
     )
+
+  // Après la semaine des équipes : le vote de l'élu, puis son résultat.
+  if (me?.team_id && electionMoment(election, now)) return <ElectionTonight e={election} now={now} />
 
   // Semaine des équipes publiée : mes soirs d'équipe, avec deux (ou trois) parties par soir.
   if (me?.team_id && weeks.some((w) => w.kind === 'teams' && w.status === 'active'))
