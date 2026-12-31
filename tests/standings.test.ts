@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { rankJourney } from '../src/features/me/rules'
+import { bigScore, lastOutcomes, shadowLabel } from '../src/features/match/rules'
 import { hasResults, myPlace, ofName, orderStandings, ordinal } from '../src/features/standings/rules'
 
 const row = (id: string, rank: number, points: number) => ({ participant_id: id, rank, points, display_name: id })
@@ -37,5 +38,27 @@ describe('courbe des places', () => {
     expect(rankJourney([3, 5, 3])).toBe('Toujours 3e')
     expect(rankJourney([4, 1])).toBe('De la 4e à la 1re place')
     expect(rankJourney([7])).toBeNull()
+  })
+})
+
+describe('fiche d’un match', () => {
+  const m = (w: string, b: string, result: 'white_win' | 'black_win' | 'draw' | null, play_date: string, status = 'validated') => ({
+    white_id: w, black_id: b, result, play_date, status,
+  })
+  it('garde les 3 derniers résultats validés, dans l’ordre', () => {
+    const ms = [
+      m('a', 'x', 'white_win', '2027-01-03'),
+      m('y', 'a', 'white_win', '2027-01-05'),
+      m('a', 'z', 'draw', '2027-01-07'),
+      m('a', 'w', 'black_win', '2027-01-10'),
+      m('a', 'v', null, '2027-01-12', 'scheduled'),
+    ]
+    expect(lastOutcomes('a', ms)).toEqual(['loss', 'draw', 'loss'])
+    expect(lastOutcomes('nobody', ms)).toEqual([])
+  })
+  it('écrit le masque et le score', () => {
+    expect([shadowLabel(1), shadowLabel(6), shadowLabel(null)]).toEqual(['1re Ombre', '6e Ombre', 'Éveillé'])
+    expect(bigScore('black_win')).toEqual(['0', '1'])
+    expect(bigScore('draw')).toEqual(['½', '½'])
   })
 })

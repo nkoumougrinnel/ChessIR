@@ -12,11 +12,12 @@ import AuthPage from './pages/AuthPage'
 import TonightPage from './features/tonight/TonightPage'
 import EveningMatchesPage from './features/tonight/EveningList'
 import { ContestPage, DeclarePage } from './features/tonight/ResultForms'
+import MatchSheetPage from './features/match/MatchSheetPage'
+import DecisionPage from './features/match/DecisionPage'
 import MyMatchesPage from './features/me/MyMatchesPage'
 import MePage from './features/me/MePage'
 import SettingsPage from './features/me/SettingsPage'
 import FeePage from './features/fee/FeePage'
-import MatchDetailPage from './pages/MatchDetailPage'
 import StandingsPage from './features/standings/StandingsPage'
 import PastStandingsPage from './features/standings/PastStandingsPage'
 import ProfilePage from './pages/ProfilePage'
@@ -126,7 +127,8 @@ export default function App() {
               <Route index element={<TonightPage />} />
               <Route path="ce-soir/matchs" element={<EveningMatchesPage />} />
               <Route path="matchs" element={<MyMatchesPage />} />
-              <Route path="matchs/:id" element={<MatchDetailPage />} />
+              <Route path="matchs/:id" element={<MatchSheetPage />} />
+              <Route path="matchs/:id/decision" element={<DecisionPage />} />
               <Route path="matchs/:id/declarer" element={<DeclarePage />} />
               <Route path="matchs/:id/contester" element={<ContestPage />} />
               <Route path="arene" element={<ArenaPage />} />
