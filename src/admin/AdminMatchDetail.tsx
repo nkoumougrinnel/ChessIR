@@ -243,4 +243,5 @@ const ACTION: Record<MatchLog['action'], string> = {
   link_game: 'partie Chess.com liée',
   unlink_game: 'partie Chess.com déliée',
   admin_postpone: 'report au lendemain',
+  joker: 'joker de report',
 }
