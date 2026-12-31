@@ -13,15 +13,15 @@ import { allSent, CONFIRM_WORD } from './rules'
 export default function EndSeasonPage() {
   const { tournament, reload } = useChampionship()
   const navigate = useNavigate()
-  const [state, setState] = useState<{ pending: number; sent: boolean } | null>(null)
+  const [state, setState] = useState<{ pending: number; sent: boolean; podium: boolean } | null>(null)
   const [word, setWord] = useState('')
   const act = useAction(reload)
   const id = tournament?.id
   useEffect(() => {
     if (!id) return
     Promise.all([fetchPending(id), fetchOrgaPrizes(id)]).then(
-      ([pending, prizes]) => setState({ pending, sent: allSent(prizes) }),
-      () => setState({ pending: 0, sent: false }),
+      ([pending, prizes]) => setState({ pending, sent: allSent(prizes), podium: prizes.length > 0 }),
+      () => setState({ pending: 0, sent: false, podium: false }),
     )
   }, [id])
   if (!tournament || !state) return <PageLoader />
@@ -32,12 +32,12 @@ export default function EndSeasonPage() {
   }
   return (
     <div className="pb-6">
-      <PageHeader title="" back="/organiser/prix" />
+      <PageHeader title="" back />
       <OrgaTitle>Terminer la saison ?</OrgaTitle>
       <InfoRows
         rows={[
           ['Matchs non joués', state.pending > 0 ? `${state.pending}, à régler avant` : 'Aucun'],
-          ['Prix', state.sent ? 'Tous envoyés' : 'À envoyer avant'],
+          ['Prix', !state.podium ? 'Podium à publier avant' : state.sent ? 'Tous envoyés' : 'À envoyer avant'],
           ['Classement', 'Figé'],
           ['Ombres', 'Gardées pour la suite'],
         ]}
@@ -54,7 +54,7 @@ export default function EndSeasonPage() {
       >
         {act.busy ? <Spinner className="text-night-950" /> : 'Terminer la saison'}
       </button>
-      <OutlineLink to="/organiser/prix">Annuler</OutlineLink>
+      <OutlineLink onClick={() => navigate(-1)}>Annuler</OutlineLink>
     </div>
   )
 }

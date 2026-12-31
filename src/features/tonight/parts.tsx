@@ -26,11 +26,12 @@ export type BandTone = 'night' | 'gold'
 
 export function TonightHeader({ now, band }: { now: number; band?: BandTone }) {
   const balance = useBalance()
+  const { features } = useChampionship()
   return (
     <div className={cx('relative z-10 flex h-16 items-center justify-between', band && '-mx-4 px-5', band === 'night' && 'bg-night-800', band === 'gold' && 'bg-gold-400 text-night-950')}>
       <p className="text-[16px] font-semibold">{eveningDate(now)}</p>
       <div className="flex items-center gap-2">
-        <CoinCount balance={balance} plain />
+        {features.tokens && <CoinCount balance={balance} plain={features.shop} />}
         <BellButton onGold={band === 'gold'} />
       </div>
     </div>

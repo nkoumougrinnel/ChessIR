@@ -40,7 +40,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 
 function Me() {
   const { profile } = useAuth()
-  const { me, achievements, avatarOf, tournament } = useChampionship()
+  const { me, achievements, avatarOf, tournament, features } = useChampionship()
   const progress = useProgress(me?.id)
   const fee = useMyFee()
   const balance = useBalance()
@@ -102,7 +102,7 @@ function Me() {
       )}
 
       <nav className="mt-7">
-        {balance !== null && <Row to="/boutique" label="Boutique" value={`${balance} ${tokensWord(balance)}`} />}
+        {features.shop && balance !== null && <Row to="/boutique" label="Boutique" value={features.tokens ? `${balance} ${tokensWord(balance)}` : undefined} />}
         <Row to="/matchs" label="Mes matchs" value={live ? (live.played === 0 ? 'Aucun' : `${live.played} ${plural(live.played, 'joué')}`) : undefined} />
         {me && tournament?.status !== 'finished' && (
           <Row to="/cotisation" label="Cotisation" value={fee.loading ? undefined : fee.step === 'paid' ? 'Payée' : fee.step === 'declared' ? 'En vérification' : 'À payer'} />

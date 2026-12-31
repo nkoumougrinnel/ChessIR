@@ -149,6 +149,10 @@ export default function SeasonPage() {
         <InfoLink label="Prix du podium" value="À annoncer" />
       </div>
       <VerifyBlock />
+      {/* Le podium et les prix viennent d'abord : la page dit ce qui manque. */}
+      <div className="mt-8 flex justify-center">
+        <Link to="/organiser/terminer" className="min-h-11 text-[17px] font-semibold text-loss underline underline-offset-4">Terminer la saison</Link>
+      </div>
     </div>
   )
 }
