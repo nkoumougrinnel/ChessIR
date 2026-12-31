@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Semaine des équipes, préparation** : règles, publication des 6 équipes et des 5 soirs par l'organisateur (avec échange d'Éveillés), suivi des rencontres, deux parties par échiquier comptées comme un match au général.
 - **Partage du résultat** : le lien « Partager » d'après-partie n'apparaît plus pour un résultat contesté ou tranché par l'organisateur.
 - **Organiser complet** : créer, préparer et lancer la saison, publier les Ombres, ouvrir les inscriptions, ton numéro WhatsApp, clôturer la semaine depuis Tirage, lier une partie Chess.com en arbitrage, corriger le nom d'un joueur ; plus de renvoi vers l'ancien espace.
 - **Organiser, décisions sur un joueur** : échanger un joueur dans le tirage avant de publier, suspendre (raison, masque perdu) et réintégrer, changer un pseudo Chess.com avec sa raison ; tout apparaît dans Décisions.
