@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useChampionship } from '../../state/championship'
 import { friendlyError } from '../../lib/supabase'
 import { ErrorBox, Spinner } from '../../components/ui'
+import { maskFor } from '../shadows/rules'
+import { useShadows } from '../shadows/useShadows'
 import { joinSeason } from './api'
 import { SEASON } from './season'
 import { BigButton, BigTitle, Hero, InfoRows, Lead, Note, TextLink } from './ui'
@@ -11,6 +13,7 @@ const AGE_NOTE = `Saison réservée aux ${SEASON.minimumAge} ans et plus.`
 
 export function JoinScreen({ returning, previousRank, onJoined }: { returning: boolean; previousRank: number | null; onJoined: () => Promise<void> }) {
   const { tournament } = useChampionship()
+  const { myPlace } = useShadows()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -39,6 +42,7 @@ export function JoinScreen({ returning, previousRank, onJoined }: { returning: b
           rows={
             returning
               ? [
+                  ...(myPlace !== null ? [['Tu commences', maskFor(myPlace).name] as [string, string]] : []),
                   ['Premier match', SEASON.firstMatch],
                   ['Cotisation', `${SEASON.fee}, avant le ${SEASON.returningPayBy}`],
                 ]

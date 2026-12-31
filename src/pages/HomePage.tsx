@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowUp, ArrowDown, CalendarDays, ChevronRight, Trophy, UserPlus, BellRing, Sparkles, Swords } from 'lucide-react'
+import { ArrowUp, ArrowDown, CalendarDays, Crown, ChevronRight, Trophy, UserPlus, BellRing, Sparkles, Swords } from 'lucide-react'
 import { useAuth } from '../state/auth'
 import { useChampionship } from '../state/championship'
 import { useByesOf, useGamesOf } from '../components/matches'
@@ -137,7 +137,13 @@ export default function HomePage() {
             </div>
           )}
 
-          {!me && (
+          {!me && season.isKing && (
+            <EmptyState icon={Crown} title="Tu es le Roi">
+              Tu ne joues pas le classement : les 12 Ombres te défient du 29 au 31 janvier.{' '}
+              <Link to="/ombres" className="text-gold-300 underline">Voir les Ombres</Link>
+            </EmptyState>
+          )}
+          {!me && !season.isKing && (
             <EmptyState icon={UserPlus} title="Pas encore inscrit">
               {tournament.status === 'finished'
                 ? 'Ton compte est prêt. La prochaine saison arrive bientôt.'

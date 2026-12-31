@@ -21,6 +21,8 @@ import PlayerHistoryPage from './pages/PlayerHistoryPage'
 import ArenaPage from './pages/ArenaPage'
 import ResetPasswordPage, { RESET_PATH } from './pages/ResetPasswordPage'
 import RulesPage from './features/participation/RulesPage'
+import ShadowsPage from './features/shadows/ShadowsPage'
+import ShadowPage from './features/shadows/ShadowPage'
 
 // Espace admin chargé à la demande : les participants ne téléchargent pas ce code.
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
@@ -33,6 +35,7 @@ const AdminStandings = lazy(() => import('./admin/AdminStandings'))
 const AdminAwards = lazy(() => import('./admin/AdminAwards'))
 const AdminTeams = lazy(() => import('./admin/AdminTeams'))
 const AdminChristmas = lazy(() => import('./admin/AdminChristmas'))
+const AdminShadows = lazy(() => import('./features/shadows/AdminShadows'))
 
 /** Retire l'écran de lancement quand la session et les données du championnat sont chargées. */
 function SplashGate() {
@@ -126,6 +129,8 @@ export default function App() {
               <Route path="recompenses" element={<AwardsPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="regles" element={<RulesPage />} />
+              <Route path="ombres" element={<ShadowsPage />} />
+              <Route path="ombres/:place" element={<ShadowPage />} />
             </Route>
             <Route
               path="/admin"
@@ -144,6 +149,7 @@ export default function App() {
               <Route path="semaines" element={<AdminWeeks />} />
               <Route path="equipes" element={<AdminTeams />} />
               <Route path="noel" element={<AdminChristmas />} />
+              <Route path="ombres" element={<AdminShadows />} />
               <Route path="matchs" element={<AdminMatches />} />
               <Route path="matchs/:id" element={<AdminMatchDetail />} />
               <Route path="classements" element={<AdminStandings />} />

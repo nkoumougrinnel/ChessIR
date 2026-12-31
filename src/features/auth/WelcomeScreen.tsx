@@ -12,6 +12,7 @@ export function WelcomeScreen({ onSignup, onLogin }: { onSignup: () => void; onL
           rows={[
             ['Tes matchs', '3 soirs par semaine'],
             ['Ton but', 'Le podium du mois'],
+            ['À battre', 'Les 12 Ombres'],
           ]}
         />
         <div className="mt-auto">
