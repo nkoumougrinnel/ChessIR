@@ -12,7 +12,6 @@ import { isDuel } from '../tickets/duel'
 import { NewMaskScreen } from '../tickets/NewMaskScreen'
 import type { ChesscomGame, MatchResult } from '../../lib/types'
 import { BigButton, TextLink } from '../participation/ui'
-import { useShareActions } from '../../hooks/useShareActions'
 import { maskFor } from '../shadows/rules'
 import { useShadows } from '../shadows/useShadows'
 import { TIMEZONE } from './clock'
@@ -102,7 +101,6 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
   const { nameOf, me } = useChampionship()
   const { next } = useTonight()
   const { all } = useEveningMatches()
-  const share = useShareActions()
   const result = tm.match.result ?? tm.match.declared_result
   const outcome = result ? outcomeFor(result, tm.color) : null
   const duel = isDuel(tm.match)
@@ -137,9 +135,11 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
           <span className="min-w-0 truncate font-semibold">
             {nameOf(white)} {score} {nameOf(black)}
           </span>
-          <button onClick={() => share.match(tm.match)} className="min-h-11 shrink-0 font-semibold underline underline-offset-4">
-            Partager
-          </button>
+          {tm.match.status === 'validated' && (
+            <Link to={`/partager/resultat/${tm.match.id}`} className="inline-flex min-h-11 shrink-0 items-center font-semibold underline underline-offset-4">
+              Partager
+            </Link>
+          )}
         </div>
         <LiveNow title="La soirée continue" />
         <NextMatchLine />

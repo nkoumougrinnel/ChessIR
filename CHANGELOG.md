@@ -4,6 +4,11 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Partages** : sept affiches en image (match avec le décor de chacun, résultat, nouveau masque, classement, distinction, mon mois, tirage), partagées avec l'outil du téléphone ou enregistrées ; jamais de numéro, de paiement, de jetons ni de décision de l'organisateur.
+- **Distinctions de janvier** : Le Mur, La Série, Le Tombeur et L'Ascension décernées automatiquement, Le Régulier et Le Podium à la fin du mois, Fair-play par l'organisateur ; écrans « Mes distinctions » et « Récompenses ».
+- **Boutique** : phrase de défi, cadre de photo, décor d'affiche, entrée de victoire et joker de report, payés en jetons pour le mois ; le joker reporte son match au lendemain (avant 18 h, un par mois) ; l'organisateur peut retirer une phrase.
+- **Mises sur les duels** : miser des jetons sur un duel pour un masque, à cote fixe d'après les notes (gain plafonné à 100, nulle remboursée, fermeture au direct) ; écrans « Bien vu » et « Raté » ; l'organisateur peut couper les mises.
+- **Jetons** : chaque match rapporte des jetons (+1 joué à l'heure, +2 victoire, +3 toutes les 3 victoires de suite), enregistrés ligne par ligne côté serveur ; écran « Mes jetons » avec l'historique.
 - **Outils de l'organisateur** : « À régler » sur Organiser (Relancer, reporter au lendemain, forfait) ; Matchs soir par soir ; Arbitrage avec les huit décisions et la raison visible par les deux joueurs ; Tirage de la semaine soir par soir, Refaire et Publier.
 - **Duel pour un masque** : choisir son Ombre crée le match du soir (défiant avec les Blancs) ; s'il gagne, les deux échangent leurs places (« Tu deviens Ombre de… »), une nulle laisse le masque ; absences réglées par l'organisateur ; le duel ne compte ni pour le classement ni pour la note.
 - **Choisir son Ombre** : le joueur ouvre son ticket doré, voit les Ombres libres et défie l'une d'elles (le premier qui choisit l'obtient ; Frontière jusqu'à 10 h, Éveillés jusqu'à midi) ; l'Ombre est prévenue ; un soir sans match, « Ce soir » montre le ticket et les duels du soir.

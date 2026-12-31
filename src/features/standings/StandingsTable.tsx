@@ -1,8 +1,9 @@
 /** Le tableau du classement : ma ligne en clair, J · V · Note · Pts. */
 import { Link } from 'react-router-dom'
 import { useChampionship } from '../../state/championship'
-import { Avatar, cx } from '../../components/ui'
+import { cx } from '../../components/ui'
 import type { StandingRow } from '../../lib/types'
+import { FramedAvatar } from '../shop/FramedAvatar'
 
 const COLS = 'grid-cols-[1.5rem_1fr_1.3rem_1.3rem_2.4rem_2rem] min-[375px]:grid-cols-[1.7rem_1fr_1.6rem_1.6rem_2.6rem_2.2rem]'
 
@@ -52,7 +53,7 @@ export function StandingsTable({
               <span className="flex min-w-0 items-center gap-2.5">
                 {/* Sur petit écran, l'avatar laisse sa place au nom (16 caractères). */}
                 <span className="hidden shrink-0 min-[375px]:block">
-                  <Avatar name={r.display_name} color={r.avatar_color} size={28} src={avatarOf(r.profile_id)} />
+                  <FramedAvatar profileId={r.profile_id} name={r.display_name} color={r.avatar_color} size={28} src={avatarOf(r.profile_id)} />
                 </span>
                 <span className="truncate text-[15px] font-semibold min-[375px]:text-[16px]">{r.display_name}</span>
                 <RankMove before={prevRank?.get(r.participant_id)} now={r.rank} onLight={mine} />

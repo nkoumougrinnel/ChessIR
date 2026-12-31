@@ -38,6 +38,21 @@ const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const OrganizerPage = lazy(() => import('./features/organizer/OrganizerPage'))
 const SendTicketsPage = lazy(() => import('./features/tickets/SendTicketsPage'))
 const TicketPage = lazy(() => import('./features/tickets/TicketPage'))
+const TokensPage = lazy(() => import('./features/tokens/TokensPage'))
+const DuelPage = lazy(() => import('./features/bets/DuelPage'))
+const DistinctionsPage = lazy(() => import('./features/distinctions/DistinctionsPage'))
+const ShareMatchPage = lazy(() => import('./features/share/MatchShares').then((m) => ({ default: m.ShareMatchPage })))
+const ShareResultPage = lazy(() => import('./features/share/MatchShares').then((m) => ({ default: m.ShareResultPage })))
+const ShareMaskPage = lazy(() => import('./features/share/PlayerShares').then((m) => ({ default: m.ShareMaskPage })))
+const ShareDistinctionPage = lazy(() => import('./features/share/PlayerShares').then((m) => ({ default: m.ShareDistinctionPage })))
+const ShareMonthPage = lazy(() => import('./features/share/PlayerShares').then((m) => ({ default: m.ShareMonthPage })))
+const ShareStandingsPage = lazy(() => import('./features/share/BoardShares').then((m) => ({ default: m.ShareStandingsPage })))
+const ShareDrawPage = lazy(() => import('./features/share/BoardShares').then((m) => ({ default: m.ShareDrawPage })))
+const OrganizerAwardsPage = lazy(() => import('./features/organizer/AwardsPage'))
+const ShopPage = lazy(() => import('./features/shop/ShopPage'))
+const ItemPage = lazy(() => import('./features/shop/ItemPage'))
+const PostponePage = lazy(() => import('./features/shop/PostponePage'))
+const PhrasesPage = lazy(() => import('./features/organizer/PhrasesPage'))
 const OrganizerMatchesPage = lazy(() => import('./features/organizer/MatchesPage'))
 const ArbitragePage = lazy(() => import('./features/organizer/ArbitragePage'))
 const DrawPage = lazy(() => import('./features/organizer/DrawPage'))
@@ -151,7 +166,7 @@ export default function App() {
               <Route path="profil/nom" element={<EditNamePage />} />
               <Route path="profil/chesscom" element={<EditChesscomPage />} />
               <Route path="profil/whatsapp" element={<EditWhatsAppPage />} />
-              <Route path="profil/recompenses" element={<AwardsPage />} />
+              <Route path="profil/recompenses" element={<Suspense fallback={<PageLoader />}><DistinctionsPage /></Suspense>} />
               <Route path="joueurs/:participantId" element={<ProfilePage />} />
               <Route path="joueurs/:participantId/historique" element={<PlayerHistoryPage />} />
               <Route path="recompenses" element={<AwardsPage />} />
@@ -161,11 +176,25 @@ export default function App() {
               <Route path="ombres" element={<ShadowsPage />} />
               <Route path="ombres/:place" element={<ShadowPage />} />
               <Route path="ticket" element={<Suspense fallback={<PageLoader />}><TicketPage /></Suspense>} />
+              <Route path="jetons" element={<Suspense fallback={<PageLoader />}><TokensPage /></Suspense>} />
+              <Route path="duels/:id" element={<Suspense fallback={<PageLoader />}><DuelPage /></Suspense>} />
+              <Route path="partager/match/:id" element={<Suspense fallback={<PageLoader />}><ShareMatchPage /></Suspense>} />
+              <Route path="partager/resultat/:id" element={<Suspense fallback={<PageLoader />}><ShareResultPage /></Suspense>} />
+              <Route path="partager/masque" element={<Suspense fallback={<PageLoader />}><ShareMaskPage /></Suspense>} />
+              <Route path="partager/distinction/:id" element={<Suspense fallback={<PageLoader />}><ShareDistinctionPage /></Suspense>} />
+              <Route path="partager/mois" element={<Suspense fallback={<PageLoader />}><ShareMonthPage /></Suspense>} />
+              <Route path="partager/classement" element={<Suspense fallback={<PageLoader />}><ShareStandingsPage /></Suspense>} />
+              <Route path="boutique" element={<Suspense fallback={<PageLoader />}><ShopPage /></Suspense>} />
+              <Route path="boutique/:item" element={<Suspense fallback={<PageLoader />}><ItemPage /></Suspense>} />
+              <Route path="reporter/:matchId" element={<Suspense fallback={<PageLoader />}><PostponePage /></Suspense>} />
               <Route path="organiser" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerPage /></Suspense></RequireAdmin>} />
               <Route path="organiser/tickets" element={<RequireAdmin><Suspense fallback={<PageLoader />}><SendTicketsPage /></Suspense></RequireAdmin>} />
               <Route path="organiser/matchs" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerMatchesPage /></Suspense></RequireAdmin>} />
               <Route path="organiser/matchs/:id" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ArbitragePage /></Suspense></RequireAdmin>} />
               <Route path="organiser/tirage" element={<RequireAdmin><Suspense fallback={<PageLoader />}><DrawPage /></Suspense></RequireAdmin>} />
+              <Route path="organiser/phrases" element={<RequireAdmin><Suspense fallback={<PageLoader />}><PhrasesPage /></Suspense></RequireAdmin>} />
+              <Route path="partager/tirage/:date" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ShareDrawPage /></Suspense></RequireAdmin>} />
+              <Route path="organiser/recompenses" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerAwardsPage /></Suspense></RequireAdmin>} />
             </Route>
             <Route
               path="/admin"

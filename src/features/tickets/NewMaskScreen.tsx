@@ -1,6 +1,6 @@
 /** « Tu deviens Ombre de la Lune » : après un duel gagné par le défiant (maquette NouveauMasque). */
+import { useNavigate } from 'react-router-dom'
 import { useChampionship } from '../../state/championship'
-import { useToast } from '../../components/ui'
 import { InfoRows, BigButton, TextLink } from '../participation/ui'
 import { ShadowMask } from '../shadows/ShadowMask'
 import { maskFor } from '../shadows/rules'
@@ -13,23 +13,10 @@ const MASK = 230
 export function NewMaskScreen({ opponentId }: { opponentId: string }) {
   const { nameOf, profileOf } = useChampionship()
   const { myPlace, rows } = useShadows()
-  const { toast, toastNode } = useToast()
+  const navigate = useNavigate()
   if (myPlace === null || myPlace === 0) return null
   const mask = maskFor(myPlace).name
   const theirPlace = rows.find((r) => r.profile_id === profileOf(opponentId)?.id)?.place ?? null
-
-  async function share() {
-    const text = `Je deviens ${mask} sur Chess IR.`
-    try {
-      if (navigator.share) await navigator.share({ text, url: window.location.origin })
-      else {
-        await navigator.clipboard.writeText(`${text} ${window.location.origin}`)
-        toast('Texte copié : colle-le où tu veux')
-      }
-    } catch {
-      // Partage annulé : rien à faire.
-    }
-  }
 
   return (
     <>
@@ -43,11 +30,10 @@ export function NewMaskScreen({ opponentId }: { opponentId: string }) {
           ['Il porte maintenant', theirPlace !== null ? maskFor(theirPlace).name : 'Plus de masque'],
         ]}
       />
-      <BigButton onClick={() => void share()}>Partager mon masque</BigButton>
+      <BigButton onClick={() => navigate('/partager/masque')}>Partager mon masque</BigButton>
       <div className="mt-2 flex justify-center">
         <TextLink to="/ombres">Voir les Ombres</TextLink>
       </div>
-      {toastNode}
     </>
   )
 }

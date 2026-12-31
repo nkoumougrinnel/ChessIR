@@ -5,13 +5,17 @@ import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { useProgress } from '../../hooks/useProgress'
 import { AchievementBadge, usePlayerAchievements } from '../../components/achievements'
-import { Avatar, PageLoader } from '../../components/ui'
+import { PageLoader } from '../../components/ui'
 import { isCrownTournament } from '../../lib/phases'
 import ProfilePage from '../../pages/ProfilePage'
 import { ShadowBanner } from '../shadows/ShadowBanner'
 import { RankChart } from './RankChart'
 import { rankJourney } from './rules'
 import { useMyFee } from '../fee/useMyFee'
+import { useBalance } from '../tokens/useBalance'
+import { tokensWord } from '../tokens/rules'
+import { FramedAvatar } from '../shop/FramedAvatar'
+import { isLastDayOfMonth } from '../share/rules'
 
 const BADGES_SHOWN = 5
 
@@ -39,6 +43,7 @@ function Me() {
   const { me, achievements, avatarOf, tournament } = useChampionship()
   const progress = useProgress(me?.id)
   const fee = useMyFee()
+  const balance = useBalance()
   const awards = usePlayerAchievements({ participantId: me?.id })
   if (!profile) return <PageLoader />
   const live = progress.live
@@ -55,7 +60,7 @@ function Me() {
           <h1 className="font-display text-[clamp(30px,10vw,44px)] leading-none font-extrabold tracking-[-1.5px] [overflow-wrap:anywhere]">{profile.display_name}</h1>
           {me?.rating != null && <p className="mt-2 text-[16px] text-muted">Note Chess IR {me.rating}</p>}
         </div>
-        <Avatar name={profile.display_name} color={profile.avatar_color} size={96} ring src={avatarOf(profile.id)} />
+        <FramedAvatar profileId={profile.id} name={profile.display_name} color={profile.avatar_color} size={96} ring src={avatarOf(profile.id)} />
       </div>
       {tournament && <ShadowBanner profileId={profile.id} />}
 
@@ -96,10 +101,12 @@ function Me() {
       )}
 
       <nav className="mt-7">
+        {balance !== null && <Row to="/boutique" label="Boutique" value={`${balance} ${tokensWord(balance)}`} />}
         <Row to="/matchs" label="Mes matchs" value={live ? `${live.played} ${plural(live.played, 'joué')}` : undefined} />
         {me && (
           <Row to="/cotisation" label="Cotisation" value={fee.loading ? undefined : fee.step === 'paid' ? 'Payée' : fee.step === 'declared' ? 'En vérification' : 'À payer'} />
         )}
+        {me && isLastDayOfMonth() && <Row to="/partager/mois" label="Mon mois, à partager" />}
         <Row to="/regles" label="Règles de la saison" />
         <Row to="/profil/reglages" label="Réglages" value="Compte, notifications" />
       </nav>

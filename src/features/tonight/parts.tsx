@@ -90,21 +90,24 @@ export function OutlineLink({ href, to, onClick, children }: { href?: string; to
   return <button type="button" onClick={onClick} className={cls}>{children}</button>
 }
 
-/** « Je ne peux pas jouer ce soir » : WhatsApp vers l'organisateur (le joker viendra plus tard). */
-export function CantPlayLink({ opponentName }: { opponentName: string }) {
+/** Le message WhatsApp à l'organisateur quand on ne peut pas jouer, ou null sans numéro. */
+export function useCantPlayHref(opponentName: string): string | null {
   const { organizerWhatsapp } = useChampionship()
   if (!organizerWhatsapp) return null
   const text = encodeURIComponent(`Bonjour, je ne peux pas jouer mon match de ce soir contre ${opponentName}.`)
-  return (
-    <a
-      href={`${whatsappLink(organizerWhatsapp)}?text=${text}`}
-      target="_blank"
-      rel="noreferrer"
-      className="mt-2 flex min-h-11 items-center justify-center text-[16px] text-muted hover:text-ink"
-    >
-      Je ne peux pas jouer ce soir
-    </a>
-  )
+  return `${whatsappLink(organizerWhatsapp)}?text=${text}`
+}
+
+/**
+ * « Je ne peux pas jouer ce soir » : l'écran du joker pour un match du classement
+ * général, WhatsApp vers l'organisateur pour un duel.
+ */
+export function CantPlayLink({ opponentName, matchId, duel }: { opponentName: string; matchId: string; duel: boolean }) {
+  const href = useCantPlayHref(opponentName)
+  const cls = 'mt-2 flex min-h-11 items-center justify-center text-[16px] text-muted hover:text-ink'
+  if (!duel) return <Link to={`/reporter/${matchId}`} className={cls}>Je ne peux pas jouer ce soir</Link>
+  if (!href) return null
+  return <a href={href} target="_blank" rel="noreferrer" className={cls}>Je ne peux pas jouer ce soir</a>
 }
 
 /** Gros titre des écrans du soir. */

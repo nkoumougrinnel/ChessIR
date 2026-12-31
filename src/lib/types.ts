@@ -119,7 +119,7 @@ export interface Bye {
 export interface MatchLog {
   id: string
   match_id: string
-  action: 'declare' | 'confirm' | 'contest' | 'admin_set' | 'admin_unplayed' | 'admin_reset' | 'detect' | 'link_game' | 'unlink_game' | 'admin_postpone'
+  action: 'declare' | 'confirm' | 'contest' | 'admin_set' | 'admin_unplayed' | 'admin_reset' | 'detect' | 'link_game' | 'unlink_game' | 'admin_postpone' | 'joker'
   result: MatchResult | null
   actor_id: string | null
   comment: string | null

@@ -5,15 +5,17 @@ import { useTicketNight } from '../tickets/useTicketNight'
 import { nightName, ticketsTitle, whenLabel } from '../tickets/rules'
 import { useEveningMatches } from '../tonight/useTonight'
 import { ToSettle } from './ToSettle'
+import { BetsSwitch } from './BetsSwitch'
 
 /** Les outils ; ceux qui n'ont pas encore d'écran de janvier mènent à l'administration actuelle. */
 const TOOLS: Array<{ to: string; title: string; sub: string }> = [
   { to: '/organiser/matchs', title: 'Matchs', sub: 'Voir et corriger' },
   { to: '/organiser/tirage', title: 'Tirage', sub: 'Publier la semaine' },
+  { to: '/organiser/phrases', title: 'Phrases de défi', sub: 'Retirer une phrase' },
   { to: '/admin/joueurs', title: 'Joueurs', sub: 'Inscrire, aider' },
   { to: '/admin/cotisations', title: 'Cotisations', sub: 'Qui a payé' },
   { to: '/admin/ombres', title: 'Ombres', sub: 'Les 12 masques' },
-  { to: '/admin/recompenses', title: 'Récompenses', sub: 'Badges et titres' },
+  { to: '/organiser/recompenses', title: 'Récompenses', sub: 'Pour une exception' },
 ]
 
 function Stat({ value, label, alert }: { value: number; label: string; alert?: boolean }) {
@@ -69,6 +71,7 @@ export default function OrganizerPage() {
       </div>
       <ToSettle />
       <TicketsBlock />
+      <BetsSwitch />
       <h2 className="mt-7 font-display text-[24px] font-bold">Gérer</h2>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {TOOLS.map((t) => (

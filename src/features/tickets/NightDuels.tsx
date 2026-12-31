@@ -11,12 +11,14 @@ const SATURDAY = 6
 const NOON = 12 * 60
 
 export function NightDuels({ duels, date, today }: { duels: NightDuel[]; date: string; today: string }) {
-  const { profiles, matches, roundById, participants } = useChampionship()
-  /** La fiche du duel (le match), ou la fiche de l'Ombre si le match n'est pas encore chargé. */
+  const { profiles, matches, roundById, participants, me } = useChampionship()
+  /** Les deux joueurs vont à la fiche du match ; les autres, à la fiche du duel pour miser. */
   const linkOf = (d: NightDuel) => {
     const target = participants.find((p) => p.profile_id === d.target)?.id
     const m = matches.find((x) => x.stage === 'duel' && x.black_id === target && roundById.get(x.round_id)?.play_date === date)
-    return m ? `/matchs/${m.id}` : `/ombres/${d.target_place}`
+    if (!m) return `/ombres/${d.target_place}`
+    const playing = me != null && [d.attacker, d.target].includes(me.profile_id)
+    return playing ? `/matchs/${m.id}` : `/duels/${m.id}`
   }
   const nameOf = (id: string) => profiles.get(id)?.display_name ?? 'Joueur'
   const saturday = new Date(`${date}T12:00:00Z`).getUTCDay() === SATURDAY
