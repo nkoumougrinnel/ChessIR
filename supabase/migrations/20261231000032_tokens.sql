@@ -12,7 +12,8 @@
 --   Les matchs du classement général et les duels comptent ; les autres
 --   épreuves (départages, Roi) non.
 -- * Tout le monde part de 0 : seuls les matchs joués à partir de la date
---   tokens_start (réglage, posé à l'application de la migration) rapportent.
+--   tokens_start rapportent. Elle vaut le jour de l'application, mais jamais
+--   avant le dimanche 3 janvier 2027 : les matchs de décembre ne comptent pas.
 -- * Si l'organisateur change ou annule un résultat, settle_match_tokens
 --   ajoute la ligne de correction (par exemple −2 pour une victoire
 --   annulée) : ce qu'un match a rapporté suit toujours son résultat.
@@ -26,7 +27,7 @@ alter table public.app_settings add constraint app_settings_key_check
   check (key in ('whatsapp_group_url', 'organizer_whatsapp', 'fee_mtn_number', 'fee_orange_number', 'tokens_start'));
 
 insert into public.app_settings (key, value, updated_at)
-values ('tokens_start', (now() at time zone 'Africa/Douala')::date::text, now())
+values ('tokens_start', greatest((now() at time zone 'Africa/Douala')::date, date '2027-01-03')::text, now())
 on conflict (key) do nothing;
 
 create table public.token_moves (
