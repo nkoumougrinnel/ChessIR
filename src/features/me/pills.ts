@@ -33,3 +33,20 @@ export function outcomeOf(g: ParticipantGame): 'W' | 'D' | 'L' | null {
 const DAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, day: 'numeric', month: 'long' })
 /** « 24 décembre ». */
 export const dayMonth = (d: string) => DAY.format(new Date(`${d}T12:00:00+01:00`))
+
+/** Les étapes de la phase finale de décembre, telles que la liste les nomme. */
+const STAGE_LABEL: Partial<Record<NonNullable<ParticipantGame['stage']>, string>> = {
+  barrage: 'barrage',
+  qf: 'quart',
+  sf: 'demi-finale',
+  semi: 'demi-finale',
+  tiebreak: 'départage',
+  third: '3e place',
+  final: 'finale',
+}
+
+/** « 24 décembre, demi-finale », ou la date seule hors phase finale. */
+export function gameLine(g: Pick<ParticipantGame, 'play_date' | 'stage'>): string {
+  const stage = g.stage ? STAGE_LABEL[g.stage] : undefined
+  return stage ? `${dayMonth(g.play_date)}, ${stage}` : dayMonth(g.play_date)
+}

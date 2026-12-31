@@ -5,10 +5,11 @@ import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { useProgress } from '../../hooks/useProgress'
 import { usePlayerAchievements } from '../../components/achievements'
-import { Medal } from '../distinctions/Shield'
+import { Badge } from '../distinctions/Badge'
 import { PageLoader } from '../../components/ui'
 import { ShadowBanner } from '../shadows/ShadowBanner'
 import { RankChart } from './RankChart'
+import { FirstSteps } from './FirstSteps'
 import { rankJourney } from './rules'
 import { useMyFee } from '../fee/useMyFee'
 import { useBalance } from '../tokens/useBalance'
@@ -71,7 +72,8 @@ function Me() {
             <Stat value={live.draws} label={plural(live.draws, 'nulle')} />
             <Stat value={live.losses} label={plural(live.losses, 'défaite')} />
           </div>
-          {journey && (
+          {live.played === 0 && <FirstSteps />}
+          {journey && live.played > 0 && (
             <section className="mt-7">
               <h2 className="font-display text-[22px] font-bold">{journey}</h2>
               <RankChart data={progress.points} />
@@ -92,7 +94,7 @@ function Me() {
           </div>
           <div className="mt-2 flex items-center gap-2">
             {unlocked.slice(0, BADGES_SHOWN).map((a) => (
-              <Medal key={a.id} achievement={a} shape="round" size={48} />
+              <Badge key={a.id} achievement={a} size={48} />
             ))}
             {unlocked.length > BADGES_SHOWN && <span className="pl-1 font-display text-[20px] font-bold">+{unlocked.length - BADGES_SHOWN}</span>}
           </div>
@@ -101,7 +103,7 @@ function Me() {
 
       <nav className="mt-7">
         {balance !== null && <Row to="/boutique" label="Boutique" value={`${balance} ${tokensWord(balance)}`} />}
-        <Row to="/matchs" label="Mes matchs" value={live ? `${live.played} ${plural(live.played, 'joué')}` : undefined} />
+        <Row to="/matchs" label="Mes matchs" value={live ? (live.played === 0 ? 'Aucun' : `${live.played} ${plural(live.played, 'joué')}`) : undefined} />
         {me && tournament?.status !== 'finished' && (
           <Row to="/cotisation" label="Cotisation" value={fee.loading ? undefined : fee.step === 'paid' ? 'Payée' : fee.step === 'declared' ? 'En vérification' : 'À payer'} />
         )}
