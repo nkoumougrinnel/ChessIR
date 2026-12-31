@@ -15,6 +15,7 @@ import { ContestPage, DeclarePage } from './features/tonight/ResultForms'
 import MatchSheetPage from './features/match/MatchSheetPage'
 import DecisionPage from './features/match/DecisionPage'
 import { EditChesscomPage, EditNamePage, EditWhatsAppPage } from './features/me/EditField'
+import InstallPage from './features/install/InstallPage'
 import MyMatchesPage from './features/me/MyMatchesPage'
 import MePage from './features/me/MePage'
 import SettingsPage from './features/me/SettingsPage'
@@ -149,6 +150,7 @@ export default function App() {
               <Route path="joueurs/:participantId/historique" element={<PlayerHistoryPage />} />
               <Route path="recompenses" element={<AwardsPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="installer" element={<InstallPage />} />
               <Route path="regles" element={<RulesPage />} />
               <Route path="ombres" element={<ShadowsPage />} />
               <Route path="ombres/:place" element={<ShadowPage />} />
