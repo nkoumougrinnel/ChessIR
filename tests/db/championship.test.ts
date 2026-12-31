@@ -15,7 +15,8 @@ let outsider: TestUser
 let tournamentId: string
 const participantOf = new Map<string, string>() // profile id -> participant id
 
-const MONDAY = '2030-01-07'
+const MONDAY = '2030-01-07' // semaine à l'ancienne (novembre, décembre) : toujours acceptée
+const SUNDAY = '2030-01-20' // semaine de janvier : dimanche, mardi, jeudi
 
 async function standings() {
   const { data, error } = await adminU.client.from('standings').select('*').eq('tournament_id', tournamentId)
@@ -113,7 +114,12 @@ describe('cycle complet du championnat', () => {
     await expect(rpc(players[0].client, 'publish_week', { p_tournament: tournamentId, p_start_date: MONDAY, p_draw: bad })).rejects.toThrow(
       /administrateur/,
     )
-    await expect(rpc(adminU.client, 'publish_week', { p_tournament: tournamentId, p_start_date: '2030-01-08', p_draw: bad })).rejects.toThrow(/lundi/)
+    await expect(rpc(adminU.client, 'publish_week', { p_tournament: tournamentId, p_start_date: '2030-01-08', p_draw: bad })).rejects.toThrow(/dimanche/)
+  })
+
+  it('la base refuse une semaine qui ne commence ni un dimanche ni un lundi', async () => {
+    const { error } = await service.from('weeks').insert({ tournament_id: tournamentId, number: 99, start_date: '2030-01-08' })
+    expect(error?.message).toMatch(/weeks_start_date_check/)
   })
 
   let week1: string
@@ -276,9 +282,11 @@ describe('cycle complet du championnat', () => {
     ).rejects.toThrow()
   })
 
-  it('semaine 2 : un joueur suspendu est exclu du tirage', async () => {
+  it('semaine 2, un dimanche : tours dimanche, mardi, jeudi ; un joueur suspendu est exclu du tirage', async () => {
     await rpc(adminU.client, 'set_participant_status', { p_participant: participantOf.get(players[4].id), p_status: 'suspended' })
-    const week2 = await publish('2030-01-14', false)
+    const week2 = await publish(SUNDAY, false)
+    const { data: rounds } = await service.from('rounds').select('play_date').eq('week_id', week2).order('number')
+    expect(rounds!.map((r) => r.play_date)).toEqual(['2030-01-20', '2030-01-22', '2030-01-24'])
     const matches = await weekMatches(week2)
     expect(matches).toHaveLength(6) // 4 joueurs → 2 matchs × 3 rondes, pas d'exempt
     const suspended = participantOf.get(players[4].id)
