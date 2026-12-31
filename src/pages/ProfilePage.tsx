@@ -88,9 +88,14 @@ export default function ProfilePage() {
           )}
           <PhaseChips participantId={participant?.id} />
           {isMine && (
-            <Link to="/regles" className="mt-1 inline-flex min-h-11 items-center text-[14px] text-muted underline underline-offset-4 hover:text-ink">
-              Lire les règles
-            </Link>
+            <div className="mt-1 flex gap-5">
+              <Link to="/matchs" className="inline-flex min-h-11 items-center text-[14px] text-muted underline underline-offset-4 hover:text-ink">
+                Mes matchs
+              </Link>
+              <Link to="/regles" className="inline-flex min-h-11 items-center text-[14px] text-muted underline underline-offset-4 hover:text-ink">
+                Règles de la saison
+              </Link>
+            </div>
           )}
           {participant?.status === 'suspended' && (
             <span className="mt-2 rounded-full bg-loss/15 px-3 py-0.5 text-[12px] text-loss">Participation suspendue</span>

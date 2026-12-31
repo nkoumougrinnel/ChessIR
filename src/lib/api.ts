@@ -218,7 +218,7 @@ export const admin = {
       }),
     )
   },
-  async setSetting(key: 'whatsapp_group_url', value: string) {
+  async setSetting(key: 'whatsapp_group_url' | 'organizer_whatsapp' | 'fee_mtn_number' | 'fee_orange_number', value: string) {
     unwrap(await supabase.rpc('set_app_setting', { p_key: key, p_value: value }))
   },
   async linkGame(matchId: string, gameId: string | null, comment: string) {

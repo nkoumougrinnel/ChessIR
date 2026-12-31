@@ -1,8 +1,10 @@
 /** Après la participation : « Tu es dans la saison » (une fois), ou l'attente de vérification. */
+import { Link } from 'react-router-dom'
 import { useChampionship } from '../../state/championship'
-import { useAuth } from '../../state/auth'
+import { FeeFlow } from '../fee/FeeFlow'
+import { useMyFee } from '../fee/useMyFee'
 import { SEASON } from './season'
-import { BigButton, BigTitle, Hero, InfoRows, Note, TextLink } from './ui'
+import { BigButton, BigTitle, Hero, InfoRows, TextLink } from './ui'
 
 function Links() {
   const { whatsappUrl } = useChampionship()
@@ -15,9 +17,11 @@ function Links() {
 }
 
 export function WelcomeInScreen({ onStart }: { onStart: () => void }) {
-  const { session } = useAuth()
-  const { participants } = useChampionship()
-  const paid = participants.find((p) => p.profile_id === session?.user.id)?.fee_paid ?? false
+  const { step } = useMyFee()
+  const fee =
+    step === 'paid' ? 'Payée' : step === 'declared' ? 'En vérification' : (
+      <Link to="/cotisation" className="underline underline-offset-4">À payer avant le {SEASON.returningPayBy}</Link>
+    )
   return (
     <div className="pb-4">
       <Hero tone="gold" className="h-[34dvh] min-h-48" />
@@ -25,7 +29,7 @@ export function WelcomeInScreen({ onStart }: { onStart: () => void }) {
         <BigTitle>Tu es dans la saison</BigTitle>
         <InfoRows
           rows={[
-            ['Cotisation', paid ? 'Payée' : `À payer avant le ${SEASON.returningPayBy}`],
+            ['Cotisation', fee],
             ['Premier match', SEASON.firstMatch],
             ['Ton adversaire', 'Annoncé samedi'],
           ]}
@@ -37,22 +41,7 @@ export function WelcomeInScreen({ onStart }: { onStart: () => void }) {
   )
 }
 
+/** Nouveau joueur inscrit : la cotisation (payer, vérification, correction) ouvre le tirage. */
 export function PendingScreen() {
-  return (
-    <div className="pb-4">
-      <Hero className="h-[30dvh] min-h-44" />
-      <div className="pt-7 animate-rise">
-        <BigTitle>Inscription reçue</BigTitle>
-        <InfoRows
-          rows={[
-            ['Cotisation', SEASON.fee],
-            ['Ton statut', 'Vérification en cours'],
-            ['Premier match', SEASON.firstMatch],
-          ]}
-        />
-        <Note>Tu entres au tirage dès que l'organisateur a vérifié ta cotisation.</Note>
-        <Links />
-      </div>
-    </div>
-  )
+  return <FeeFlow pending />
 }

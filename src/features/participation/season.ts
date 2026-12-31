@@ -10,5 +10,7 @@ export const SEASON = {
   fee: '500 FCFA',
   /** Un joueur de décembre joue tout de suite et paie avant cette date. */
   returningPayBy: 'samedi 9',
+  /** Même date, pour savoir jusqu'à quand rappeler la cotisation sur « Ce soir ». */
+  returningPayByDate: '2027-01-09',
   minimumAge: 18,
 } as const

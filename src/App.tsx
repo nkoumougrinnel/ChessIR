@@ -9,10 +9,16 @@ import { authLink, isConfigured, supabase } from './lib/supabase'
 import Layout from './components/Layout'
 import { PageLoader } from './components/ui'
 import AuthPage from './pages/AuthPage'
-import HomePage from './pages/HomePage'
-import MatchesPage from './pages/MatchesPage'
+import TonightPage from './features/tonight/TonightPage'
+import EveningMatchesPage from './features/tonight/EveningList'
+import { ContestPage, DeclarePage } from './features/tonight/ResultForms'
+import MyMatchesPage from './features/me/MyMatchesPage'
+import MePage from './features/me/MePage'
+import SettingsPage from './features/me/SettingsPage'
+import FeePage from './features/fee/FeePage'
 import MatchDetailPage from './pages/MatchDetailPage'
-import StandingsPage from './pages/StandingsPage'
+import StandingsPage from './features/standings/StandingsPage'
+import PastStandingsPage from './features/standings/PastStandingsPage'
 import ProfilePage from './pages/ProfilePage'
 import EditProfilePage from './pages/EditProfilePage'
 import AwardsPage from './pages/AwardsPage'
@@ -36,6 +42,7 @@ const AdminAwards = lazy(() => import('./admin/AdminAwards'))
 const AdminTeams = lazy(() => import('./admin/AdminTeams'))
 const AdminChristmas = lazy(() => import('./admin/AdminChristmas'))
 const AdminShadows = lazy(() => import('./features/shadows/AdminShadows'))
+const AdminFees = lazy(() => import('./features/fee/AdminFees'))
 
 /** Retire l'écran de lancement quand la session et les données du championnat sont chargées. */
 function SplashGate() {
@@ -116,12 +123,18 @@ export default function App() {
                 </RequireAuth>
               }
             >
-              <Route index element={<HomePage />} />
-              <Route path="matchs" element={<MatchesPage />} />
+              <Route index element={<TonightPage />} />
+              <Route path="ce-soir/matchs" element={<EveningMatchesPage />} />
+              <Route path="matchs" element={<MyMatchesPage />} />
               <Route path="matchs/:id" element={<MatchDetailPage />} />
+              <Route path="matchs/:id/declarer" element={<DeclarePage />} />
+              <Route path="matchs/:id/contester" element={<ContestPage />} />
               <Route path="arene" element={<ArenaPage />} />
               <Route path="classement" element={<StandingsPage />} />
-              <Route path="profil" element={<ProfilePage />} />
+              <Route path="classement/saison/:id" element={<PastStandingsPage />} />
+              <Route path="profil" element={<MePage />} />
+              <Route path="profil/reglages" element={<SettingsPage />} />
+              <Route path="cotisation" element={<FeePage />} />
               <Route path="profil/modifier" element={<EditProfilePage />} />
               <Route path="profil/recompenses" element={<AwardsPage />} />
               <Route path="joueurs/:participantId" element={<ProfilePage />} />
@@ -150,6 +163,7 @@ export default function App() {
               <Route path="equipes" element={<AdminTeams />} />
               <Route path="noel" element={<AdminChristmas />} />
               <Route path="ombres" element={<AdminShadows />} />
+              <Route path="cotisations" element={<AdminFees />} />
               <Route path="matchs" element={<AdminMatches />} />
               <Route path="matchs/:id" element={<AdminMatchDetail />} />
               <Route path="classements" element={<AdminStandings />} />
