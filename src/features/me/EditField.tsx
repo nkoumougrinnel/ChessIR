@@ -13,7 +13,8 @@ import { useMyPhone } from '../participation/useMyPhone'
 const NAME_MIN = 2
 const NAME_MAX = 40
 
-export function EditLayout({ title, hint, children, onSave, disabled }: { title: string; hint?: ReactNode; children: ReactNode; onSave: () => Promise<void>; disabled?: boolean }) {
+/** `back` : où revenir, en arrière comme après l'enregistrement (Réglages par défaut). */
+export function EditLayout({ title, hint, children, onSave, disabled, back = '/profil/reglages' }: { title: string; hint?: ReactNode; children: ReactNode; onSave: () => Promise<void>; disabled?: boolean; back?: string }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -24,7 +25,7 @@ export function EditLayout({ title, hint, children, onSave, disabled }: { title:
     setError(null)
     try {
       await onSave()
-      navigate('/profil/reglages', { replace: true })
+      navigate(back, { replace: true })
     } catch (err) {
       setError(friendlyError((err as Error).message))
     } finally {
@@ -34,7 +35,7 @@ export function EditLayout({ title, hint, children, onSave, disabled }: { title:
 
   return (
     <>
-      <PageHeader title="" back="/profil/reglages" />
+      <PageHeader title="" back={back} />
       <h1 className="font-display text-[clamp(40px,12vw,52px)] leading-[1.02] font-extrabold tracking-[-2px]">{title}</h1>
       <form onSubmit={submit} className="mt-6" noValidate>
         {children}

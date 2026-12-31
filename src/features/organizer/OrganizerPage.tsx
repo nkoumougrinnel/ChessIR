@@ -5,17 +5,18 @@ import { useTicketNight } from '../tickets/useTicketNight'
 import { nightName, ticketsTitle, whenLabel } from '../tickets/rules'
 import { useEveningMatches } from '../tonight/useTonight'
 import { ToSettle } from './ToSettle'
-import { BetsSwitch } from './BetsSwitch'
+import { usePlayers } from './usePlayers'
 
-/** Les outils ; ceux qui n'ont pas encore d'écran de janvier mènent à l'administration actuelle. */
+/** Les outils de la maquette Organiser, dans son ordre. */
 const TOOLS: Array<{ to: string; title: string; sub: string }> = [
   { to: '/organiser/matchs', title: 'Matchs', sub: 'Voir et corriger' },
   { to: '/organiser/tirage', title: 'Tirage', sub: 'Publier la semaine' },
-  { to: '/organiser/phrases', title: 'Phrases de défi', sub: 'Retirer une phrase' },
-  { to: '/admin/joueurs', title: 'Joueurs', sub: 'Inscrire, aider' },
-  { to: '/admin/cotisations', title: 'Cotisations', sub: 'Qui a payé' },
-  { to: '/admin/ombres', title: 'Ombres', sub: 'Les 12 masques' },
-  { to: '/organiser/recompenses', title: 'Récompenses', sub: 'Pour une exception' },
+  { to: '/organiser/joueurs', title: 'Joueurs', sub: 'Inscrire, aider' },
+  { to: '/organiser/cotisations', title: 'Cotisations', sub: 'Qui a payé' },
+  { to: '/organiser/recompenses', title: 'Récompenses', sub: 'Badges et titres' },
+  { to: '/organiser/fonctions', title: 'Fonctions', sub: 'Allumer, éteindre' },
+  { to: '/organiser/saison', title: 'Saison', sub: 'Règles et réglages' },
+  { to: '/organiser/decisions', title: 'Décisions', sub: 'Tout est tracé' },
 ]
 
 function Stat({ value, label, alert }: { value: number; label: string; alert?: boolean }) {
@@ -57,6 +58,8 @@ function TicketsBlock() {
 
 export default function OrganizerPage() {
   const { live, upcoming, finished } = useEveningMatches()
+  const { free } = usePlayers()
+  const subOf = (t: (typeof TOOLS)[number]) => (t.to === '/organiser/joueurs' && free.length > 0 ? `${free.length} à inscrire` : t.sub)
   const disputed = finished.filter((m) => m.status === 'disputed').length
   return (
     <div className="pb-6">
@@ -71,16 +74,16 @@ export default function OrganizerPage() {
       </div>
       <ToSettle />
       <TicketsBlock />
-      <BetsSwitch />
       <h2 className="mt-7 font-display text-[24px] font-bold">Gérer</h2>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {TOOLS.map((t) => (
           <Link key={t.to} to={t.to} className="min-h-[72px] rounded-[14px] bg-night-800 px-4 py-3 hover:bg-night-700">
             <p className="text-[17px] font-semibold">{t.title}</p>
-            <p className="text-[15px] text-muted">{t.sub}</p>
+            <p className="text-[15px] text-muted">{subOf(t)}</p>
           </Link>
         ))}
       </div>
+      {/* L'ancien espace reste joignable jusqu'à la création de la saison de janvier, puis disparaît. */}
       <Link to="/admin" className="mt-6 flex min-h-11 items-center justify-center text-[16px] font-medium underline underline-offset-4">
         Tout l'espace organisateur
       </Link>

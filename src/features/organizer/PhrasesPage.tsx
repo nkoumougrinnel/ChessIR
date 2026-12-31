@@ -32,7 +32,7 @@ export default function PhrasesPage() {
 
   return (
     <div className="pb-6">
-      <PageHeader title="" back="/organiser" />
+      <PageHeader title="" back="/organiser/fonctions" />
       <h1 className="font-display text-[clamp(36px,12vw,48px)] leading-none font-extrabold tracking-[-2px]">Phrases de défi</h1>
       <p className="mt-3 text-[16px] leading-snug text-muted">Une phrase retirée n’est plus montrée, et n’est pas remboursée. Le joueur est prévenu.</p>
       {error && <div className="mt-4"><ErrorBox>{error}</ErrorBox></div>}
