@@ -221,6 +221,8 @@ async function setUsername(db: SupabaseClient, callerId: string, isAdmin: boolea
 
 const TEAM_STAGE = 'team'
 const TEAM_TIME_CLASSES = ['blitz']
+/** La 3e partie d'un échiquier d'équipes, jouée à 1 – 1. */
+const DECIDER_LEG = 3
 
 interface MatchRow {
   id: string
@@ -231,13 +233,16 @@ interface MatchRow {
   chesscom_game_id: string | null
   chesscom_checked_at: string | null
   stage: string | null
+  leg: number | null
+  round_id: string
+  tie_key: string | null
   round: { week: { start_date: string; published_at: string; status: string; closed_at: string | null } }
 }
 
 async function loadMatch(db: SupabaseClient, matchId: string) {
   const { data } = await db
     .from('matches')
-    .select('id, tournament_id, status, white_id, black_id, chesscom_game_id, chesscom_checked_at, stage, round:rounds!inner(week:weeks!inner(start_date, published_at, status, closed_at))')
+    .select('id, tournament_id, status, white_id, black_id, chesscom_game_id, chesscom_checked_at, stage, leg, round_id, tie_key, round:rounds!inner(week:weeks!inner(start_date, published_at, status, closed_at))')
     .eq('id', matchId)
     .single()
   return data as unknown as MatchRow | null
@@ -265,7 +270,14 @@ async function detectMatch(db: SupabaseClient, m: MatchRow) {
   }
 
   const week = m.round.week
-  const windowStart = searchWindowStart(week.published_at, week.start_date, t!.timezone)
+  let windowStart = searchWindowStart(week.published_at, week.start_date, t!.timezone)
+  // La 3e partie se joue après les deux premières : on ne cherche qu'après leur validation,
+  // pour ne pas reprendre l'une d'elles si elle a été déclarée à la main.
+  if (m.stage === TEAM_STAGE && m.leg === DECIDER_LEG) {
+    const { data: prior } = await db.from('matches').select('validated_at').eq('round_id', m.round_id).eq('tie_key', m.tie_key).in('leg', [1, 2])
+    const last = Math.max(0, ...(prior ?? []).map((p) => (p.validated_at ? new Date(p.validated_at).getTime() : 0)))
+    windowStart = Math.max(windowStart, Math.floor(last / 1000))
+  }
   const windowEnd = Math.floor((week.closed_at ? new Date(week.closed_at).getTime() : Date.now()) / 1000)
 
   const games: ApiGame[] = []
