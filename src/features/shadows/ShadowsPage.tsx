@@ -6,12 +6,18 @@ import { ErrorBox, PageLoader, cx } from '../../components/ui'
 import { ShadowMask } from './ShadowMask'
 import { useShadows } from './useShadows'
 import { KING_PLACE, LAST_HIGH_PLACE, SHADOW_COUNT, maskFor } from './rules'
+import { useDuelNight } from '../tickets/useDuelNight'
+import { duelTag } from '../tickets/rules'
+import { TicketStrip } from './TicketStrip'
 
 const SHADOW_PLACES = Array.from({ length: SHADOW_COUNT }, (_, i) => i + 1)
 
 export default function ShadowsPage() {
   const { profiles } = useChampionship()
   const { loading, error, byPlace, king } = useShadows()
+  const night = useDuelNight()
+  const free = new Set(night.choosing ? night.targets.filter((t) => t.available).map((t) => t.place) : [])
+  const profileName = (id: string) => profiles.get(id)?.display_name ?? 'un Éveillé'
   const nameOf = (place: number) => {
     const row = byPlace.get(place)
     return row ? (profiles.get(row.profile_id)?.display_name ?? '—') : null
@@ -60,11 +66,17 @@ export default function ShadowsPage() {
               <span className={cx('min-w-0 flex-1 truncate text-[16px] font-semibold', !nameOf(place) && 'text-faint')}>
                 {nameOf(place) ?? 'Place libre'}
               </span>
+              {free.has(place) ? (
+                <span className="rounded-full border-2 border-ink px-3 py-0.5 text-[15px] font-semibold">Libre</span>
+              ) : (
+                duelTag(place, night.duels, profileName) && <span className="shrink-0 text-[15px] text-muted">{duelTag(place, night.duels, profileName)}</span>
+              )}
               <ChevronRight size={20} className="text-muted" />
             </Link>
           </li>
         ))}
       </ul>
+      {night.choosing && night.ticket && <TicketStrip kind={night.ticket.kind} anyFree={free.size > 0} />}
     </div>
   )
 }

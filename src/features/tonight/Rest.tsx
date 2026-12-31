@@ -3,7 +3,10 @@ import { useChampionship } from '../../state/championship'
 import { TIMEZONE } from './clock'
 import { InfoRows } from '../participation/ui'
 import { LiveNow } from './EveningList'
-import { Sub, Title } from './parts'
+import { Band } from './parts'
+import { NightDuels } from '../tickets/NightDuels'
+import { SmallTicket } from '../tickets/TicketCard'
+import { useDuelNight } from '../tickets/useDuelNight'
 import { useTonight } from './useTonight'
 
 const weekday = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long' })
@@ -41,13 +44,32 @@ export function NextMatchLine() {
   )
 }
 
+/** Pas de match ce soir (maquette SoirTicket) : mon ticket, puis les duels du soir. */
 export function RestScreen() {
+  const { next } = useTonight()
+  const { profiles } = useChampionship()
+  const night = useDuelNight()
+  const t = night.ticket
   return (
-    <div className="pt-4">
-      <Title>Pas de match ce soir</Title>
-      <Sub>Profite de la soirée, ou regarde les autres jouer.</Sub>
-      <NextMatchRows withRank />
+    <>
+      <Band>
+        <h1 className="font-display text-[clamp(40px,13vw,52px)] leading-[.98] font-extrabold tracking-[-2px]">Pas de match pour toi ce soir</h1>
+        <p className="mt-3 text-[17px] text-muted">Ton prochain match : {next ? `${nextWeekday(next.round.play_date)}, 22 h` : 'après le prochain tirage'}</p>
+      </Band>
+      {t && night.status === 'open' && (
+        <SmallTicket title="Tu as un ticket" sub={`À utiliser avant ${t.kind === 'border' ? '10 h' : 'midi'}`} link={{ to: '/ticket', label: 'Ouvrir mon ticket' }} place={7} />
+      )}
+      {t && night.status === 'chosen' && t.target_place !== null && (
+        <SmallTicket
+          title="Ton duel"
+          sub={`Contre ${profiles.get(t.target_profile ?? '')?.display_name ?? 'ton Ombre'}, 22 h`}
+          link={{ to: '/ticket', label: 'Voir mon ticket' }}
+          place={t.target_place}
+        />
+      )}
+      <NightDuels duels={night.duels} date={night.date} today={night.today} />
+      {!t && night.duels.length === 0 && <NextMatchRows withRank />}
       <LiveNow />
-    </div>
+    </>
   )
 }

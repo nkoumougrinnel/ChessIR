@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formLine, nextDuelNight, nightName, targetsLine, ticketsTitle } from '../src/features/tickets/rules'
+import { deadlineLabel, duelTag, formLine, nextDuelNight, nightName, targetsLine, ticketStatus, ticketsTitle } from '../src/features/tickets/rules'
 
 describe('tickets : textes et dates', () => {
   it('prépare le soir même un mercredi ou un samedi, sinon le prochain', () => {
@@ -24,5 +24,28 @@ describe('tickets : textes et dates', () => {
     expect(targetsLine('inter_low', 12)).toBe('Peut défier 7e, 8e ou 9e')
     expect(targetsLine('border', 8)).toBe('Peut défier 4e, 5e ou 6e')
     expect(targetsLine('awake', null)).toBe('Peut défier une Ombre basse libre')
+  })
+})
+
+describe('tickets : choisir son Ombre', () => {
+  const now = Date.parse('2027-01-09T10:00:00Z')
+  it('dit si le ticket est ouvert, choisi ou expiré', () => {
+    expect(ticketStatus({ target_place: null, choose_until: '2027-01-09T11:00:00Z' }, now)).toBe('open')
+    expect(ticketStatus({ target_place: null, choose_until: '2027-01-09T09:00:00Z' }, now)).toBe('expired')
+    expect(ticketStatus({ target_place: 8, choose_until: '2027-01-09T09:00:00Z' }, now)).toBe('chosen')
+    expect(deadlineLabel('border')).toBe('10 h')
+    expect(deadlineLabel('awake')).toBe('Midi')
+  })
+
+  it('écrit qui attaque et qui est défié sur la liste des Ombres', () => {
+    const duels = [
+      { attacker: 'a7', attacker_place: 7, target_place: 5 },
+      { attacker: 'eveille', attacker_place: null, target_place: 10 },
+    ]
+    const nameOf = (id: string) => (id === 'eveille' ? 'Marius' : '?')
+    expect(duelTag(5, duels, nameOf)).toBe('défiée par la 7e')
+    expect(duelTag(7, duels, nameOf)).toBe('attaque la 5e')
+    expect(duelTag(10, duels, nameOf)).toBe('défiée par Marius')
+    expect(duelTag(3, duels, nameOf)).toBeNull()
   })
 })

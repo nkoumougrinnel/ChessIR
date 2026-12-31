@@ -103,7 +103,7 @@ export function TextLink({ to, href, onClick, children }: { to?: string; href?: 
 /** Bouton principal des écrans d'accueil : le seul bouton doré de l'écran. */
 export function BigButton({ children, disabled, onClick, type = 'button' }: { children: ReactNode; disabled?: boolean; onClick?: () => void; type?: 'button' | 'submit' }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className="btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]">
+    <button type={type} onClick={onClick} disabled={disabled} className="btn-gold mt-6 min-h-[58px] w-full rounded-[14px] py-2 font-display text-[20px] leading-tight">
       {children}
     </button>
   )

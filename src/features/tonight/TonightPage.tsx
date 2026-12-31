@@ -76,7 +76,7 @@ function Screen() {
 /** Moments calmes, sans bouton doré à l'écran : on peut y proposer les notifications et l'installation. */
 const QUIET = new Set(['rest', 'disputed'])
 /** Écrans qui commencent par un bandeau : l'en-tête s'y fond, doré ou bleu. */
-const BANDED = new Set(['no-draw', 'day', 'sent', 'expired', 'live', 'waiting', 'done', 'disputed'])
+const BANDED = new Set(['no-draw', 'rest', 'day', 'sent', 'expired', 'live', 'waiting', 'done', 'disputed'])
 
 /** Couleur du bandeau d'en-tête : doré pour un défi reçu ou une victoire à confirmer. */
 function bandOf(state: string, tonight: TonightMatch | null, game: ChesscomGame | undefined): BandTone | undefined {

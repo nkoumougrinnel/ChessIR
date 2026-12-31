@@ -66,3 +66,34 @@ export function targetsLine(kind: TicketKind, place: number | null): string {
   const above = Array.from({ length: HIGH_REACH }, (_, i) => place - HIGH_REACH + i).filter((p) => p >= 1)
   return `Peut défier ${choiceList(above)}`
 }
+
+/** Nom du ticket, en haut de la carte dorée. */
+export const KIND_NAME: Record<TicketKind, string> = {
+  inter_low: 'Ticket Inter',
+  inter_high: 'Ticket Inter',
+  border: 'Ticket Frontière',
+  awake: 'Ticket d’Éveil',
+}
+
+export type TicketStatus = 'open' | 'chosen' | 'expired'
+
+/** Ouvert tant qu'il n'est ni choisi ni passé l'heure limite. */
+export function ticketStatus(t: { target_place: number | null; choose_until: string }, now: number): TicketStatus {
+  if (t.target_place !== null) return 'chosen'
+  return Date.parse(t.choose_until) > now ? 'open' : 'expired'
+}
+
+/** « Midi » ou « 10 h » : l'heure limite écrite sur le ticket. */
+export const deadlineLabel = (kind: TicketKind) => (kind === 'border' ? '10 h' : 'Midi')
+
+/** « défiée par la 7e » (ou par le nom d'un Éveillé) / « attaque la 5e » ; null = pas de duel. */
+export function duelTag(
+  place: number,
+  duels: Array<{ attacker: string; attacker_place: number | null; target_place: number }>,
+  nameOf: (profileId: string) => string,
+): string | null {
+  const defended = duels.find((d) => d.target_place === place)
+  if (defended) return `défiée par ${defended.attacker_place === null ? nameOf(defended.attacker) : `la ${placeLabel(defended.attacker_place)}`}`
+  const attack = duels.find((d) => d.attacker_place === place)
+  return attack ? `attaque la ${placeLabel(attack.target_place)}` : null
+}
