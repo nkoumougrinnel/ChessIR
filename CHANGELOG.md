@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Vote de l'élu** : du samedi 23 h au dimanche midi, chaque équipe choisit l'Éveillé qui défiera une Ombre basse (vote secret et modifiable, mieux classé à égalité, élu d'office s'il est seul) ; suivi et relance pour l'organisateur.
 - Suppression de l’ancien espace /admin : tout passe par l’onglet Organiser.
 - Semaine des équipes, côté joueur : Ce soir avec deux ou trois parties, Mon équipe, programme, classement des équipes, partages, et une notification à la fin de chaque rencontre.
 - **Semaine des équipes, préparation** : règles, publication des 6 équipes et des 5 soirs par l'organisateur (avec échange d'Éveillés), suivi des rencontres, deux parties par échiquier (une 3e décide à 1 – 1) comptées comme un match au général.
