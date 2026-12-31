@@ -3,8 +3,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Share } from 'lucide-react'
 import { ErrorBox, PageHeader, PageLoader } from '../../components/ui'
-import { isCrownTournament } from '../../lib/phases'
-import AwardsPage from '../../pages/AwardsPage'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { maskFor } from '../shadows/rules'
@@ -15,10 +13,8 @@ import { maskLine, shelves } from './rules'
 import { Medal, Shield } from './Shield'
 
 export default function DistinctionsPage() {
-  const { loading, tournament } = useChampionship()
+  const { loading } = useChampionship()
   if (loading) return <PageLoader />
-  // Décembre garde son écran de récompenses tant que janvier n'est pas créé.
-  if (isCrownTournament(tournament)) return <AwardsPage />
   return <Distinctions />
 }
 

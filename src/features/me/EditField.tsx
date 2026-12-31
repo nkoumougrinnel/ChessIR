@@ -13,7 +13,7 @@ import { useMyPhone } from '../participation/useMyPhone'
 const NAME_MIN = 2
 const NAME_MAX = 40
 
-function EditLayout({ title, hint, children, onSave, disabled }: { title: string; hint?: ReactNode; children: ReactNode; onSave: () => Promise<void>; disabled?: boolean }) {
+export function EditLayout({ title, hint, children, onSave, disabled }: { title: string; hint?: ReactNode; children: ReactNode; onSave: () => Promise<void>; disabled?: boolean }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)

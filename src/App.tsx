@@ -4,7 +4,6 @@ import { AuthProvider, useAuth } from './state/auth'
 import { ChampionshipProvider, useChampionship } from './state/championship'
 import { hideSplash } from './lib/splash'
 import { UpdateBanner } from './components/UpdateBanner'
-import { ShareProvider } from './components/ShareSheet'
 import { authLink, isConfigured, supabase } from './lib/supabase'
 import Layout from './components/Layout'
 import { PageLoader } from './components/ui'
@@ -21,13 +20,9 @@ import MePage from './features/me/MePage'
 import SettingsPage from './features/me/SettingsPage'
 import FeePage from './features/fee/FeePage'
 import StandingsPage from './features/standings/StandingsPage'
-import PastStandingsPage from './features/standings/PastStandingsPage'
-import ProfilePage from './pages/ProfilePage'
-import EditProfilePage from './pages/EditProfilePage'
-import AwardsPage from './pages/AwardsPage'
+import PlayerPage from './features/players/PlayerPage'
+import { EditPhotoPage } from './features/me/EditPhoto'
 import NotificationsPage from './features/notifications/NotificationsPage'
-import PlayerHistoryPage from './pages/PlayerHistoryPage'
-import ArenaPage from './pages/ArenaPage'
 import ResetPasswordPage, { RESET_PATH, mustChangePassword } from './pages/ResetPasswordPage'
 import RulesPage from './features/participation/RulesPage'
 import ShadowsPage from './features/shadows/ShadowsPage'
@@ -62,9 +57,6 @@ const AdminWeeks = lazy(() => import('./admin/AdminWeeks'))
 const AdminMatches = lazy(() => import('./admin/AdminMatches'))
 const AdminMatchDetail = lazy(() => import('./admin/AdminMatchDetail'))
 const AdminStandings = lazy(() => import('./admin/AdminStandings'))
-const AdminAwards = lazy(() => import('./admin/AdminAwards'))
-const AdminTeams = lazy(() => import('./admin/AdminTeams'))
-const AdminChristmas = lazy(() => import('./admin/AdminChristmas'))
 const AdminShadows = lazy(() => import('./features/shadows/AdminShadows'))
 const AdminFees = lazy(() => import('./features/fee/AdminFees'))
 
@@ -135,7 +127,6 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ChampionshipProvider>
-          <ShareProvider>
           <SplashGate />
           <RecoveryRedirect />
           <UpdateBanner />
@@ -156,20 +147,16 @@ export default function App() {
               <Route path="matchs/:id/decision" element={<DecisionPage />} />
               <Route path="matchs/:id/declarer" element={<DeclarePage />} />
               <Route path="matchs/:id/contester" element={<ContestPage />} />
-              <Route path="arene" element={<ArenaPage />} />
               <Route path="classement" element={<StandingsPage />} />
-              <Route path="classement/saison/:id" element={<PastStandingsPage />} />
               <Route path="profil" element={<MePage />} />
               <Route path="profil/reglages" element={<SettingsPage />} />
               <Route path="cotisation" element={<FeePage />} />
-              <Route path="profil/modifier" element={<EditProfilePage />} />
+              <Route path="profil/photo" element={<EditPhotoPage />} />
               <Route path="profil/nom" element={<EditNamePage />} />
               <Route path="profil/chesscom" element={<EditChesscomPage />} />
               <Route path="profil/whatsapp" element={<EditWhatsAppPage />} />
               <Route path="profil/recompenses" element={<Suspense fallback={<PageLoader />}><DistinctionsPage /></Suspense>} />
-              <Route path="joueurs/:participantId" element={<ProfilePage />} />
-              <Route path="joueurs/:participantId/historique" element={<PlayerHistoryPage />} />
-              <Route path="recompenses" element={<AwardsPage />} />
+              <Route path="joueurs/:participantId" element={<PlayerPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="installer" element={<InstallPage />} />
               <Route path="regles" element={<RulesPage />} />
@@ -211,18 +198,14 @@ export default function App() {
               <Route index element={<AdminDashboard />} />
               <Route path="joueurs" element={<AdminPlayers />} />
               <Route path="semaines" element={<AdminWeeks />} />
-              <Route path="equipes" element={<AdminTeams />} />
-              <Route path="noel" element={<AdminChristmas />} />
               <Route path="ombres" element={<AdminShadows />} />
               <Route path="cotisations" element={<AdminFees />} />
               <Route path="matchs" element={<AdminMatches />} />
               <Route path="matchs/:id" element={<AdminMatchDetail />} />
               <Route path="classements" element={<AdminStandings />} />
-              <Route path="recompenses" element={<AdminAwards />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-          </ShareProvider>
         </ChampionshipProvider>
       </AuthProvider>
     </BrowserRouter>

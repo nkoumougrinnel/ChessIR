@@ -4,10 +4,9 @@ import { ChevronRight } from 'lucide-react'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { useProgress } from '../../hooks/useProgress'
-import { AchievementBadge, usePlayerAchievements } from '../../components/achievements'
+import { usePlayerAchievements } from '../../components/achievements'
+import { Medal } from '../distinctions/Shield'
 import { PageLoader } from '../../components/ui'
-import { isCrownTournament } from '../../lib/phases'
-import ProfilePage from '../../pages/ProfilePage'
 import { ShadowBanner } from '../shadows/ShadowBanner'
 import { RankChart } from './RankChart'
 import { rankJourney } from './rules'
@@ -93,7 +92,7 @@ function Me() {
           </div>
           <div className="mt-2 flex items-center gap-2">
             {unlocked.slice(0, BADGES_SHOWN).map((a) => (
-              <AchievementBadge key={a.id} achievement={a} unlocked count={counts.get(a.id)} size={52} />
+              <Medal key={a.id} achievement={a} shape="round" size={48} />
             ))}
             {unlocked.length > BADGES_SHOWN && <span className="pl-1 font-display text-[20px] font-bold">+{unlocked.length - BADGES_SHOWN}</span>}
           </div>
@@ -103,7 +102,7 @@ function Me() {
       <nav className="mt-7">
         {balance !== null && <Row to="/boutique" label="Boutique" value={`${balance} ${tokensWord(balance)}`} />}
         <Row to="/matchs" label="Mes matchs" value={live ? `${live.played} ${plural(live.played, 'joué')}` : undefined} />
-        {me && (
+        {me && tournament?.status !== 'finished' && (
           <Row to="/cotisation" label="Cotisation" value={fee.loading ? undefined : fee.step === 'paid' ? 'Payée' : fee.step === 'declared' ? 'En vérification' : 'À payer'} />
         )}
         {me && isLastDayOfMonth() && <Row to="/partager/mois" label="Mon mois, à partager" />}
@@ -115,9 +114,7 @@ function Me() {
 }
 
 export default function MePage() {
-  const { loading, tournament } = useChampionship()
+  const { loading } = useChampionship()
   if (loading) return <PageLoader />
-  // Décembre garde son profil (équipes, Noël) tant que janvier n'est pas créé.
-  if (isCrownTournament(tournament)) return <ProfilePage />
   return <Me />
 }

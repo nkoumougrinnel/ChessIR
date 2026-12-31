@@ -8,8 +8,6 @@ import { useChampionship } from '../../state/championship'
 import { EmptyState, PageLoader } from '../../components/ui'
 import { InstallCard } from '../../components/InstallCard'
 import { PushCard } from '../../components/PushCard'
-import { isCrownTournament } from '../../lib/phases'
-import HomePage from '../../pages/HomePage'
 import { BeforeDrawCard } from '../participation/BeforeDrawCard'
 import { SeasonFlow } from '../participation/SeasonFlow'
 import { useSeason } from '../participation/useSeason'
@@ -18,6 +16,7 @@ import { Done, Disputed, ToConfirm } from './AfterGame'
 import { ChallengeScreen, GameDay, LiveScreen } from './BeforeGame'
 import { LiveNow } from './EveningList'
 import { RestScreen } from './Rest'
+import { BetweenSeasons } from './BetweenSeasons'
 import { TonightHeader, type BandTone } from './parts'
 import { outcomeFor } from '../../lib/format'
 import type { ChesscomGame } from '../../lib/types'
@@ -102,8 +101,14 @@ export default function TonightPage() {
         L'organisateur n'a pas encore créé le championnat. Reviens bientôt !
       </EmptyState>
     )
-  // Le palmarès de décembre garde son accueil tant que janvier n'est pas créé.
-  if (isCrownTournament(tournament)) return <HomePage />
+  // La saison est finie et la suivante n'est pas encore créée.
+  if (tournament.status === 'finished')
+    return (
+      <>
+        <TonightHeader now={now} />
+        <BetweenSeasons />
+      </>
+    )
 
   return (
     <>

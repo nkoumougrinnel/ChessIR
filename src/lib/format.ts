@@ -23,14 +23,11 @@ export const ddmm = (iso: string) => {
 
 export const weekLabel = (n: number) => `Semaine ${String(n).padStart(2, '0')}`
 
-/**
- * Sept jours à partir du départ : du lundi au dimanche jusqu'en décembre 2026, du dimanche au samedi
- * depuis janvier 2027. La semaine de Noël de DECEMBER CROWN court jusqu'au 31 (11 jours).
- */
-export function weekRange(startIso: string, kind?: string): string {
+/** Sept jours à partir du départ : du dimanche au samedi. */
+export function weekRange(startIso: string): string {
   const start = parseDay(startIso)
   const end = new Date(start)
-  end.setDate(start.getDate() + (kind === 'christmas' ? 10 : 6))
+  end.setDate(start.getDate() + 6)
   return `${ddmm(startIso)} – ${ddmm(toIsoDay(end))}`
 }
 
@@ -51,13 +48,6 @@ export function nextWeekStart(from = new Date(), notBefore?: string): string {
   return toIsoDay(d)
 }
 
-/** Prochain lundi (ou aujourd'hui si on est lundi) : sert encore à la semaine de Noël, qui part un lundi. */
-export function nextMonday(from = new Date()): string {
-  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate())
-  const delta = (8 - d.getDay()) % 7
-  d.setDate(d.getDate() + delta)
-  return toIsoDay(d)
-}
 
 export function relativeTime(iso: string): string {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000

@@ -1,16 +1,18 @@
 /** Les saisons (un championnat par mois) : liste et nom du mois. */
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { isCrownTournament } from '../../lib/phases'
 import type { Tournament } from '../../lib/types'
 import { TIMEZONE } from '../tonight/clock'
 
 const MONTH = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, month: 'long' })
 
-/** « décembre », « janvier ». DECEMBER CROWN a commencé fin novembre : il reste « décembre ». */
+/** Une saison peut démarrer quelques jours avant le 1er (décembre a commencé le 29 novembre). */
+const EARLY_START_DAYS = 5
+const DAY_MS = 86_400_000
+
+/** « décembre », « janvier » : le mois de la saison, même si elle a démarré fin du mois d'avant. */
 export function seasonMonth(t: Tournament): string {
-  if (isCrownTournament(t)) return 'décembre'
-  return MONTH.format(new Date(t.started_at ?? t.created_at))
+  return MONTH.format(new Date(new Date(t.started_at ?? t.created_at).getTime() + EARLY_START_DAYS * DAY_MS))
 }
 
 export const capitalize = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`
@@ -38,4 +40,10 @@ export function useSeasons() {
     }
   }, [])
   return seasons
+}
+
+/** Le mois qui suit une saison : « janvier » après décembre. */
+export function nextSeasonMonth(t: Tournament): string {
+  const d = new Date(new Date(t.started_at ?? t.created_at).getTime() + EARLY_START_DAYS * DAY_MS)
+  return MONTH.format(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 15)))
 }
