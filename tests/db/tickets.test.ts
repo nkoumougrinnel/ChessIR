@@ -53,11 +53,14 @@ beforeAll(async () => {
     .select('id, profile_id')
   if (error) throw error
   for (const row of parts!) partOf.set(row.profile_id, row.id)
-  await service.from('shadows').insert(
-    Object.entries(SETUP)
+  // L'adversaire de tous ces matchs tient la 1re place, qui ne reçoit jamais de ticket :
+  // il gagne souvent, il ne doit pas devenir candidat.
+  await service.from('shadows').insert([
+    { tournament_id: january, place: 1, profile_id: filler.id },
+    ...Object.entries(SETUP)
       .filter(([, s]) => s.place !== null)
       .map(([name, s]) => ({ tournament_id: january, place: s.place, profile_id: p[name].id })),
-  )
+  ])
   // Trois tours avant le mercredi, chacun contre le même adversaire.
   const { data: week } = await service.from('weeks').insert({ tournament_id: january, number: 1, start_date: shift(wednesday, -10) }).select('id').single()
   for (let i = 0; i < 3; i++) {
