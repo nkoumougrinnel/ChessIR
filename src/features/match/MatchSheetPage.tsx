@@ -153,7 +153,7 @@ function Sheet() {
       )}
       {profile?.role === 'admin' && (
         <div className="mt-2 text-center">
-          <Link to={`/admin/matchs/${match.id}`} className="inline-flex min-h-11 items-center text-[15px] text-muted underline underline-offset-4">Gérer ce match</Link>
+          <Link to={`/organiser/matchs/${match.id}`} className="inline-flex min-h-11 items-center text-[15px] text-muted underline underline-offset-4">Gérer ce match</Link>
         </div>
       )}
     </>

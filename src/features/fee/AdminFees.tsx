@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useChampionship } from '../../state/championship'
 import { friendlyError } from '../../lib/supabase'
 import { ErrorBox, PageHeader, PageLoader, Spinner, cx, useToast } from '../../components/ui'
-import { PhoneSetting } from '../tonight/OrganizerPhoneSetting'
+import { PhoneSetting } from './PhoneSetting'
 import { decideFee, fetchFees, remindUnpaidFees, setFeePaidByHand } from './api'
 import { FEE_AMOUNT, operatorLabel, type FeePayment } from './rules'
 
