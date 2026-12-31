@@ -1,6 +1,6 @@
 /** Créer mon compte : nom, pseudo Chess.com vérifié, WhatsApp, e-mail, mot de passe. */
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { supabase, friendlyError } from '../../lib/supabase'
 import { ErrorBox, Spinner } from '../../components/ui'
 import { normalizePhone } from '../participation/phone'
@@ -80,11 +80,11 @@ export function SignupForm({ email, onEmail, onBack }: { email: string; onEmail:
   return (
     <div className="mx-auto min-h-dvh max-w-sm px-5 pt-4 pb-10 animate-rise">
       <button type="button" onClick={onBack} className="-ml-2 grid size-11 place-items-center text-muted hover:text-ink" aria-label="Retour">
-        <ArrowLeft size={24} />
+        <ChevronLeft size={28} />
       </button>
       <h1 className="mt-2 font-display text-[34px] leading-tight font-extrabold tracking-[-1.5px]">Créer mon compte</h1>
       <form onSubmit={submit} className="mt-6 space-y-3.5" noValidate>
-        <Field label="Ton nom dans l'app" autoComplete="nickname" maxLength={40} value={name} error={errors.name}
+        <Field label="Ton nom dans l'app" placeholder="Germain" autoComplete="nickname" maxLength={40} value={name} error={errors.name}
           onChange={(e) => (setName(e.target.value), clear('name'))} />
         <Field label="Pseudo Chess.com" placeholder="On vérifie qu'il existe" autoCapitalize="none" autoCorrect="off" spellCheck={false}
           value={chess} error={errors.chess}

@@ -9,6 +9,8 @@ import logo from '../assets/logo.png'
 import { isChristmasSeason } from '../lib/season'
 import { SantaHat, Snowfall } from './Festive'
 import { TabBar } from '../features/tonight/TabBar'
+import { OfflineScreen } from '../features/offline/OfflineScreen'
+import { useOnline } from '../features/offline/useOnline'
 
 
 export function Logo({ size = 28 }: { size?: number }) {
@@ -29,17 +31,20 @@ export function Brand() {
   )
 }
 
-export function BellButton() {
+/** La cloche ; `onGold` sur un bandeau doré (icône et pastille en sombre). */
+export function BellButton({ onGold = false }: { onGold?: boolean }) {
   const { unread } = useChampionship()
   return (
     <Link
       to="/notifications"
-      className="relative grid size-10 place-items-center rounded-full text-ink hover:bg-white/5"
+      className={`relative grid size-11 place-items-center rounded-full hover:bg-white/5 ${onGold ? 'text-night-950' : 'text-ink'}`}
       aria-label={unread ? `Notifications (${unread} non lues)` : 'Notifications'}
     >
       <Bell size={22} />
       {unread > 0 && (
-        <span className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-gold-400 px-1 text-[11px] font-bold text-night-950">
+        <span
+          className={`absolute top-1 right-1 grid min-w-[18px] place-items-center rounded-full px-1 text-[11px] font-bold ${onGold ? 'bg-night-950 text-ink' : 'bg-gold-400 text-night-950'}`}
+        >
           {unread > 9 ? '9+' : unread}
         </span>
       )}
@@ -113,6 +118,23 @@ export default function Layout() {
   const arena = useArenaActivity()
   useArenaAlerts()
   const location = useLocation()
+  const { reload } = useChampionship()
+  const online = useOnline()
+  const wasOffline = useRef(false)
+
+  // Le réseau revient : on recharge sans attendre que le joueur touche « Réessayer ».
+  useEffect(() => {
+    if (!online) wasOffline.current = true
+    else if (wasOffline.current) {
+      wasOffline.current = false
+      void reload()
+    }
+  }, [online, reload])
+
+  async function retry() {
+    // Le navigateur rate parfois l'événement « online » : on lui redemande.
+    if (navigator.onLine) window.dispatchEvent(new Event('online'))
+  }
 
   const xmas = isChristmasSeason()
   useEffect(() => {
@@ -124,7 +146,7 @@ export default function Layout() {
       {xmas && location.pathname === '/' && <Snowfall />}
       <IncomingChallengeBanner />
       <main key={location.pathname} className="relative z-10 flex-1 px-4 pb-28 animate-fade">
-        <Outlet />
+        {online ? <Outlet /> : <OfflineScreen bell={<BellButton />} onRetry={retry} />}
       </main>
       <TabBar organizer={profile?.role === 'admin'} attention={actions + arena.incoming} />
     </div>

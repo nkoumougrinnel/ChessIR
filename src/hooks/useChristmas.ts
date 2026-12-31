@@ -21,7 +21,7 @@ export function useChristmas() {
         status: m.status,
         result: m.result,
         event: m.event,
-        stage: m.stage,
+        stage: m.stage === 'duel' ? null : m.stage, // un duel de janvier n'a jamais d'event : il est déjà écarté
         leg: m.leg,
         tieKey: m.tie_key,
       }))

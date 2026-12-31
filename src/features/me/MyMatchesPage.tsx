@@ -9,6 +9,7 @@ import type { ParticipantGame } from '../../lib/types'
 import { TIMEZONE, eveningClock } from '../tonight/clock'
 import { capitalize, seasonMonth, useSeasons } from '../standings/seasons'
 import { useMyGames } from './myGames'
+import { outcomeFor } from '../../lib/format'
 
 const DAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, day: 'numeric', month: 'long' })
 const WEEKDAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric' })
@@ -17,14 +18,18 @@ const noon = (d: string) => new Date(`${d}T12:00:00+01:00`)
 const PILL: Record<string, [string, string]> = {
   W: ['Victoire', 'bg-gold-400 text-night-950'],
   D: ['Nulle', 'bg-night-600 text-ink'],
-  L: ['Défaite', 'border-2 border-night-500'],
+  L: ['Défaite', 'border-2 border-night-400'],
   unplayed: ['Non joué', 'border-2 border-night-600 text-muted'],
   pending: ['En attente', 'border-2 border-night-600 text-muted'],
   disputed: ['Contesté', 'border-2 border-loss/60 text-loss'],
 }
 
+const DUEL_OUTCOME = { win: 'W', draw: 'D', loss: 'L' } as const
+
 function pillOf(g: ParticipantGame) {
   if (g.status === 'validated' && g.outcome) return PILL[g.outcome]
+  // Un duel ne compte pas au classement : la vue ne donne pas son résultat, on le retrouve ici.
+  if (g.status === 'validated' && g.result && g.stage === 'duel') return PILL[DUEL_OUTCOME[outcomeFor(g.result, g.color)]]
   if (g.status === 'scheduled') return PILL.unplayed
   return PILL[g.status] ?? PILL.pending
 }
@@ -58,7 +63,7 @@ export default function MyMatchesPage() {
         {right}
       </>
     )
-    const cls = 'flex min-h-[64px] items-center gap-3 border-t border-night-700 py-2'
+    const cls = 'flex min-h-[64px] items-center gap-3 border-t border-line py-2'
     // La fiche du match ne connaît que la saison en cours.
     return (
       <li key={g.match_id}>
@@ -80,7 +85,7 @@ export default function MyMatchesPage() {
               aria-pressed={filter === key}
               className={cx(
                 'min-h-11 rounded-full px-5 text-[16px] font-semibold',
-                filter === key ? 'bg-gold-400 text-night-950' : 'border-2 border-night-500 hover:bg-white/[0.04]',
+                filter === key ? 'bg-gold-400 text-night-950' : 'border-2 border-night-400 hover:bg-white/[0.04]',
               )}
             >
               {label}

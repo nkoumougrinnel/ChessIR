@@ -1,20 +1,25 @@
 /** Après la partie : résultat à confirmer, en attente, contesté, fini. */
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Moon } from 'lucide-react'
 import { useChampionship } from '../../state/championship'
 import * as api from '../../lib/api'
 import { friendlyError } from '../../lib/supabase'
 import { ErrorBox, Spinner } from '../../components/ui'
 import { OUTCOME_POINTS, outcomeFor, type Outcome } from '../../lib/format'
 import { kFor, ratingStakes, signed } from '../../lib/rating'
+import { isDuel } from '../tickets/duel'
+import { NewMaskScreen } from '../tickets/NewMaskScreen'
 import type { ChesscomGame, MatchResult } from '../../lib/types'
-import { BigButton, InfoRows, TextLink } from '../participation/ui'
+import { BigButton, TextLink } from '../participation/ui'
+import { useShareActions } from '../../hooks/useShareActions'
 import { maskFor } from '../shadows/rules'
 import { useShadows } from '../shadows/useShadows'
 import { TIMEZONE } from './clock'
-import { NextMatchRows, nextWeekday } from './Rest'
-import { OutlineLink, Sub, Title } from './parts'
+import { NextMatchLine, NextMatchRows, nextWeekday } from './Rest'
+import { Band, Kicker, LinkPair, Sub, Title } from './parts'
 import { EveningCount, LiveNow } from './EveningList'
-import { useTonight, type TonightMatch } from './useTonight'
+import { useEveningMatches, useTonight, type TonightMatch } from './useTonight'
 
 const WORD: Record<Outcome, string> = { win: 'Victoire', draw: 'Nulle', loss: 'Défaite' }
 const hhmm = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit' })
@@ -48,69 +53,137 @@ export function ToConfirm({ tm, game }: { tm: TonightMatch; game?: ChesscomGame 
     }
   }
 
+  const after = stake !== null && mine != null ? mine + stake : null
   return (
-    <div className="pt-4">
-      <p className="text-[15px] font-semibold text-muted">Partie terminée</p>
-      <Title>{WORD[outcome]}</Title>
-      <Sub>contre {nameOf(tm.opponentId)}{place != null ? `, ${maskFor(place).name}` : ''}</Sub>
-      <InfoRows rows={[['Points', pts(outcome)], ...(stake !== null && mine != null ? [['Ta note', `${mine + stake} (${signed(stake)})`] as [string, string]] : [])]} />
-      <p className="mt-5 text-[16px] leading-snug">
+    <>
+      <Band tone={outcome === 'win' ? 'gold' : 'night'}>
+        <Kicker>Partie terminée</Kicker>
+        <h1 className="mt-1 font-display text-[clamp(60px,20vw,80px)] leading-[.95] font-extrabold tracking-[-3px]">{WORD[outcome]}</h1>
+        <p className="mt-2 text-[18px] font-semibold">
+          contre {nameOf(tm.opponentId)}
+          {place != null ? `, ${maskFor(place).name}` : ''}
+        </p>
+        {isDuel(tm.match) ? (
+          <p className="mt-4 text-[17px]">Un duel pour un masque : ni points ni note.</p>
+        ) : (
+          <div className="mt-5 flex gap-8">
+            <Stat value={pts(outcome)} label={Math.abs(OUTCOME_POINTS[outcome]) > 1 ? 'points' : 'point'} />
+            {after !== null && <Stat value={String(after)} label={`ta note, ${signed(stake!)}`} />}
+          </div>
+        )}
+      </Band>
+      <p className="mt-6 text-[16px] leading-snug">
         {game
           ? `L’app a retrouvé votre partie de ${time(game.end_time)} sur Chess.com. C’est bien celle-là ?`
           : `${nameOf(tm.opponentId)} a déclaré ce résultat. C’est juste ?`}
       </p>
       <ErrorBox>{error}</ErrorBox>
       <BigButton onClick={() => void answer(true)} disabled={busy}>{busy ? <Spinner className="text-night-950" /> : 'Oui, confirmer'}</BigButton>
-      <OutlineLink to={game ? `/matchs/${tm.match.id}/declarer` : `/matchs/${tm.match.id}/contester`}>Non, contester</OutlineLink>
-      {game && <div className="mt-2 text-center"><TextLink href={game.game_url}>Voir la partie</TextLink></div>}
+      <LinkPair>
+        <TextLink to={game ? `/matchs/${tm.match.id}/declarer` : `/matchs/${tm.match.id}/contester`}>Non, contester</TextLink>
+        {game && <TextLink href={game.game_url}>Voir la partie</TextLink>}
+      </LinkPair>
       <LiveNow />
+    </>
+  )
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div>
+      <p className="font-display text-[38px] leading-none font-extrabold">{value}</p>
+      <p className="mt-1 text-[14px]">{label}</p>
     </div>
   )
 }
 
-/** Fini (ou déclaré par moi, en attente) : « Bien joué » après une victoire, « C’est enregistré » sinon. */
+/** Fini (ou déclaré par moi, en attente) : « Bien joué » après une victoire, « À jeudi » sinon. */
 export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
   const { nameOf, me } = useChampionship()
   const { next } = useTonight()
+  const { all } = useEveningMatches()
+  const share = useShareActions()
   const result = tm.match.result ?? tm.match.declared_result
   const outcome = result ? outcomeFor(result, tm.color) : null
+  const duel = isDuel(tm.match)
+  // Le défiant qui a gagné son duel : « Tu deviens Ombre de… ».
+  if (duel && outcome === 'win' && tm.color === 'white' && !waiting && tm.match.status === 'validated') return <NewMaskScreen opponentId={tm.opponentId} />
   if (outcome === 'win') {
+    const score = tm.color === 'white' ? '1 – 0' : '0 – 1'
+    const [white, black] = tm.color === 'white' ? [me!.id, tm.opponentId] : [tm.opponentId, me!.id]
     return (
-      <div className="pt-4">
-        <Title>Bien joué</Title>
-        <Sub>Tu as battu {nameOf(tm.opponentId)}</Sub>
-        <InfoRows
-          rows={[
-            ['Points', waiting ? '+3, dès qu’il confirme' : '+3'],
-            ['Score', `${nameOf(me!.id)} ${tm.color === 'white' ? '1 – 0' : '0 – 1'} ${nameOf(tm.opponentId)}`],
-          ]}
-        />
-        <NextMatchRows />
-        <LiveNow />
-      </div>
+      <>
+        <Band>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="font-display text-[clamp(52px,16vw,62px)] leading-[.92] font-extrabold tracking-[-2.5px]">
+              Bien
+              <br />
+              joué
+            </h1>
+            <Moon size={64} className="mt-2 shrink-0 fill-gold-400 text-gold-400" aria-hidden />
+          </div>
+          <Sub>Tu as battu {nameOf(tm.opponentId)}</Sub>
+          {duel ? (
+            <p className="mt-3 text-[17px] font-semibold">
+              {tm.color === 'black' ? 'Tu gardes ton masque.' : 'Son masque est à toi dès qu’il confirme.'}
+            </p>
+          ) : (
+            <p className="mt-3 text-[17px]">
+              <span className="font-display text-[30px] font-extrabold text-gold-400">+3</span> points{waiting ? ', dès qu’il confirme' : ''}
+            </p>
+          )}
+        </Band>
+        <div className="flex min-h-[56px] items-center justify-between gap-3 border-b border-line text-[16px]">
+          <span className="min-w-0 truncate font-semibold">
+            {nameOf(white)} {score} {nameOf(black)}
+          </span>
+          <button onClick={() => share.match(tm.match)} className="min-h-11 shrink-0 font-semibold underline underline-offset-4">
+            Partager
+          </button>
+        </div>
+        <LiveNow title="La soirée continue" />
+        <NextMatchLine />
+      </>
     )
   }
   return (
-    <div className="pt-4">
-      <p className="text-[15px] font-semibold text-muted">C'est enregistré</p>
-      <Title>{next ? `À ${nextWeekday(next.round.play_date)}` : 'À bientôt'}</Title>
-      <Sub>{outcome ? 'Ta revanche, c’est le prochain match.' : 'Ce match a été réglé par l’organisateur.'}</Sub>
-      {waiting && <p className="mt-2 text-[15px] text-muted">Les points arrivent quand {nameOf(tm.opponentId)} a confirmé.</p>}
+    <>
+      <Band>
+        <Kicker>C'est enregistré</Kicker>
+        <h1 className="mt-1 font-display text-[clamp(56px,19vw,76px)] leading-[.95] font-extrabold tracking-[-3px]">
+          {next ? `À ${nextWeekday(next.round.play_date)}` : 'À bientôt'}
+        </h1>
+        <p className="mt-2 text-[17px] font-semibold">{outcome ? 'Ta revanche, c’est le prochain match.' : 'Ce match a été réglé par l’organisateur.'}</p>
+      </Band>
+      {waiting && (
+        <p className="mt-4 text-[15px] text-muted">
+          {duel ? 'Le résultat compte' : 'Les points arrivent'} quand {nameOf(tm.opponentId)} a confirmé.
+        </p>
+      )}
       <NextMatchRows withRank />
-      <EveningCount />
-    </div>
+      {all.length > 0 && (
+        <Link to="/ce-soir/matchs" className="btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]">
+          Voir les {all.length} matchs du soir
+        </Link>
+      )}
+      <LinkPair>
+        <TextLink to="/classement">Voir le classement</TextLink>
+      </LinkPair>
+    </>
   )
 }
 
 export function Disputed({ tm }: { tm: TonightMatch }) {
   const { nameOf } = useChampionship()
   return (
-    <div className="pt-4">
-      <p className="text-[15px] font-semibold text-muted">Résultat contesté</p>
-      <Title>L'organisateur décide</Title>
-      <Sub>Il regarde ta partie contre {nameOf(tm.opponentId)} et tranche. Personne ne reçoit de points avant sa décision, et vous serez prévenus tous les deux.</Sub>
+    <>
+      <Band>
+        <Kicker>Résultat contesté</Kicker>
+        <Title>L'organisateur décide</Title>
+        <Sub>Il regarde ta partie contre {nameOf(tm.opponentId)} et tranche. Personne ne reçoit de points avant sa décision, et vous serez prévenus tous les deux.</Sub>
+      </Band>
       <NextMatchRows />
       <EveningCount />
-    </div>
+    </>
   )
 }

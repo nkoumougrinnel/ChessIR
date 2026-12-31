@@ -4,7 +4,7 @@ import { useAuth } from '../state/auth'
 import { WelcomeScreen } from '../features/auth/WelcomeScreen'
 import { SignupForm } from '../features/auth/SignupForm'
 import { LoginForm } from '../features/auth/LoginForm'
-import { ForgotPasswordForm } from './ResetPasswordPage'
+import { ForgotScreen } from '../features/auth/ForgotScreen'
 
 type View = 'welcome' | 'signup' | 'login' | 'forgot'
 
@@ -23,12 +23,6 @@ export default function AuthPage() {
   if (view === 'signup') return <SignupForm email={email} onEmail={setEmail} onBack={() => setView('welcome')} />
   if (view === 'login')
     return <LoginForm email={email} onEmail={setEmail} onForgot={() => setView('forgot')} onSignup={() => setView('signup')} />
-  if (view === 'forgot')
-    return (
-      <div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-5 py-10 animate-rise">
-        <h1 className="mb-4 font-display text-[28px] font-extrabold tracking-[-1px]">Mot de passe oublié</h1>
-        <ForgotPasswordForm initialEmail={email} onBack={() => setView('login')} />
-      </div>
-    )
+  if (view === 'forgot') return <ForgotScreen email={email} onBack={() => setView('login')} />
   return <WelcomeScreen onSignup={() => setView('signup')} onLogin={() => setView('login')} />
 }

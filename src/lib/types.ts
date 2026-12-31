@@ -104,7 +104,7 @@ export interface Match {
   chesscom_checked_at: string | null
   /** Tournois de Noël : compétition, étape, manche et confrontation. */
   event: 'kings' | 'princes' | 'challengers' | 'clash' | 'survival' | null
-  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage' | null
+  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage' | 'duel' | null
   leg: number | null
   tie_key: string | null
 }
@@ -119,7 +119,7 @@ export interface Bye {
 export interface MatchLog {
   id: string
   match_id: string
-  action: 'declare' | 'confirm' | 'contest' | 'admin_set' | 'admin_unplayed' | 'admin_reset' | 'detect' | 'link_game' | 'unlink_game'
+  action: 'declare' | 'confirm' | 'contest' | 'admin_set' | 'admin_unplayed' | 'admin_reset' | 'detect' | 'link_game' | 'unlink_game' | 'admin_postpone'
   result: MatchResult | null
   actor_id: string | null
   comment: string | null
@@ -145,6 +145,8 @@ export interface ParticipantGame {
   opponent_rank_at_draw: number | null
   outcome: 'W' | 'D' | 'L' | null
   points: number | null
+  /** 'duel' pour un duel pour un masque : ni outcome ni points (ils ne comptent pas). */
+  stage: Match['stage']
 }
 
 export interface StandingRow {

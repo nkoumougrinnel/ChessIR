@@ -137,7 +137,13 @@ export function PageHeader({
 }) {
   const navigate = useNavigate()
   return (
-    <header className="sticky top-0 z-20 -mx-4 mb-4 flex h-14 items-center gap-2 border-b border-white/[0.04] bg-night-950/90 px-4 backdrop-blur-lg">
+    <header
+      className={cx(
+        'z-20 -mx-4 mb-4 flex h-14 items-center gap-2 px-4',
+        // Sans titre (écrans de janvier), seule la flèche reste : pas de bandeau.
+        title ? 'sticky top-0 border-b border-white/[0.04] bg-night-950/90 backdrop-blur-lg' : 'mt-2',
+      )}
+    >
       <div className="w-10">
         {back && (
           <button
@@ -145,7 +151,7 @@ export function PageHeader({
             className="-ml-2 grid size-10 place-items-center rounded-full text-ink hover:bg-white/5"
             aria-label="Retour"
           >
-            <ChevronLeft size={24} />
+            <ChevronLeft size={title ? 24 : 28} />
           </button>
         )}
       </div>

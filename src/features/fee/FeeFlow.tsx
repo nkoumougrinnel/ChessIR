@@ -32,7 +32,7 @@ function Milestone({ state, title, sub }: { state: 'done' | 'next' | 'later'; ti
       <span
         className={cx(
           'mt-0.5 size-7 rounded-full border-[3px]',
-          state === 'done' ? 'border-gold-400 bg-gold-400' : state === 'next' ? 'border-gold-400' : 'border-night-500',
+          state === 'done' ? 'border-gold-400 bg-gold-400' : state === 'next' ? 'border-gold-400' : 'border-night-400',
         )}
         aria-hidden
       />

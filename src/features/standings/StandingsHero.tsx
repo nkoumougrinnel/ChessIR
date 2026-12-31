@@ -6,7 +6,7 @@ export function StandingsHero({ title, place, right }: { title: string; place: M
   return (
     <div className="relative -mx-4 -mt-4 mb-2 overflow-hidden bg-night-800 px-5 pt-5 pb-6">
       <div className="flex min-h-11 items-center justify-between gap-3">
-        <h1 className="truncate font-display text-[20px] font-bold">{title}</h1>
+        <h1 className="truncate text-[17px] font-semibold">{title}</h1>
         {right}
       </div>
       {place && (
@@ -34,7 +34,7 @@ export function StandingsHero({ title, place, right }: { title: string; place: M
 /** Onglets soulignés, comme les maquettes (le doré reste pour le bouton principal). */
 export function UnderlineTabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: Array<[T, string]> }) {
   return (
-    <div className="-mx-4 mb-4 flex gap-7 border-b border-night-700 px-5" role="tablist">
+    <div className="-mx-4 mb-4 flex gap-7 border-b border-line px-5" role="tablist">
       {options.map(([key, label]) => (
         <button
           key={key}

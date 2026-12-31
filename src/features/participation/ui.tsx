@@ -2,14 +2,18 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cx } from '../../components/ui'
+import { Knight } from '../../components/Knight'
 
 /** Le soleil et le cavalier sur le bandeau du haut. */
 /** `crop` : bandeau plus large que haut, on garde le bas de l'illustration (le soleil et le cavalier). */
+/** Recadrage plus serré du bandeau : le soleil et le cavalier paraissent plus grands (maquette CeSoir). */
+const CROP_VIEW = '60 60 330 340'
+
 export function Hero({ className, tone = 'night', crop = false }: { className?: string; tone?: 'night' | 'gold'; crop?: boolean }) {
   const gold = tone === 'gold'
   return (
     <div aria-hidden className={cx('relative -mx-4 overflow-hidden', gold ? 'bg-gold-400' : 'bg-night-800', className)}>
-      <svg viewBox="0 0 390 400" preserveAspectRatio={crop ? 'xMidYMax slice' : 'xMidYMax meet'} className="absolute inset-0 size-full">
+      <svg viewBox={crop ? CROP_VIEW : '0 0 390 400'} preserveAspectRatio={crop ? 'xMaxYMax slice' : 'xMidYMax meet'} className="absolute inset-0 size-full">
         {!gold && <circle cx="300" cy="400" r="128" className="fill-gold-400" />}
         <g transform={gold ? 'translate(115 150) scale(.96)' : 'translate(206 224) scale(.96)'} className="fill-night-950">
           <path d="M76 38C66 74 64 118 70 162H50C45 128 48 98 58 76 65 61 73 50 76 38Z" />
@@ -24,13 +28,41 @@ export function Hero({ className, tone = 'night', crop = false }: { className?: 
   )
 }
 
+/**
+ * Bandeau d'accueil avec le titre posé dessus (maquettes Bienvenue, Participer, Inscrit) :
+ * bleu avec le soleil et le cavalier en bas à droite, ou doré avec un petit cavalier au-dessus du titre.
+ */
+export function HeroTitle({ title, lead, tone = 'night' }: { title: ReactNode; lead?: ReactNode; tone?: 'night' | 'gold' }) {
+  if (tone === 'gold')
+    return (
+      <div className="-mx-4 bg-gold-400 px-5 pt-14 pb-9 text-night-950 animate-rise">
+        <Knight size={64} />
+        <h1 className="mt-8 font-display text-[clamp(44px,14vw,56px)] leading-[.94] font-extrabold tracking-[-2.5px]">{title}</h1>
+        {lead && <p className="mt-3 text-[17px] leading-snug font-semibold">{lead}</p>}
+      </div>
+    )
+  return (
+    <div className="relative">
+      <Hero className="h-[46dvh] min-h-80" />
+      <div className="absolute inset-x-1 top-12 animate-rise">
+        <BigTitle>{title}</BigTitle>
+        {lead && (
+          <div className="max-w-[250px]">
+            <Lead>{lead}</Lead>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 /** Grand titre des écrans d'accueil. */
 export function BigTitle({ children, size = 'xl' }: { children: ReactNode; size?: 'xl' | 'lg' }) {
   return (
     <h1
       className={cx(
         'font-display font-extrabold text-ink',
-        size === 'xl' ? 'text-[clamp(44px,14vw,60px)] leading-[.94] tracking-[-3px]' : 'text-[34px] leading-[1.02] tracking-[-1.5px]',
+        size === 'xl' ? 'text-[clamp(44px,15.4vw,60px)] leading-[.94] tracking-[-3px]' : 'text-[34px] leading-[1.02] tracking-[-1.5px]',
       )}
     >
       {children}
@@ -47,7 +79,7 @@ export function InfoRows({ rows }: { rows: Array<[string, ReactNode]> }) {
   return (
     <dl className="mt-6">
       {rows.map(([label, value]) => (
-        <div key={label} className="flex min-h-[50px] items-center justify-between gap-4 border-t border-night-600 py-2">
+        <div key={label} className="flex min-h-[50px] items-center justify-between gap-4 border-t border-line py-2">
           <dt className="text-[15px] text-muted">{label}</dt>
           <dd className="text-right text-[15px] font-semibold text-ink">{value}</dd>
         </div>
@@ -71,7 +103,7 @@ export function TextLink({ to, href, onClick, children }: { to?: string; href?: 
 /** Bouton principal des écrans d'accueil : le seul bouton doré de l'écran. */
 export function BigButton({ children, disabled, onClick, type = 'button' }: { children: ReactNode; disabled?: boolean; onClick?: () => void; type?: 'button' | 'submit' }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className="btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]">
+    <button type={type} onClick={onClick} disabled={disabled} className="btn-gold mt-6 min-h-[58px] w-full rounded-[14px] py-2 font-display text-[20px] leading-tight">
       {children}
     </button>
   )

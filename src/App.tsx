@@ -12,26 +12,35 @@ import AuthPage from './pages/AuthPage'
 import TonightPage from './features/tonight/TonightPage'
 import EveningMatchesPage from './features/tonight/EveningList'
 import { ContestPage, DeclarePage } from './features/tonight/ResultForms'
+import MatchSheetPage from './features/match/MatchSheetPage'
+import DecisionPage from './features/match/DecisionPage'
+import { EditChesscomPage, EditNamePage, EditWhatsAppPage } from './features/me/EditField'
+import InstallPage from './features/install/InstallPage'
 import MyMatchesPage from './features/me/MyMatchesPage'
 import MePage from './features/me/MePage'
 import SettingsPage from './features/me/SettingsPage'
 import FeePage from './features/fee/FeePage'
-import MatchDetailPage from './pages/MatchDetailPage'
 import StandingsPage from './features/standings/StandingsPage'
 import PastStandingsPage from './features/standings/PastStandingsPage'
 import ProfilePage from './pages/ProfilePage'
 import EditProfilePage from './pages/EditProfilePage'
 import AwardsPage from './pages/AwardsPage'
-import NotificationsPage from './pages/NotificationsPage'
+import NotificationsPage from './features/notifications/NotificationsPage'
 import PlayerHistoryPage from './pages/PlayerHistoryPage'
 import ArenaPage from './pages/ArenaPage'
-import ResetPasswordPage, { RESET_PATH } from './pages/ResetPasswordPage'
+import ResetPasswordPage, { RESET_PATH, mustChangePassword } from './pages/ResetPasswordPage'
 import RulesPage from './features/participation/RulesPage'
 import ShadowsPage from './features/shadows/ShadowsPage'
 import ShadowPage from './features/shadows/ShadowPage'
 
 // Espace admin chargé à la demande : les participants ne téléchargent pas ce code.
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
+const OrganizerPage = lazy(() => import('./features/organizer/OrganizerPage'))
+const SendTicketsPage = lazy(() => import('./features/tickets/SendTicketsPage'))
+const TicketPage = lazy(() => import('./features/tickets/TicketPage'))
+const OrganizerMatchesPage = lazy(() => import('./features/organizer/MatchesPage'))
+const ArbitragePage = lazy(() => import('./features/organizer/ArbitragePage'))
+const DrawPage = lazy(() => import('./features/organizer/DrawPage'))
 const AdminDashboard = lazy(() => import('./admin/AdminDashboard'))
 const AdminPlayers = lazy(() => import('./admin/AdminPlayers'))
 const AdminWeeks = lazy(() => import('./admin/AdminWeeks'))
@@ -77,6 +86,8 @@ function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation()
   if (loading) return <PageLoader />
   if (!session) return <Navigate to="/connexion" replace state={{ from: location.pathname }} />
+  // Entré avec un mot de passe provisoire : il choisit le sien avant tout le reste.
+  if (mustChangePassword(session.user)) return <Navigate to={RESET_PATH} replace />
   return <>{children}</>
 }
 
@@ -126,7 +137,8 @@ export default function App() {
               <Route index element={<TonightPage />} />
               <Route path="ce-soir/matchs" element={<EveningMatchesPage />} />
               <Route path="matchs" element={<MyMatchesPage />} />
-              <Route path="matchs/:id" element={<MatchDetailPage />} />
+              <Route path="matchs/:id" element={<MatchSheetPage />} />
+              <Route path="matchs/:id/decision" element={<DecisionPage />} />
               <Route path="matchs/:id/declarer" element={<DeclarePage />} />
               <Route path="matchs/:id/contester" element={<ContestPage />} />
               <Route path="arene" element={<ArenaPage />} />
@@ -136,14 +148,24 @@ export default function App() {
               <Route path="profil/reglages" element={<SettingsPage />} />
               <Route path="cotisation" element={<FeePage />} />
               <Route path="profil/modifier" element={<EditProfilePage />} />
+              <Route path="profil/nom" element={<EditNamePage />} />
+              <Route path="profil/chesscom" element={<EditChesscomPage />} />
+              <Route path="profil/whatsapp" element={<EditWhatsAppPage />} />
               <Route path="profil/recompenses" element={<AwardsPage />} />
               <Route path="joueurs/:participantId" element={<ProfilePage />} />
               <Route path="joueurs/:participantId/historique" element={<PlayerHistoryPage />} />
               <Route path="recompenses" element={<AwardsPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="installer" element={<InstallPage />} />
               <Route path="regles" element={<RulesPage />} />
               <Route path="ombres" element={<ShadowsPage />} />
               <Route path="ombres/:place" element={<ShadowPage />} />
+              <Route path="ticket" element={<Suspense fallback={<PageLoader />}><TicketPage /></Suspense>} />
+              <Route path="organiser" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerPage /></Suspense></RequireAdmin>} />
+              <Route path="organiser/tickets" element={<RequireAdmin><Suspense fallback={<PageLoader />}><SendTicketsPage /></Suspense></RequireAdmin>} />
+              <Route path="organiser/matchs" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerMatchesPage /></Suspense></RequireAdmin>} />
+              <Route path="organiser/matchs/:id" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ArbitragePage /></Suspense></RequireAdmin>} />
+              <Route path="organiser/tirage" element={<RequireAdmin><Suspense fallback={<PageLoader />}><DrawPage /></Suspense></RequireAdmin>} />
             </Route>
             <Route
               path="/admin"

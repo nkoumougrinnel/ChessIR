@@ -6,6 +6,8 @@ import { useChampionship } from '../../state/championship'
 import * as api from '../../lib/api'
 import { friendlyError } from '../../lib/supabase'
 import { ErrorBox, PageHeader, PageLoader, Spinner, cx } from '../../components/ui'
+
+const TITLE = 'font-display text-[clamp(36px,11vw,44px)] leading-[1.02] font-extrabold tracking-[-1.5px]'
 import type { MatchResult } from '../../lib/types'
 import { BigButton } from '../participation/ui'
 
@@ -23,7 +25,7 @@ function Choice({ options, value, onChange }: { options: Array<[string, string]>
           onClick={() => onChange(key)}
           className={cx(
             'flex min-h-[56px] w-full items-center rounded-[14px] border-2 px-5 text-left text-[17px] font-semibold',
-            value === key ? 'border-gold-400 bg-gold-400/10' : 'border-night-600 hover:bg-white/[0.04]',
+            value === key ? 'border-gold-400 bg-gold-400/10' : 'border-night-400 hover:bg-white/[0.04]',
           )}
         >
           {label}
@@ -58,7 +60,7 @@ export function DeclarePage() {
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
   if (loading) return <PageLoader />
-  const header = <PageHeader title="Ton résultat" back />
+  const header = <PageHeader title="" back />
   if (!sent && (!match || !color || match.status !== 'scheduled'))
     return <>{header}<ErrorBox>Ce match ne peut plus être déclaré ici. Ouvre sa fiche pour voir où il en est.</ErrorBox></>
   const result: Record<string, MatchResult> = {
@@ -89,8 +91,9 @@ export function DeclarePage() {
         <Sent>C'est envoyé. Les points arrivent quand ton adversaire a confirmé, ou quand l'organisateur a validé.</Sent>
       ) : (
         <>
-          <p className="text-[17px] text-muted">L'app n'a pas trouvé votre partie ? Dis-nous comment elle a fini.</p>
-          <Choice options={[['win', 'J’ai gagné'], ['draw', 'Nulle'], ['loss', 'J’ai perdu']]} value={choice} onChange={setChoice} />
+          <h1 className={TITLE}>Ton résultat</h1>
+          <p className="mt-3 text-[17px] text-muted">L'app n'a pas trouvé votre partie ? Dis-nous comment elle a fini.</p>
+          <Choice options={[['win', 'J’ai gagné'], ['draw', 'C’est nulle'], ['loss', 'J’ai perdu']]} value={choice} onChange={setChoice} />
           <ErrorBox>{error}</ErrorBox>
           <BigButton onClick={() => void send()} disabled={!choice || busy}>{busy ? <Spinner className="text-night-950" /> : 'Envoyer'}</BigButton>
         </>
@@ -100,9 +103,10 @@ export function DeclarePage() {
 }
 
 const REASONS: Array<[string, string]> = [
-  ['wrong', 'Ce n’est pas le bon résultat'],
-  ['other-game', 'Ce n’est pas notre partie'],
-  ['not-played', 'Nous n’avons pas joué'],
+  ['other-game', 'Ce n’est pas la bonne partie'],
+  ['wrong', 'Le résultat est faux'],
+  ['disconnect', 'Une connexion a coupé'],
+  ['cheat', 'Je soupçonne une triche'],
 ]
 
 export function ContestPage() {
@@ -115,7 +119,7 @@ export function ContestPage() {
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
   if (loading) return <PageLoader />
-  const header = <PageHeader title="Contester" back />
+  const header = <PageHeader title="" back />
   const canContest = match && color && match.status === 'pending' && match.declared_by !== profile?.id
   if (!sent && !canContest)
     return <>{header}<ErrorBox>Il n'y a pas de résultat à contester sur ce match.</ErrorBox></>
@@ -143,11 +147,11 @@ export function ContestPage() {
         <Sent>C'est envoyé. Personne ne reçoit de points avant la décision de l'organisateur, et vous serez prévenus tous les deux.</Sent>
       ) : (
         <>
-          <h1 className="font-display text-[34px] leading-tight font-extrabold tracking-[-1.5px]">Qu'est-ce qui ne va pas ?</h1>
+          <h1 className={TITLE}>Qu'est-ce qui ne va pas ?</h1>
           <p className="mt-2 text-[17px] text-muted">L'organisateur regarde la partie et décide.</p>
           <Choice options={REASONS} value={reason} onChange={setReason} />
           <label className="label mt-5" htmlFor="contest-text">Explique en une phrase</label>
-          <textarea id="contest-text" className="input min-h-24" maxLength={MAX_COMMENT} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea id="contest-text" className="input min-h-12" rows={1} placeholder="La partie de 21 h 50 était un essai" maxLength={MAX_COMMENT} value={text} onChange={(e) => setText(e.target.value)} />
           <ErrorBox>{error}</ErrorBox>
           <BigButton onClick={() => void send()} disabled={!reason || busy}>{busy ? <Spinner className="text-night-950" /> : 'Envoyer à l’organisateur'}</BigButton>
         </>

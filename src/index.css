@@ -13,6 +13,10 @@
   --color-night-700: #223067;
   --color-night-600: #2d3d7a;
   --color-night-500: #3f5094;
+  /* Contour des champs et des boutons secondaires. */
+  --color-night-400: #6e7bb0;
+  /* Traits qui séparent les lignes. */
+  --color-line: #2a3666;
 
   /* Blanc doux, jamais #fff ; secondaire et discret. */
   --color-ink: #f1eee4;
@@ -163,21 +167,21 @@ html.xmas body {
     transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
 }
 @utility btn-gold {
-  @apply btn bg-gold-400 text-night-950 shadow-[0_6px_20px_-8px_rgba(247,183,51,0.5)] hover:bg-gold-300;
+  @apply btn bg-gold-400 text-night-950 hover:bg-gold-300;
 }
 @utility btn-ghost {
-  @apply btn border border-white/10 bg-white/[0.04] text-ink hover:bg-white/[0.08];
+  @apply btn border-2 border-night-400 bg-transparent font-sans font-semibold text-ink hover:bg-white/[0.04];
 }
 @utility btn-danger {
   @apply btn border border-loss/30 bg-loss/10 text-loss hover:bg-loss/20;
 }
 @utility input {
-  @apply w-full rounded-xl border border-white/10 bg-night-900/80 px-4 py-3 text-[15px] text-ink outline-none
+  @apply h-12 w-full rounded-xl border border-night-400 bg-night-900 px-3.5 text-[16px] text-ink outline-none
     placeholder:text-faint focus:border-gold-400/60 focus:ring-2 focus:ring-gold-400/20
     disabled:cursor-not-allowed disabled:border-white/5 disabled:bg-white/[0.02] disabled:text-muted;
 }
 @utility label {
-  @apply mb-1.5 block text-[13px] font-medium text-muted;
+  @apply mb-1.5 block text-[15px] text-muted;
 }
 @utility title {
   @apply font-display text-[22px] font-bold tracking-tight;
@@ -187,6 +191,13 @@ html.xmas body {
 }
 @utility text-gold-gradient {
   @apply bg-linear-to-b from-gold-200 to-gold-500 bg-clip-text text-transparent;
+}
+
+/* Une zone de texte garde sa hauteur libre et un peu d'air en haut et en bas. */
+textarea.input {
+  height: auto;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
 }
 
 .pb-safe {

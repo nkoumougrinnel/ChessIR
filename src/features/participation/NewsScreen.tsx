@@ -1,6 +1,6 @@
 /** Joueur de décembre : ce qui a changé dans l'app avant la saison de janvier. */
 import { ArrowRight } from 'lucide-react'
-import { BigButton, BigTitle, Lead, Note } from './ui'
+import { BigButton, HeroTitle, Note } from './ui'
 
 /** Ancien onglet → nouvel onglet (la nouvelle navigation arrive avec la saison). */
 const WHERE: Array<[string, string]> = [
@@ -13,22 +13,21 @@ const WHERE: Array<[string, string]> = [
 
 export function NewsScreen({ onContinue }: { onContinue: () => void }) {
   return (
-    <div className="pt-10 pb-4 animate-rise">
-      <BigTitle>Chess IR a changé</BigTitle>
-      <Lead>Ton compte, ta note et tes distinctions sont toujours là.</Lead>
-      <h2 className="mt-7 mb-1 text-[13px] font-semibold tracking-wide text-faint uppercase">Où tout se trouve</h2>
+    <div className="pb-4">
+      <HeroTitle title="Chess IR a changé" lead="Ton compte, ta note et tes distinctions sont toujours là." />
+      <h2 className="mt-5 mb-2 font-display text-[18px] font-bold">Où tout se trouve</h2>
       <ul>
         {WHERE.map(([from, to]) => (
-          <li key={from} className="flex min-h-[50px] items-center gap-3 border-t border-night-600 text-[15px]">
-            <span className="flex-1 text-muted">{from}</span>
-            <ArrowRight size={16} className="text-faint" aria-label="devient" />
-            <span className="flex-1 text-right font-semibold">{to}</span>
+          <li key={from} className="flex min-h-[50px] items-center gap-3 border-t border-line text-[15px]">
+            <span className="w-[44%] text-muted">{from}</span>
+            <ArrowRight size={16} aria-label="devient" />
+            <span className="flex-1 font-semibold">{to}</span>
           </li>
         ))}
-        <li className="flex min-h-[50px] items-center gap-3 border-t border-night-600 text-[15px]">
-          <span className="flex-1 font-semibold text-gold-300">Nouveau</span>
-          <ArrowRight size={16} className="text-faint" aria-label="devient" />
-          <span className="flex-1 text-right font-semibold">Ombres</span>
+        <li className="flex min-h-[50px] items-center gap-3 border-t border-line text-[15px]">
+          <span className="w-[44%] font-semibold text-gold-400">Nouveau</span>
+          <ArrowRight size={16} className="text-gold-400" aria-label="devient" />
+          <span className="flex-1 font-semibold text-gold-400">Ombres</span>
         </li>
       </ul>
       <BigButton onClick={onContinue}>Continuer</BigButton>
