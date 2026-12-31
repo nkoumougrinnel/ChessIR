@@ -36,6 +36,8 @@ import { ElectionTonight, electionMoment } from '../election/ElectionTonight'
 import { useTitleNight } from '../titles/useTitleNight'
 import { useKing } from '../king/useKing'
 import { KingTonight, kingMoment } from '../king/KingTonight'
+import { usePodium } from '../podium/usePodium'
+import { PodiumTonight } from '../podium/PodiumTonight'
 import { TitleChoiceCard, TitleTonight, titleMoment } from '../titles/TitleTonight'
 
 function Screen() {
@@ -117,6 +119,7 @@ export default function TonightPage() {
   const election = useElection()
   const titleNight = useTitleNight()
   const king = useKing()
+  const podium = usePodium()
 
   if (loading) return <PageLoader />
   if (season.loading || season.error || season.step !== 'none') return <SeasonFlow season={season} />
@@ -134,6 +137,9 @@ export default function TonightPage() {
         <BetweenSeasons />
       </>
     )
+
+  // Fin de saison : le podium, une fois publié.
+  if (podium.published) return <PodiumTonight p={podium} now={now} />
 
   // Fin de saison : les combats du Roi (29–31).
   const kMoment = kingMoment(king, state)
