@@ -12,6 +12,7 @@ import { eveningClock } from '../tonight/clock'
 import { NIGHT_OFFSETS, TEAM_COUNT } from '../teams/rules'
 import { useTeamWeek } from '../teams/useTeamWeek'
 import { VoteBlock } from '../election/VoteBlock'
+import { KingBlock } from '../king/OrgaKing'
 
 /** Les outils de la maquette Organiser, dans son ordre. */
 const TOOLS: Array<{ to: string; title: string; sub: string }> = [
@@ -127,6 +128,7 @@ export default function OrganizerPage() {
       <ToSettle />
       <TeamsBlock />
       <VoteBlock />
+      <KingBlock />
       <TicketsBlock />
       <h2 className="mt-7 font-display text-[24px] font-bold">Gérer</h2>
       <div className="mt-4 grid grid-cols-2 gap-3">

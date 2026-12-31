@@ -48,7 +48,7 @@ export interface Participant {
   tournament_id: string
   profile_id: string
   /** pending : inscrit lui-même, hors tirage et hors classement tant que sa cotisation n'est pas vérifiée. */
-  status: 'active' | 'suspended' | 'pending'
+  status: 'active' | 'suspended' | 'pending' | 'king'
   initial_elo: number | null
   joined_at: string
   /** Note Chess IR (Elo interne) ; vide pour les tournois antérieurs à décembre 2026. */
@@ -104,7 +104,7 @@ export interface Match {
   chesscom_checked_at: string | null
   /** Tournois de Noël : compétition, étape, manche et confrontation. */
   event: 'kings' | 'princes' | 'challengers' | 'clash' | 'survival' | null
-  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage' | 'duel' | 'team' | null
+  stage: 'qf' | 'sf' | 'final' | 'swiss' | 'semi' | 'placement' | 'tiebreak' | 'ticket' | 'challenge' | 'revenge' | 'clash' | 'rr' | 'third' | 'survival' | 'barrage' | 'duel' | 'team' | 'king' | null
   leg: number | null
   tie_key: string | null
 }
