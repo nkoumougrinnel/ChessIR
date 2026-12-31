@@ -86,6 +86,11 @@ export default function ProfilePage() {
             )
           )}
           <PhaseChips participantId={participant?.id} />
+          {isMine && (
+            <Link to="/regles" className="mt-1 inline-flex min-h-11 items-center text-[14px] text-muted underline underline-offset-4 hover:text-ink">
+              Lire les règles
+            </Link>
+          )}
           {participant?.status === 'suspended' && (
             <span className="mt-2 rounded-full bg-loss/15 px-3 py-0.5 text-[12px] text-loss">Participation suspendue</span>
           )}

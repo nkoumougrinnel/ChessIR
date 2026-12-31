@@ -20,6 +20,7 @@ import NotificationsPage from './pages/NotificationsPage'
 import PlayerHistoryPage from './pages/PlayerHistoryPage'
 import ArenaPage from './pages/ArenaPage'
 import ResetPasswordPage, { RESET_PATH } from './pages/ResetPasswordPage'
+import RulesPage from './features/participation/RulesPage'
 
 // Espace admin chargé à la demande : les participants ne téléchargent pas ce code.
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
@@ -124,6 +125,7 @@ export default function App() {
               <Route path="joueurs/:participantId/historique" element={<PlayerHistoryPage />} />
               <Route path="recompenses" element={<AwardsPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="regles" element={<RulesPage />} />
             </Route>
             <Route
               path="/admin"
