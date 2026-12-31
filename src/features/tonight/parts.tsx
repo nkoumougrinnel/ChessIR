@@ -20,11 +20,13 @@ export const eveningDate = (now: number) => {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
-export function TonightHeader({ now }: { now: number }) {
+export type BandTone = 'night' | 'gold'
+
+export function TonightHeader({ now, band }: { now: number; band?: BandTone }) {
   return (
-    <div className="flex h-16 items-center justify-between">
-      <p className="text-[17px] font-semibold">{eveningDate(now)}</p>
-      <BellButton />
+    <div className={cx('flex h-16 items-center justify-between', band && '-mx-4 px-5', band === 'night' && 'bg-night-800', band === 'gold' && 'bg-gold-400 text-night-950')}>
+      <p className="text-[16px] font-semibold">{eveningDate(now)}</p>
+      <BellButton onGold={band === 'gold'} />
     </div>
   )
 }
@@ -82,7 +84,7 @@ export function ChessComButton({ match, opponentId, challenge, children }: { mat
 }
 
 export function OutlineLink({ href, to, onClick, children }: { href?: string; to?: string; onClick?: () => void; children: ReactNode }) {
-  const cls = 'mt-3 flex h-[52px] w-full items-center justify-center rounded-[14px] border-2 border-night-500 text-[17px] font-semibold hover:bg-white/[0.04]'
+  const cls = 'mt-3 flex h-[52px] w-full items-center justify-center rounded-[14px] border-2 border-night-400 text-[17px] font-semibold hover:bg-white/[0.04]'
   if (to) return <Link to={to} className={cls}>{children}</Link>
   if (href) return <a href={href} target="_blank" rel="noreferrer" className={cls}>{children}</a>
   return <button type="button" onClick={onClick} className={cls}>{children}</button>
@@ -106,10 +108,26 @@ export function CantPlayLink({ opponentName }: { opponentName: string }) {
 }
 
 /** Gros titre des écrans du soir. */
+/** Le bandeau en tête d'écran, prolongé par l'en-tête de la page (maquettes du soir). */
+export function Band({ tone = 'night', children }: { tone?: BandTone; children: ReactNode }) {
+  return <div className={cx('-mx-4 px-5 pt-2 pb-7', tone === 'gold' ? 'bg-gold-400 text-night-950' : 'bg-night-800')}>{children}</div>
+}
+
+/** Petite ligne au-dessus du titre : « Partie terminée », « Défi terminé ». */
+export function Kicker({ children }: { children: ReactNode }) {
+  return <p className="text-[16px] font-semibold">{children}</p>
+}
+
+/** Deux liens soulignés côte à côte. */
+export function LinkPair({ children }: { children: ReactNode }) {
+  return <div className="mt-2 flex justify-center gap-8">{children}</div>
+}
+
 export function Title({ children }: { children: ReactNode }) {
   return <h1 className="font-display text-[clamp(48px,16vw,64px)] leading-[.95] font-extrabold tracking-[-3px]">{children}</h1>
 }
 
-export function Sub({ children }: { children: ReactNode }) {
-  return <p className="mt-3 text-[17px] leading-snug text-muted">{children}</p>
+/** Sous-titre ; `strong` sur un bandeau doré, où le gris ne se lit pas. */
+export function Sub({ children, strong = false }: { children: ReactNode; strong?: boolean }) {
+  return <p className={cx('mt-3 text-[17px] leading-snug', strong ? 'font-semibold' : 'text-muted')}>{children}</p>
 }
