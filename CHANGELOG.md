@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Fiche d'un match** : masques, note, 3 derniers matchs, points du mois et confrontations avant et pendant la partie, score en grand après ; « Me prévenir au début » et « Me donner le résultat » ; page « Décision de l'organisateur ». Icônes renommées pour que les téléphones remplacent l'ancienne.
 - **Cotisation** : 500 FCFA par MTN ou Orange Money vers les numéros de l'organisateur (réglages, jamais dans le code) ; le joueur donne les 4 derniers chiffres de la référence, l'organisateur répond « Reçu » ou « Non » ; un paiement refusé se corrige ; « Reçu » fait entrer un nouveau joueur au tirage ; rappel discret sur « Ce soir » jusqu'au samedi 9 ; page Cotisations pour l'organisateur. Chacun ne voit que son paiement.
 - **Classement** : mon rang en grand avec l'écart sur le joueur au-dessus, ma ligne en clair, onglets Général et Semaine, écran vide avant le premier résultat, saisons précédentes consultables ; « Mes matchs » par saison (à venir, passés) ; « Moi » refait (points, courbe des places, distinctions) et page Réglages.
 - **« Ce soir » et navigation** : l'accueil devient « Ce soir », un seul écran qui suit la soirée (journée, 22 h, défi envoyé ou reçu, sans réponse, en direct, résultat à confirmer, fini) ; liste des matchs du soir, pages « Déclarer » et « Contester », nouvelle barre d'onglets Ce soir · Ombres · Classement · Moi, lien « Je ne peux pas jouer ce soir » vers le WhatsApp de l'organisateur.
