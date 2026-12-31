@@ -5,6 +5,7 @@ import { useChampionship } from '../state/championship'
 import { admin } from '../lib/api'
 import { ErrorBox, PageLoader, Spinner, cx } from '../components/ui'
 import { AdminCard } from './AdminLayout'
+import { OrganizerPhoneSetting } from '../features/tonight/OrganizerPhoneSetting'
 import { isCrownEvent } from '../lib/phases'
 import { weekLabel, weekRange } from '../lib/format'
 import { TIME_CLASS_LABEL } from '../components/chesscom'
@@ -60,6 +61,8 @@ export default function AdminDashboard() {
           }
         />
         <WhatsAppSetting />
+      <OrganizerPhoneSetting />
+        <OrganizerPhoneSetting />
       </div>
     )
   }

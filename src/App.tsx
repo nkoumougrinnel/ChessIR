@@ -9,7 +9,9 @@ import { authLink, isConfigured, supabase } from './lib/supabase'
 import Layout from './components/Layout'
 import { PageLoader } from './components/ui'
 import AuthPage from './pages/AuthPage'
-import HomePage from './pages/HomePage'
+import TonightPage from './features/tonight/TonightPage'
+import EveningMatchesPage from './features/tonight/EveningList'
+import { ContestPage, DeclarePage } from './features/tonight/ResultForms'
 import MatchesPage from './pages/MatchesPage'
 import MatchDetailPage from './pages/MatchDetailPage'
 import StandingsPage from './pages/StandingsPage'
@@ -116,9 +118,12 @@ export default function App() {
                 </RequireAuth>
               }
             >
-              <Route index element={<HomePage />} />
+              <Route index element={<TonightPage />} />
+              <Route path="ce-soir/matchs" element={<EveningMatchesPage />} />
               <Route path="matchs" element={<MatchesPage />} />
               <Route path="matchs/:id" element={<MatchDetailPage />} />
+              <Route path="matchs/:id/declarer" element={<DeclarePage />} />
+              <Route path="matchs/:id/contester" element={<ContestPage />} />
               <Route path="arene" element={<ArenaPage />} />
               <Route path="classement" element={<StandingsPage />} />
               <Route path="profil" element={<ProfilePage />} />

@@ -40,6 +40,8 @@ export interface ChampionshipData {
   chesscomGames: ChesscomGame[]
   /** Lien d'invitation du groupe WhatsApp (réglage admin), ou null. */
   whatsappUrl: string | null
+  /** Numéro WhatsApp de l'organisateur (réglage), pour « Je ne peux pas jouer ce soir ». */
+  organizerWhatsapp: string | null
   /** Défis des dernières 24 h (en attente, en direct ou terminés). */
   challenges: MatchChallenge[]
   /** Équipes du tournoi (DECEMBER CROWN, phase 2). */
@@ -77,6 +79,7 @@ const empty: ChampionshipData = {
   chesscomProfiles: new Map(),
   chesscomGames: [],
   whatsappUrl: null,
+  organizerWhatsapp: null,
   challenges: [],
   teams: [],
 }
@@ -109,6 +112,7 @@ export function ChampionshipProvider({ children }: { children: ReactNode }) {
         unread: notifications.filter((n) => !n.read_at).length,
         chesscomProfiles: new Map(ccProfiles.map((c) => [c.profile_id, c])),
         whatsappUrl: settings.whatsapp_group_url ?? null,
+        organizerWhatsapp: settings.organizer_whatsapp ?? null,
         challenges,
       }
       if (!tournament) {
