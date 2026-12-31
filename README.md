@@ -67,8 +67,9 @@ Résumé (le détail, rédigé pour les participants, est dans le
 [guide du participant](docs/guide/guide-chess-ir.pdf)) :
 
 - **Un championnat = plusieurs semaines**, classement **cumulatif**, aucune élimination.
-- **Chaque semaine** : tirage publié le dimanche par l'admin, 3 rondes (lundi, mercredi, vendredi) connues à
-  l'avance et jouables n'importe quand dans la semaine ; clôture le dimanche.
+- **Chaque semaine** : tirage publié par l'admin la veille du premier tour, 3 rondes connues à l'avance :
+  **dimanche, mardi et jeudi** depuis janvier 2027 (lundi, mercredi, vendredi en novembre et décembre 2026) ;
+  clôture le samedi.
 - **Barème** : victoire 3, nul 1, défaite 0. Un match non déclaré à la clôture est « non joué » (0 point
   chacun, aucune victoire automatique).
 - **Appariement** (`src/lib/pairing.ts`) : semaine 1 aléatoire, puis rapprochement par points ; jamais deux
@@ -228,7 +229,7 @@ Production actuelle : front sur **Vercel** (`chessir.vercel.app`), backend sur u
 3. **Démarrer**, puis **Semaines & tirage** : prévisualiser, publier, **partager le tirage** dans le groupe.
 4. Pendant la semaine : suivre la progression, arbitrer les contestations, « Synchroniser la semaine »
    avec Chess.com si besoin.
-5. Le dimanche : **clôturer la semaine** (classement figé, distinctions), partager le classement, puis
+5. Le samedi : **clôturer la semaine** (classement figé, distinctions), partager le classement, puis
    publier le tirage suivant.
 6. **Classements → Vérifier** recalcule indépendamment le classement pour contrôler les calculs.
 7. Fin de saison : **Terminer le championnat** (zone sensible du tableau de bord).

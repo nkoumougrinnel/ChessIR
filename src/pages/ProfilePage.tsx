@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import { ShadowBanner } from '../features/shadows/ShadowBanner'
 import { BadgeCheck, ChevronRight, Crown, ExternalLink, History, KeyRound, LogOut, Pencil, Settings, Shield, Swords, UserX } from 'lucide-react'
 import { useAuth } from '../state/auth'
 import { useChampionship } from '../state/championship'
@@ -15,7 +16,7 @@ import { PushCard, SoundSetting } from '../components/PushCard'
 export default function ProfilePage() {
   const { participantId } = useParams()
   const { profile: myProfile, signOut } = useAuth()
-  const { loading, me, participantById, profiles, achievements, avatarOf, chesscomProfiles } = useChampionship()
+  const { loading, me, participantById, profiles, achievements, avatarOf, chesscomProfiles, tournament } = useChampionship()
 
   const participant = participantId ? participantById.get(participantId) ?? null : me
   const profile = participant ? profiles.get(participant.profile_id) : participantId ? undefined : myProfile
@@ -86,10 +87,17 @@ export default function ProfilePage() {
             )
           )}
           <PhaseChips participantId={participant?.id} />
+          {isMine && (
+            <Link to="/regles" className="mt-1 inline-flex min-h-11 items-center text-[14px] text-muted underline underline-offset-4 hover:text-ink">
+              Lire les règles
+            </Link>
+          )}
           {participant?.status === 'suspended' && (
             <span className="mt-2 rounded-full bg-loss/15 px-3 py-0.5 text-[12px] text-loss">Participation suspendue</span>
           )}
         </div>
+
+        {tournament && <ShadowBanner profileId={profile.id} />}
 
         {participant && live ? (
           <>

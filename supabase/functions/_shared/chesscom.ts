@@ -150,7 +150,7 @@ export function detectGames(games: ApiGame[], ctx: MatchContext): Detection {
   }
 }
 
-/** Début de la fenêtre de recherche : publication du tirage (ou le lundi, si c'est plus tôt). */
+/** Début de la fenêtre de recherche : publication du tirage (ou le premier jour de la semaine, si c'est plus tôt). */
 export function searchWindowStart(publishedAt: string, weekStartDate: string, timeZone: string): number {
   return Math.min(Math.floor(new Date(publishedAt).getTime() / 1000), localMidnightToUnix(weekStartDate, timeZone))
 }

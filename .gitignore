@@ -7,3 +7,6 @@ dist
 supabase/.temp
 supabase/.branches
 .DS_Store
+
+# Bande-annonce : piste audio source (lourde, gardée en local)
+video/public/trailer/score.wav

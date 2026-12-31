@@ -8,18 +8,20 @@
 export const W = 1080
 export const H = 1350
 
+// Mêmes couleurs que l'app (src/index.css) : le canvas ne lit pas les variables CSS.
 const C = {
-  night: '#05061a',
-  ink: '#eef0ff',
-  muted: '#9aa0c8',
-  faint: '#6a7099',
-  gold: '#f5b83d',
-  goldLight: '#ffd577',
-  win: '#34d399',
+  night: '#0e1536',
+  block: '#1a2558',
+  ink: '#f1eee4',
+  muted: '#aeb6d6',
+  faint: '#7d87b0',
+  gold: '#f7b733',
+  goldLight: '#ffd27a',
+  win: '#7fe3b8',
   draw: '#7aa2ff',
-  loss: '#f87171',
-  card: 'rgba(17, 20, 54, 0.82)',
-  line: 'rgba(255, 255, 255, 0.08)',
+  loss: '#ff9c8f',
+  card: 'rgba(26, 37, 88, 0.92)',
+  line: 'rgba(241, 238, 228, 0.08)',
 }
 
 const AVATAR: Record<string, [string, string]> = {
@@ -33,8 +35,8 @@ const AVATAR: Record<string, [string, string]> = {
   slate: ['#a6add6', '#4a5185'],
 }
 
-const DISPLAY = '"Barlow Semi Condensed", "Inter", system-ui, sans-serif'
-const BODY = '"Inter", system-ui, sans-serif'
+const DISPLAY = '"Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif'
+const BODY = '"Instrument Sans", system-ui, sans-serif'
 
 let logoPromise: Promise<HTMLImageElement | null> | null = null
 function loadLogo() {
@@ -50,6 +52,7 @@ function loadLogo() {
 async function ready() {
   try {
     await Promise.all([
+      document.fonts.load(`800 64px ${DISPLAY}`),
       document.fonts.load(`700 64px ${DISPLAY}`),
       document.fonts.load(`600 40px ${DISPLAY}`),
       document.fonts.load(`500 32px ${BODY}`),
@@ -79,7 +82,7 @@ function card(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h:
   ctx.fillStyle = C.card
   ctx.fill()
   ctx.lineWidth = 2
-  ctx.strokeStyle = accent ? 'rgba(245, 184, 61, 0.45)' : C.line
+  ctx.strokeStyle = accent ? 'rgba(247, 183, 51, 0.45)' : C.line
   ctx.stroke()
 }
 
@@ -106,10 +109,7 @@ function text(
 function goldText(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, align: CanvasTextAlign = 'left') {
   ctx.font = `700 ${size}px ${DISPLAY}`
   ctx.textAlign = align
-  const g = ctx.createLinearGradient(0, y - size, 0, y)
-  g.addColorStop(0, '#ffe6a8')
-  g.addColorStop(1, '#e09a24')
-  ctx.fillStyle = g
+  ctx.fillStyle = C.gold
   ctx.fillText(value, x, y)
 }
 
@@ -155,7 +155,7 @@ function avatar(ctx: CanvasRenderingContext2D, name: string, color: string, cx: 
     ctx.beginPath()
     ctx.arc(cx, cy, r, 0, Math.PI * 2)
     ctx.lineWidth = ring ? 6 : 2
-    ctx.strokeStyle = ring ? C.gold : 'rgba(255,255,255,0.25)'
+    ctx.strokeStyle = ring ? C.gold : 'rgba(241,238,228,0.25)'
     ctx.stroke()
     return
   }
@@ -173,7 +173,7 @@ function avatar(ctx: CanvasRenderingContext2D, name: string, color: string, cx: 
     ctx.stroke()
   }
   ctx.font = `700 ${Math.round(r * 0.78)}px ${DISPLAY}`
-  ctx.fillStyle = '#fff'
+  ctx.fillStyle = C.ink
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(initials(name), cx, cy + 2)
@@ -183,56 +183,19 @@ function avatar(ctx: CanvasRenderingContext2D, name: string, color: string, cx: 
 function pieceDot(ctx: CanvasRenderingContext2D, color: 'white' | 'black', x: number, y: number, r = 11) {
   ctx.beginPath()
   ctx.arc(x, y, r, 0, Math.PI * 2)
-  ctx.fillStyle = color === 'white' ? '#fff' : '#000'
+  ctx.fillStyle = color === 'white' ? C.ink : C.night
   ctx.fill()
   ctx.lineWidth = 2.5
-  ctx.strokeStyle = 'rgba(255,255,255,0.6)'
+  ctx.strokeStyle = 'rgba(241,238,228,0.6)'
   ctx.stroke()
 }
 
-/** Fond commun : nuit, halo violet, lueur dorée et damier en perspective. */
+/** Fond commun : bleu nuit uni, comme l'app ; un bandeau plus clair porte l'en-tête. */
 function background(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = C.night
   ctx.fillRect(0, 0, W, H)
-  let g = ctx.createRadialGradient(W / 2, -60, 40, W / 2, -60, 900)
-  g.addColorStop(0, 'rgba(98, 76, 230, 0.55)')
-  g.addColorStop(1, 'rgba(98, 76, 230, 0)')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, W, H)
-
-  // Damier en perspective (bas de l'image)
-  const horizon = 1040
-  const rows = 7
-  const cols = 14
-  const topHalf = 380
-  const bottomHalf = 1500
-  const yAt = (t: number) => horizon + (H - horizon) * t * t
-  for (let i = 0; i < rows; i++) {
-    const t0 = i / rows
-    const t1 = (i + 1) / rows
-    const y0 = yAt(t0)
-    const y1 = yAt(t1)
-    const h0 = topHalf + (bottomHalf - topHalf) * t0 * t0
-    const h1 = topHalf + (bottomHalf - topHalf) * t1 * t1
-    for (let j = 0; j < cols; j++) {
-      if ((i + j) % 2) continue
-      const u0 = j / cols
-      const u1 = (j + 1) / cols
-      ctx.beginPath()
-      ctx.moveTo(W / 2 - h0 + 2 * h0 * u0, y0)
-      ctx.lineTo(W / 2 - h0 + 2 * h0 * u1, y0)
-      ctx.lineTo(W / 2 - h1 + 2 * h1 * u1, y1)
-      ctx.lineTo(W / 2 - h1 + 2 * h1 * u0, y1)
-      ctx.closePath()
-      ctx.fillStyle = `rgba(150, 150, 255, ${0.05 + 0.1 * t1})`
-      ctx.fill()
-    }
-  }
-  g = ctx.createRadialGradient(W / 2, horizon, 10, W / 2, horizon, 520)
-  g.addColorStop(0, 'rgba(245, 184, 61, 0.22)')
-  g.addColorStop(1, 'rgba(245, 184, 61, 0)')
-  ctx.fillStyle = g
-  ctx.fillRect(0, horizon - 300, W, H - horizon + 300)
+  ctx.fillStyle = C.block
+  ctx.fillRect(0, 0, W, 176)
 }
 
 function header(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null, kicker: string) {
@@ -307,9 +270,9 @@ export function renderMatchCard(o: {
       ctx.fill()
       ctx.beginPath()
       ctx.arc(W / 2 - 86, 226, 10, 0, Math.PI * 2)
-      ctx.fillStyle = '#ffffff'
+      ctx.fillStyle = C.night
       ctx.fill()
-      text(ctx, 'EN DIRECT', W / 2 + 16, 238, { size: 32, weight: 700, color: '#ffffff', align: 'center' })
+      text(ctx, 'EN DIRECT', W / 2 + 16, 238, { size: 32, weight: 700, color: C.night, align: 'center' })
     }
     goldText(ctx, title, W / 2, o.live ? 330 : 280, 64, 'center')
     if (rest.length) text(ctx, rest.join(' · '), W / 2, o.live ? 380 : 332, { size: 34, weight: 500, color: C.muted, align: 'center', font: BODY, maxWidth: W - 200 })
@@ -327,7 +290,7 @@ export function renderMatchCard(o: {
       text(ctx, label, cx - (lw + 30) / 2 + 30, cy + 232, { size: 30, weight: 500, color: C.muted, font: BODY })
       const h = o.hearts?.[color]
       if (h != null) emoji(ctx, heartsText(h), cx, cy + 290, 38)
-      else if (p.chesscom) text(ctx, `@${p.chesscom}`, cx, cy + 286, { size: 28, weight: 500, color: '#8fa8ff', align: 'center', font: BODY, maxWidth: 400 })
+      else if (p.chesscom) text(ctx, `@${p.chesscom}`, cx, cy + 286, { size: 28, weight: 500, color: C.muted, align: 'center', font: BODY, maxWidth: 400 })
     }
     const r = o.result
     side(o.white, 'white', 290, r ? r === 'white_win' : null)
@@ -343,13 +306,13 @@ export function renderMatchCard(o: {
     }
     if (r) {
       const label = r === 'draw' ? 'Match nul' : `Victoire de ${r === 'white_win' ? o.white.name : o.black.name}`
-      band(label, r === 'draw' ? C.draw : C.win, r === 'draw' ? 'rgba(122,162,255,0.16)' : 'rgba(52,211,153,0.16)')
+      band(label, r === 'draw' ? C.draw : C.win, r === 'draw' ? 'rgba(122,162,255,0.16)' : 'rgba(127,227,184,0.16)')
     } else if (o.live) {
-      band('La partie se joue maintenant : venez regarder !', C.loss, 'rgba(248,113,113,0.14)')
+      band('La partie se joue maintenant : venez regarder !', C.loss, 'rgba(255,156,143,0.14)')
     } else if (o.exploit) {
-      band(o.exploit, C.goldLight, 'rgba(245,184,61,0.16)')
+      band(o.exploit, C.goldLight, 'rgba(247,183,51,0.16)')
     } else {
-      band('À suivre sur Chess.com', C.goldLight, 'rgba(255,255,255,0.05)')
+      band('À suivre sur Chess.com', C.goldLight, 'rgba(241,238,228,0.05)')
     }
     footer(ctx, o.url)
   }, [o.white.photo, o.black.photo])
@@ -377,11 +340,11 @@ export function renderStandingsCard(o: {
       const y = top + 20 + i * rowH
       if (r.highlight) {
         roundRect(ctx, 88, y + 4, W - 176, rowH - 8, 18)
-        ctx.fillStyle = 'rgba(245,184,61,0.14)'
+        ctx.fillStyle = 'rgba(247,183,51,0.14)'
         ctx.fill()
       }
       if (o.cutAfter && r.rank === o.cutAfter && i < rows.length - 1) {
-        ctx.fillStyle = 'rgba(245,184,61,0.55)'
+        ctx.fillStyle = 'rgba(247,183,51,0.55)'
         ctx.fillRect(100, y + rowH - 2, W - 200, 3)
       }
       const rankColor = r.dim ? C.faint : r.rank <= 3 ? C.goldLight : C.muted
@@ -428,8 +391,8 @@ export function renderAwardCard(o: { kicker: string; award: string; description:
     const cx = W / 2
     const cy = 520
     const glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 330)
-    glow.addColorStop(0, 'rgba(245,184,61,0.35)')
-    glow.addColorStop(1, 'rgba(245,184,61,0)')
+    glow.addColorStop(0, 'rgba(247,183,51,0.35)')
+    glow.addColorStop(1, 'rgba(247,183,51,0)')
     ctx.fillStyle = glow
     ctx.fillRect(cx - 340, cy - 340, 680, 680)
     ctx.beginPath()
@@ -441,13 +404,10 @@ export function renderAwardCard(o: { kicker: string; award: string; description:
       else ctx.moveTo(x, y)
     }
     ctx.closePath()
-    ctx.fillStyle = '#17122e'
+    ctx.fillStyle = C.block
     ctx.fill()
-    const stroke = ctx.createLinearGradient(0, cy - 190, 0, cy + 190)
-    stroke.addColorStop(0, '#ffe6a8')
-    stroke.addColorStop(1, '#c47d14')
     ctx.lineWidth = 14
-    ctx.strokeStyle = stroke
+    ctx.strokeStyle = C.gold
     ctx.stroke()
     ctx.font = `150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`
     ctx.textAlign = 'center'

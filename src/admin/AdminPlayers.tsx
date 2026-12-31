@@ -6,6 +6,7 @@ import { admin, chesscom, giveTempPassword } from '../lib/api'
 import type { Participant, Profile } from '../lib/types'
 import { Avatar, ErrorBox, PageLoader, Spinner, cx } from '../components/ui'
 import { friendlyError } from '../lib/supabase'
+import { RegistrationPanel } from '../features/participation/RegistrationPanel'
 
 type Filter = 'tous' | 'inscrits' | 'a-inscrire' | 'suspendus'
 const FILTERS: Array<{ value: Filter; label: string }> = [
@@ -59,11 +60,12 @@ export default function AdminPlayers() {
   return (
     <div className="space-y-3">
       <p className="text-[13px] text-muted">
-        Chaque joueur crée son compte dans l'application, puis vous l'inscrivez au championnat. Un participant suspendu
-        n'est plus tiré au sort mais reste au classement.
+        Inscriptions ouvertes, chaque joueur participe lui-même : un joueur de décembre entre directement, un nouveau
+        attend que vous validiez sa cotisation. Un participant suspendu n'est plus tiré au sort mais reste au classement.
       </p>
+      <RegistrationPanel />
 
-      {canEnroll && toEnroll.length > 0 && (
+      {canEnroll && !tournament.registration_open && toEnroll.length > 0 && (
         <div className="card flex flex-wrap items-center gap-3 border-gold-400/30 px-4 py-3">
           <UserPlus size={20} className="text-gold-300" />
           <p className="min-w-0 flex-1 text-[14px]">
@@ -166,7 +168,7 @@ export default function AdminPlayers() {
                     {busy === p.id ? <Spinner className="text-night-950" /> : <Plus size={16} />} Inscrire
                   </button>
                 )}
-                {part && <ParticipationToggle part={part} busy={busy === part.id} onToggle={(s) => run(part.id, () => admin.setParticipantStatus(part.id, s))} />}
+                {part && part.status !== 'pending' && <ParticipationToggle part={part} busy={busy === part.id} onToggle={(s) => run(part.id, () => admin.setParticipantStatus(part.id, s))} />}
               </div>
             </li>
           )

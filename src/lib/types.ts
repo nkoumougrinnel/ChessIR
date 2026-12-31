@@ -29,6 +29,8 @@ export interface Tournament {
   finished_at: string | null
   /** Phase de DECEMBER CROWN (les tournois précédents restent en « qualifications »). */
   phase: TournamentPhase
+  /** L'organisateur a ouvert les inscriptions : les joueurs peuvent participer d'eux-mêmes. */
+  registration_open: boolean
 }
 
 export type TournamentPhase = 'qualifications' | 'teams' | 'christmas' | 'crowns'
@@ -45,7 +47,8 @@ export interface Participant {
   id: string
   tournament_id: string
   profile_id: string
-  status: 'active' | 'suspended'
+  /** pending : inscrit lui-même, hors tirage et hors classement tant que sa cotisation n'est pas vérifiée. */
+  status: 'active' | 'suspended' | 'pending'
   initial_elo: number | null
   joined_at: string
   /** Note Chess IR (Elo interne) ; vide pour les tournois antérieurs à décembre 2026. */

@@ -240,7 +240,7 @@ export const admin = {
   async addParticipant(tournamentId: string, profileId: string) {
     unwrap(await supabase.rpc('add_participant', { p_tournament: tournamentId, p_profile: profileId }))
   },
-  async setParticipantStatus(id: string, status: 'active' | 'suspended') {
+  async setParticipantStatus(id: string, status: Participant['status']) {
     unwrap(await supabase.rpc('set_participant_status', { p_participant: id, p_status: status }))
   },
   async updateProfile(p: {

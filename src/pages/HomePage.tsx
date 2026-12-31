@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowUp, ArrowDown, CalendarDays, ChevronRight, Trophy, UserPlus, BellRing, Sparkles, Swords } from 'lucide-react'
+import { ArrowUp, ArrowDown, CalendarDays, Crown, ChevronRight, Trophy, UserPlus, BellRing, Sparkles, Swords } from 'lucide-react'
 import { useAuth } from '../state/auth'
 import { useChampionship } from '../state/championship'
 import { useByesOf, useGamesOf } from '../components/matches'
@@ -15,6 +15,9 @@ import { isCrownEvent, isCrownTournament } from '../lib/phases'
 import { isChristmasSeason } from '../lib/season'
 import { FestiveBanner, Garland } from '../components/Festive'
 import { weekLabel, weekRange } from '../lib/format'
+import { useSeason } from '../features/participation/useSeason'
+import { SeasonFlow } from '../features/participation/SeasonFlow'
+import { BeforeDrawCard } from '../features/participation/BeforeDrawCard'
 
 export default function HomePage() {
   const { profile } = useAuth()
@@ -22,6 +25,7 @@ export default function HomePage() {
   const xmas = useChristmas()
   const games = useGamesOf(me?.id, profile?.id)
   const progress = useProgress(me?.id)
+  const season = useSeason()
   const currentWeek = activeWeek ?? weeks[0] ?? null
   const weekGames = games.filter((g) => g.week.id === currentWeek?.id).sort((a, b) => a.round.number - b.round.number)
   const weekByes = useByesOf(me?.id, currentWeek?.id)
@@ -38,9 +42,12 @@ export default function HomePage() {
   )
 
   if (loading) return <PageLoader />
+  // Inscription à la saison : l'écran revient tant que le joueur n'a pas participé.
+  if (season.loading || season.error || season.step !== 'none') return <SeasonFlow season={season} />
 
   // Après le Choc du 31, le palmarès remplace la frise et la carte de phase.
   const crown = isCrownEvent(tournament) && xmas.crowns.clash.final.status !== 'decided'
+  const beforeDraw = !!me && !!tournament && tournament.status !== 'finished' && weeks.length === 0
   const played = weekGames.filter((g) => g.match.status !== 'scheduled').length
 
   return (
@@ -87,7 +94,8 @@ export default function HomePage() {
           {isCrownTournament(tournament) && <CrownPalmares />}
 
           {/* L'action du jour */}
-          {me && !(isCrownTournament(tournament) && !crown && tournament.phase === 'crowns') && <NextMatchCard games={weekGames} weekOpen={!!activeWeek} />}
+          {beforeDraw && <BeforeDrawCard />}
+          {me && !beforeDraw && !(isCrownTournament(tournament) && !crown && tournament.phase === 'crowns') && <NextMatchCard games={weekGames} weekOpen={!!activeWeek} />}
 
           {/* Moi : identité, note, rang, points, objectif de la phase */}
           {me && progress.live && (
@@ -112,7 +120,7 @@ export default function HomePage() {
           )}
 
           {/* Où en est la compétition */}
-          {isCrownTournament(tournament) && !crown ? null : crown ? (
+          {beforeDraw || (isCrownTournament(tournament) && !crown) ? null : crown ? (
             <CrownTimeline weekLabel={activeWeek || tournament.phase === 'christmas' || tournament.phase === 'crowns' ? undefined : 'tirage à venir'} />
           ) : (
             <div className="card flex items-center gap-3.5 px-4 py-3.5 animate-rise">
@@ -129,15 +137,23 @@ export default function HomePage() {
             </div>
           )}
 
-          {!me && (
+          {!me && season.isKing && (
+            <EmptyState icon={Crown} title="Tu es le Roi">
+              Tu ne joues pas le classement : les 12 Ombres te défient du 29 au 31 janvier.{' '}
+              <Link to="/ombres" className="text-gold-300 underline">Voir les Ombres</Link>
+            </EmptyState>
+          )}
+          {!me && !season.isKing && (
             <EmptyState icon={UserPlus} title="Pas encore inscrit">
-              Votre compte est prêt. L'administrateur doit vous ajouter au championnat « {tournament.name} ».
+              {tournament.status === 'finished'
+                ? 'Ton compte est prêt. La prochaine saison arrive bientôt.'
+                : `Ton compte est prêt. Les inscriptions à « ${tournament.name} » ne sont pas encore ouvertes.`}
               {!profile?.chesscom_username && (
                 <>
                   {' '}
-                  Pensez à{' '}
+                  Pense à{' '}
                   <Link to="/profil/modifier" className="text-gold-300 underline">
-                    renseigner votre pseudo Chess.com
+                    renseigner ton pseudo Chess.com
                   </Link>
                   .
                 </>
