@@ -15,6 +15,7 @@ import { useMyFee } from '../fee/useMyFee'
 import { useBalance } from '../tokens/useBalance'
 import { tokensWord } from '../tokens/rules'
 import { FramedAvatar } from '../shop/FramedAvatar'
+import { isLastDayOfMonth } from '../share/rules'
 
 const BADGES_SHOWN = 5
 
@@ -105,6 +106,7 @@ function Me() {
         {me && (
           <Row to="/cotisation" label="Cotisation" value={fee.loading ? undefined : fee.step === 'paid' ? 'Payée' : fee.step === 'declared' ? 'En vérification' : 'À payer'} />
         )}
+        {me && isLastDayOfMonth() && <Row to="/partager/mois" label="Mon mois, à partager" />}
         <Row to="/regles" label="Règles de la saison" />
         <Row to="/profil/reglages" label="Réglages" value="Compte, notifications" />
       </nav>

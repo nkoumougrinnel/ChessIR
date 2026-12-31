@@ -5,6 +5,8 @@ import { ChevronLeft } from 'lucide-react'
 import { ErrorBox, PageLoader, cx } from '../../components/ui'
 import { friendlyError } from '../../lib/supabase'
 import { useAuth } from '../../state/auth'
+import { useChampionship } from '../../state/championship'
+import { eveningClock } from '../tonight/clock'
 import { BigButton } from '../participation/ui'
 import { TokenIcon } from '../tokens/TokenIcon'
 import { tokensWord } from '../tokens/rules'
@@ -19,6 +21,11 @@ export default function ItemPage() {
   const { item: key } = useParams()
   const { profile } = useAuth()
   const { balance, owned, error, reload } = useShop()
+  const { matches, roundById, me } = useChampionship()
+  const today = eveningClock(new Date()).date
+  const nextMatch = matches
+    .filter((m) => m.status === 'scheduled' && me != null && (m.white_id === me.id || m.black_id === me.id) && (roundById.get(m.round_id)?.play_date ?? '') >= today)
+    .sort((a, b) => (roundById.get(a.round_id)?.play_date ?? '').localeCompare(roundById.get(b.round_id)?.play_date ?? ''))[0]
   const [variant, setVariant] = useState<PosterVariant>('orage')
   const [phrase, setPhrase] = useState('')
   const [busy, setBusy] = useState(false)
@@ -86,6 +93,9 @@ export default function ItemPage() {
         {state.kind === 'owned' ? (
           <>
             <p className="text-center text-[18px] font-semibold">C’est à toi. Il te reste {balance} {tokensWord(balance)}.</p>
+            {key === 'poster' && nextMatch && (
+              <Link to={`/partager/match/${nextMatch.id}`} className="btn-gold mt-4 h-[58px] w-full rounded-[14px] font-display text-[20px]">Voir ma prochaine affiche</Link>
+            )}
             <div className="mt-2 flex justify-center">
               <Link to="/boutique" className="inline-flex min-h-11 items-center text-[17px] underline underline-offset-4">Revenir à la boutique</Link>
             </div>

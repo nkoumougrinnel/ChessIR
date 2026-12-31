@@ -1,7 +1,7 @@
 /** Un duel vu par ceux qui ne le jouent pas : miser, puis le résultat de sa mise (maquette FicheDuel). */
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Share } from 'lucide-react'
 import { ErrorBox, PageHeader, PageLoader } from '../../components/ui'
 import { friendlyError } from '../../lib/supabase'
 import { useChampionship } from '../../state/championship'
@@ -48,7 +48,10 @@ export default function DuelPage() {
   return (
     <div className="pb-6">
       <Band>
-        <Link to="/" aria-label="Retour" className="-ml-2 grid size-11 place-items-center"><ChevronLeft size={28} /></Link>
+        <div className="flex items-center justify-between">
+          <Link to="/" aria-label="Retour" className="-ml-2 grid size-11 place-items-center"><ChevronLeft size={28} /></Link>
+          <Link to={`/partager/match/${info.match_id}`} aria-label="Partager l’affiche du duel" className="-mr-2 grid size-11 place-items-center"><Share size={22} /></Link>
+        </div>
         <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <Player name={nameOf(info.white.profile_id)} place={info.white.place} rating={info.white.rating} />
           <span className="self-start pt-8 text-[16px] text-muted">contre</span>

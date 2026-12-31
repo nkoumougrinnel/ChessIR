@@ -11,7 +11,7 @@ export const forgetCosmetics = () => {
 }
 
 export function useCosmetics() {
-  const [list, setList] = useState<Cosmetic[]>([])
+  const [list, setList] = useState<Cosmetic[] | null>(null)
   useEffect(() => {
     let alive = true
     void load().then((l) => alive && setList(l))
@@ -20,8 +20,9 @@ export function useCosmetics() {
     }
   }, [])
   const of = (profileId: string | undefined, item: Cosmetic['item']) =>
-    profileId ? list.find((c) => c.profile_id === profileId && c.item === item) : undefined
+    profileId && list ? list.find((c) => c.profile_id === profileId && c.item === item) : undefined
   return {
+    ready: list !== null,
     hasFrame: (profileId?: string) => of(profileId, 'frame') != null,
     hasVictory: (profileId?: string) => of(profileId, 'victory') != null,
     phraseOf: (profileId?: string) => of(profileId, 'phrase')?.variant ?? null,

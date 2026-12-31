@@ -69,6 +69,7 @@ export function GameDay({ tm, phase, minutes }: { tm: TonightMatch; phase: 'day'
         </ChessComButton>
         {phone && <OutlineLink href={whatsappLink(phone)}>Écrire sur WhatsApp</OutlineLink>}
         <CantPlayLink opponentName={name} matchId={tm.match.id} duel={isDuel(tm.match)} />
+        <div className="flex justify-center"><TextLink to={`/partager/match/${tm.match.id}`}>Partager l’affiche</TextLink></div>
         <EveningCount />
       </div>
     </>

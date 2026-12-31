@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { Share, Trophy } from 'lucide-react'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
-import { useShareActions } from '../../hooks/useShareActions'
 import { fetchWeekSnapshots } from '../../lib/api'
 import { withoutSuspended } from '../../lib/ranking'
 import { isCrownTournament } from '../../lib/phases'
@@ -56,16 +55,15 @@ export function PastSeasons() {
 function CurrentStandings() {
   const { profile } = useAuth()
   const { standings, me, tournament, matches, participantById } = useChampionship()
-  const share = useShareActions()
   const prevRank = usePreviousRanks()
   const [tab, setTab] = useState<'general' | 'week'>('general')
   const rows = orderStandings(standings, (id) => participantById.get(id)?.rating)
   const started = hasResults(matches)
   const title = tournament ? `Classement de ${seasonMonth(tournament)}` : 'Classement'
   const shareButton = started && rows.length > 0 && (
-    <button onClick={() => share.standings(rows, { myId: me?.id })} className="grid size-11 place-items-center rounded-full hover:bg-white/5" aria-label="Partager le classement">
+    <Link to="/partager/classement" className="grid size-11 place-items-center rounded-full hover:bg-white/5" aria-label="Partager le classement">
       <Share size={22} />
-    </button>
+    </Link>
   )
 
   return (
