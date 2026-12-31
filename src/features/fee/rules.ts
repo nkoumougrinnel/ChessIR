@@ -40,3 +40,11 @@ export function showFeeReminder(step: FeeStep, today: string, payBy: string): bo
   if (step === 'paid' || step === 'declared') return false
   return today <= payBy
 }
+
+/**
+ * Hors tirage : la date limite est passée sans paiement réglé ni envoyé.
+ * Un paiement refusé compte comme non réglé.
+ */
+export function isOffDraw(step: FeeStep, today: string, payBy: string): boolean {
+  return (step === 'to-pay' || step === 'refused') && today > payBy
+}

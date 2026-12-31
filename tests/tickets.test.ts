@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { duelStake } from '../src/features/tickets/duel'
+import { duelStake, defensesOf, maskMoment } from '../src/features/tickets/duel'
 import { deadlineLabel, duelTag, formLine, nextDuelNight, nightName, targetsLine, ticketStatus, ticketsTitle } from '../src/features/tickets/rules'
 
 describe('tickets : textes et dates', () => {
@@ -62,5 +62,25 @@ describe('duel : la place en jeu', () => {
   it('passe au défiant après sa victoire, une fois les places échangées', () => {
     const swapped = (id: string) => ({ attaquant: 8, ombre: 10 } as Record<string, number>)[id] ?? null
     expect(duelStake({ ...duel, status: 'validated', result: 'white_win' }, swapped)).toBe(8)
+  })
+})
+
+describe('après un duel', () => {
+  const duel = (result: 'white_win' | 'black_win' | 'draw', status: 'validated' | 'pending' = 'validated') =>
+    ({ stage: 'duel' as const, status, result, black_id: 'ombre' })
+  it('le défiant gagne un masque, l’Ombre perd ou garde le sien', () => {
+    expect(maskMoment(duel('white_win'), 'white')).toBe('won')
+    expect(maskMoment(duel('white_win'), 'black')).toBe('lost')
+    expect(maskMoment(duel('black_win'), 'black')).toBe('kept')
+    expect(maskMoment(duel('draw'), 'black')).toBe('kept')
+    expect(maskMoment(duel('black_win'), 'white')).toBeNull()
+  })
+  it('rien tant que le duel n’est pas validé, ni hors duel', () => {
+    expect(maskMoment(duel('white_win', 'pending'), 'white')).toBeNull()
+    expect(maskMoment({ stage: null, status: 'validated', result: 'white_win' }, 'white')).toBeNull()
+  })
+  it('compte les défenses réussies de l’Ombre', () => {
+    expect(defensesOf([duel('black_win'), duel('draw'), duel('white_win'), duel('black_win', 'pending')], 'ombre')).toBe(2)
+    expect(defensesOf([duel('black_win')], 'autre')).toBe(0)
   })
 })

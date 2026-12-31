@@ -8,8 +8,9 @@ import { friendlyError } from '../../lib/supabase'
 import { ErrorBox, Spinner } from '../../components/ui'
 import { OUTCOME_POINTS, outcomeFor, type Outcome } from '../../lib/format'
 import { kFor, ratingStakes, signed } from '../../lib/rating'
-import { isDuel } from '../tickets/duel'
+import { isDuel, maskMoment } from '../tickets/duel'
 import { NewMaskScreen } from '../tickets/NewMaskScreen'
+import { MaskKeptScreen, MaskLostScreen } from '../tickets/MaskOutcome'
 import type { ChesscomGame, MatchResult } from '../../lib/types'
 import { BigButton, TextLink } from '../participation/ui'
 import { maskFor } from '../shadows/rules'
@@ -104,8 +105,11 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
   const result = tm.match.result ?? tm.match.declared_result
   const outcome = result ? outcomeFor(result, tm.color) : null
   const duel = isDuel(tm.match)
-  // Le défiant qui a gagné son duel : « Tu deviens Ombre de… ».
-  if (duel && outcome === 'win' && tm.color === 'white' && !waiting && tm.match.status === 'validated') return <NewMaskScreen opponentId={tm.opponentId} />
+  // Duel validé : nouveau masque pour le défiant, masque perdu ou gardé pour l'Ombre défiée.
+  const moment = waiting ? null : maskMoment(tm.match, tm.color)
+  if (moment === 'won') return <NewMaskScreen opponentId={tm.opponentId} />
+  if (moment === 'lost') return <MaskLostScreen opponentId={tm.opponentId} />
+  if (moment === 'kept') return <MaskKeptScreen opponentId={tm.opponentId} />
   if (outcome === 'win') {
     const score = tm.color === 'white' ? '1 – 0' : '0 – 1'
     const [white, black] = tm.color === 'white' ? [me!.id, tm.opponentId] : [tm.opponentId, me!.id]

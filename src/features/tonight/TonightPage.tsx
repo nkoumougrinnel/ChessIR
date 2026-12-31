@@ -12,6 +12,11 @@ import { BeforeDrawCard } from '../participation/BeforeDrawCard'
 import { SeasonFlow } from '../participation/SeasonFlow'
 import { useSeason } from '../participation/useSeason'
 import { FeeReminder } from '../fee/FeeReminder'
+import { OffDraw } from '../fee/OffDraw'
+import { isOffDraw } from '../fee/rules'
+import { useMyFee } from '../fee/useMyFee'
+import { SEASON } from '../participation/season'
+import { eveningClock } from './clock'
 import { Done, Disputed, ToConfirm } from './AfterGame'
 import { ChallengeScreen, GameDay, LiveScreen } from './BeforeGame'
 import { LiveNow } from './EveningList'
@@ -22,6 +27,9 @@ import { outcomeFor } from '../../lib/format'
 import type { ChesscomGame } from '../../lib/types'
 import { useTonight, type TonightMatch } from './useTonight'
 import { VictoryEntrance } from '../shop/VictoryEntrance'
+import { useShadows } from '../shadows/useShadows'
+import { isHighPlace } from '../shadows/rules'
+import { maskMoment } from '../tickets/duel'
 
 function Screen() {
   const { me, tournament } = useChampionship()
@@ -78,9 +86,12 @@ const QUIET = new Set(['rest', 'disputed'])
 /** Écrans qui commencent par un bandeau : l'en-tête s'y fond, doré ou bleu. */
 const BANDED = new Set(['no-draw', 'rest', 'day', 'sent', 'expired', 'live', 'waiting', 'done', 'disputed'])
 
-/** Couleur du bandeau d'en-tête : doré pour un défi reçu ou une victoire à confirmer. */
-function bandOf(state: string, tonight: TonightMatch | null, game: ChesscomGame | undefined): BandTone | undefined {
-  if (state === 'challenged') return 'gold'
+/**
+ * Couleur du bandeau d'en-tête : doré pour un défi reçu ou une victoire à confirmer.
+ * Le défi d'une Ombre haute a son propre bandeau, qui passe sous l'en-tête.
+ */
+function bandOf(state: string, tonight: TonightMatch | null, game: ChesscomGame | undefined, highChallenger: boolean): BandTone | undefined {
+  if (state === 'challenged') return highChallenger ? undefined : 'gold'
   if (state === 'to-confirm' && tonight) {
     const result = game?.result_for_match ?? tonight.match.declared_result
     return result && outcomeFor(result, tonight.color) === 'win' ? 'gold' : 'night'
@@ -89,9 +100,13 @@ function bandOf(state: string, tonight: TonightMatch | null, game: ChesscomGame 
 }
 
 export default function TonightPage() {
-  const { loading, tournament, me } = useChampionship()
+  const { loading, tournament, me, profileOf } = useChampionship()
   const season = useSeason()
   const { now, state, tonight, detectedGame } = useTonight()
+  const { rows } = useShadows()
+  const opponentPlace = rows.find((r) => r.profile_id === profileOf(tonight?.opponentId ?? '')?.id)?.place ?? null
+  const highChallenger = opponentPlace != null && isHighPlace(opponentPlace)
+  const fee = useMyFee()
 
   if (loading) return <PageLoader />
   if (season.loading || season.error || season.step !== 'none') return <SeasonFlow season={season} />
@@ -110,9 +125,16 @@ export default function TonightPage() {
       </>
     )
 
+  const maskScreen = state === 'done' && !!tonight && !!maskMoment(tonight.match, tonight.color)
+  // Sans match à jouer, un joueur qui n'a pas payé à temps voit d'abord qu'il est hors tirage.
+  if (me && (state === 'rest' || state === 'no-draw') && !fee.loading && isOffDraw(fee.step, eveningClock(new Date(now)).date, SEASON.returningPayByDate)) return <OffDraw />
+
   return (
     <>
-      <TonightHeader now={now} band={me ? bandOf(state, tonight, detectedGame) : undefined} />
+      {/* Les moments du masque s'affichent en plein écran, sans en-tête (maquettes NouveauMasque, MasquePerdu, MasqueGarde). */}
+      {!maskScreen && (
+        <TonightHeader now={now} band={me ? bandOf(state, tonight, detectedGame, highChallenger) : undefined} />
+      )}
       <Screen />
       {(!me || QUIET.has(state)) && (
         <div className="mt-8 space-y-3">
@@ -120,7 +142,7 @@ export default function TonightPage() {
           <InstallCard dismissible />
         </div>
       )}
-      {me && <FeeReminder />}
+      {me && !maskScreen && <FeeReminder />}
     </>
   )
 }

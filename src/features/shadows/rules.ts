@@ -48,3 +48,11 @@ export function duplicatePlaces(slots: Array<string | null>): number[] {
   })
   return dup
 }
+
+/** « le Néant », « la Foudre », « l’Eau » : le masque sans « Ombre de ». */
+export function maskNoun(name: string): string {
+  return name
+    .replace(/^(Ombre|Roi) du /, 'le ')
+    .replace(/^(Ombre|Roi) de la /, 'la ')
+    .replace(/^(Ombre|Roi) de l’/, 'l’')
+}

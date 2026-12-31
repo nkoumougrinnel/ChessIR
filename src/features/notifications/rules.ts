@@ -42,3 +42,13 @@ export function rewrite(n: { type: string; title: string; body: string | null },
   }
   return { title: n.title, body: n.body === 'Votre adversaire est connu : bonne partie !' ? 'Ton adversaire est connu : bonne partie !' : n.body }
 }
+
+/**
+ * Où mène une notification : un défi ramène à Ce soir, une décision de l'organisateur
+ * ouvre l'écran Décision (le serveur pointe vers la fiche du match).
+ */
+export function linkOf(type: string, link: string): string {
+  if (type === 'challenge') return '/'
+  if (type === 'result_corrected' && /^\/matchs\/[^/]+$/.test(link)) return `${link}/decision`
+  return link
+}

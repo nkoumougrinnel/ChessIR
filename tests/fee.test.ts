@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanReference, feeStep, isReference, operatorLabel, showFeeReminder, type FeePayment } from '../src/features/fee/rules'
+import { cleanReference, feeStep, isReference, operatorLabel, showFeeReminder, type FeePayment, isOffDraw } from '../src/features/fee/rules'
 
 const pay = (status: FeePayment['status']): FeePayment => ({
   tournament_id: 't', profile_id: 'p', operator: 'mtn', reference: '4821', status, declared_at: null, decided_at: null,
@@ -24,5 +24,17 @@ describe('cotisation', () => {
     expect(showFeeReminder('refused', '2027-01-05', '2027-01-09')).toBe(true)
     expect(showFeeReminder('declared', '2027-01-05', '2027-01-09')).toBe(false)
     expect(showFeeReminder('paid', '2027-01-05', '2027-01-09')).toBe(false)
+  })
+})
+
+describe('hors tirage', () => {
+  it('après la date limite, sans paiement réglé ni envoyé', () => {
+    expect(isOffDraw('to-pay', '2027-01-10', '2027-01-09')).toBe(true)
+    expect(isOffDraw('refused', '2027-01-10', '2027-01-09')).toBe(true)
+  })
+  it('jamais le jour même, ni avec un paiement envoyé ou validé', () => {
+    expect(isOffDraw('to-pay', '2027-01-09', '2027-01-09')).toBe(false)
+    expect(isOffDraw('declared', '2027-01-10', '2027-01-09')).toBe(false)
+    expect(isOffDraw('paid', '2027-01-10', '2027-01-09')).toBe(false)
   })
 })
