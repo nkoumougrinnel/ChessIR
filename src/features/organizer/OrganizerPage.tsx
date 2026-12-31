@@ -5,6 +5,7 @@ import { useTicketNight } from '../tickets/useTicketNight'
 import { nightName, ticketsTitle, whenLabel } from '../tickets/rules'
 import { useEveningMatches } from '../tonight/useTonight'
 import { ToSettle } from './ToSettle'
+import { BetsSwitch } from './BetsSwitch'
 
 /** Les outils ; ceux qui n'ont pas encore d'écran de janvier mènent à l'administration actuelle. */
 const TOOLS: Array<{ to: string; title: string; sub: string }> = [
@@ -69,6 +70,7 @@ export default function OrganizerPage() {
       </div>
       <ToSettle />
       <TicketsBlock />
+      <BetsSwitch />
       <h2 className="mt-7 font-display text-[24px] font-bold">Gérer</h2>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {TOOLS.map((t) => (
