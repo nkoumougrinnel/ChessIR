@@ -4,7 +4,7 @@ import { useChampionship } from '../../state/championship'
 import type { Team } from '../../lib/types'
 import { fetchTeams } from './api'
 import { buildMeetings, type Meeting } from './meetings'
-import { averageRating, teamStandings } from './rules'
+import { averageRating, NIGHT_OFFSETS, teamStandings } from './rules'
 
 export interface PublishedTeam {
   number: number
@@ -48,7 +48,8 @@ export function useTeamWeek() {
       const team = p?.team_id ? numberOf.get(p.team_id) : undefined
       return team && p?.team_rank ? { team, board: p.team_rank } : null
     }
-    const weekRounds = week ? rounds.filter((r) => r.week_id === week.id) : []
+    // Les 5 soirs des équipes (un duel de fin de saison peut ajouter un soir à la semaine).
+    const weekRounds = week ? rounds.filter((r) => r.week_id === week.id && r.number <= NIGHT_OFFSETS.length) : []
     const roundIds = new Set(weekRounds.map((r) => r.id))
     const meetings: Meeting[] = week
       ? buildMeetings(
