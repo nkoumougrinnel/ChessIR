@@ -6,12 +6,12 @@ import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { useProgress } from '../../hooks/useProgress'
 import { usePlayerAchievements } from '../../components/achievements'
-import { Medal } from '../distinctions/Shield'
+import { Badge } from '../distinctions/Badge'
 import { ErrorBox, PageHeader, PageLoader, cx } from '../../components/ui'
 import { ShadowBanner } from '../shadows/ShadowBanner'
 import { FramedAvatar } from '../shop/FramedAvatar'
 import { useMyGames } from '../me/myGames'
-import { dayMonth, outcomeOf, pillOf } from '../me/pills'
+import { gameLine, outcomeOf, pillOf } from '../me/pills'
 
 const BADGES_SHOWN = 5
 const RECENT = 3
@@ -85,7 +85,7 @@ export default function PlayerPage() {
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {(allBadges ? unlocked : unlocked.slice(0, BADGES_SHOWN)).map((a) => (
-              <Medal key={a.id} achievement={a} shape="round" size={48} />
+              <Badge key={a.id} achievement={a} size={48} />
             ))}
             {!allBadges && unlocked.length > BADGES_SHOWN && <span className="pl-1 font-display text-[20px] font-bold">+{unlocked.length - BADGES_SHOWN}</span>}
           </div>
@@ -119,7 +119,7 @@ export default function PlayerPage() {
                   <Link to={`/matchs/${g.match_id}`} className="flex min-h-[64px] items-center gap-3 border-t border-line py-2">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[17px] font-semibold">{opponentName(g.opponent_id)}</span>
-                      <span className="block text-[15px] text-muted">{dayMonth(g.play_date)}</span>
+                      <span className="block text-[15px] text-muted">{gameLine(g)}</span>
                     </span>
                     <span className={cx('shrink-0 rounded-full px-4 py-1.5 text-[15px] font-semibold', cls)}>{label}</span>
                   </Link>

@@ -9,7 +9,7 @@ import type { ParticipantGame } from '../../lib/types'
 import { TIMEZONE, eveningClock } from '../tonight/clock'
 import { capitalize, seasonMonth, useSeasons } from '../standings/seasons'
 import { useMyGames } from './myGames'
-import { dayMonth, pillOf } from './pills'
+import { gameLine, pillOf } from './pills'
 
 const WEEKDAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric' })
 const noon = (d: string) => new Date(`${d}T12:00:00+01:00`)
@@ -94,7 +94,7 @@ export default function MyMatchesPage() {
           <ul>
             {past.map((g) => {
               const [label, cls] = pillOf(g)
-              return row(g, <span className={cx('shrink-0 rounded-full px-4 py-1.5 text-[15px] font-semibold', cls)}>{label}</span>, dayMonth(g.play_date))
+              return row(g, <span className={cx('shrink-0 rounded-full px-4 py-1.5 text-[15px] font-semibold', cls)}>{label}</span>, gameLine(g))
             })}
           </ul>
         </section>

@@ -5,7 +5,7 @@ import { AlertTriangle, Award, Bell, CalendarDays, Check, Clock, Gavel, Sparkles
 import { cx } from '../../components/ui'
 import type { Notification } from '../../lib/types'
 import { ShadowMask } from '../shadows/ShadowMask'
-import { rewrite, timeLabel, type ChallengeNow } from './rules'
+import { linkOf, rewrite, timeLabel, type ChallengeNow } from './rules'
 
 const ICON: Record<string, typeof Bell> = {
   draw_published: CalendarDays,
@@ -57,7 +57,7 @@ export function NotificationRow({ n, now, challenge, maskPlace }: { n: Notificat
   // Un défi en attente a son bouton : la ligne elle-même ne mène nulle part.
   if (!n.link || waiting) return row
   return (
-    <Link to={n.type === 'challenge' ? '/' : n.link} className="block hover:bg-white/[0.02]">
+    <Link to={linkOf(n.type, n.link)} className="block hover:bg-white/[0.02]">
       {row}
     </Link>
   )

@@ -39,6 +39,7 @@
   --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 0.25s ease-out both;
   --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
+  --animate-eclair: eclair 4s infinite;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
@@ -47,6 +48,11 @@
   @keyframes fade {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+  @keyframes eclair {
+    0%, 88% { opacity: 0.35; }
+    92%, 97% { opacity: 1; }
+    100% { opacity: 0.35; }
   }
   @keyframes pulse-soft {
     0%, 100% { box-shadow: 0 0 0 0 rgba(247, 183, 51, 0.55); }
@@ -143,7 +149,7 @@ textarea.input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-pulse-soft {
+  .animate-pulse-soft, .animate-eclair {
     animation: none;
   }
 }

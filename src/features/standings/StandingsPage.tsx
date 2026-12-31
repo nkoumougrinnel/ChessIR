@@ -43,6 +43,16 @@ function CurrentStandings() {
     </Link>
   )
 
+  // L'onglet Équipes revient au lot 4.
+  const tabs = <UnderlineTabs value={tab} onChange={setTab} options={[['general', 'Général'], ['week', 'Semaine']]} />
+  const rules = (
+    <p className="mt-4 text-center text-[13px] leading-relaxed text-faint">
+      Victoire 3 pts · Nulle 1 pt · Défaite 0 pt · Sans adversaire {tournament?.bye_points ?? 0} pts. À égalité : victoires, puis
+      Buchholz (points des adversaires rencontrés), puis la note.
+    </p>
+  )
+  if (started && tab === 'week') return <><WeekStandings tabs={tabs} />{rules}</>
+
   return (
     <>
       <StandingsHero title={title} place={started ? myPlace(rows, me?.id) : null} right={shareButton} />
@@ -52,13 +62,9 @@ function CurrentStandings() {
         </EmptyState>
       ) : (
         <>
-          {/* L'onglet Équipes revient au lot 4. */}
-          <UnderlineTabs value={tab} onChange={setTab} options={[['general', 'Général'], ['week', 'Semaine']]} />
-          {tab === 'general' ? <StandingsTable rows={rows} myProfileId={profile?.id} prevRank={prevRank} /> : <WeekStandings />}
-          <p className="mt-4 text-center text-[13px] leading-relaxed text-faint">
-            Victoire 3 pts · Nulle 1 pt · Défaite 0 pt · Sans adversaire {tournament?.bye_points ?? 0} pts. À égalité : victoires, puis
-            Buchholz (points des adversaires rencontrés), puis la note.
-          </p>
+          {tabs}
+          <StandingsTable rows={rows} myProfileId={profile?.id} prevRank={prevRank} />
+          {rules}
         </>
       )}
     </>

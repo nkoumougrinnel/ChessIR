@@ -20,7 +20,7 @@ export function NewMaskScreen({ opponentId }: { opponentId: string }) {
 
   return (
     <>
-      <div className="-mx-4 -mt-16 flex flex-col items-center px-5 pt-20 pb-6 text-center" style={{ background: RAYS }}>
+      <div className="-mx-4 flex flex-col items-center px-5 pt-16 pb-6 text-center" style={{ background: RAYS }}>
         <ShadowMask place={myPlace} size={MASK} />
         <h1 className="mt-6 font-display text-[clamp(40px,13vw,52px)] leading-[1] font-extrabold tracking-[-2px]">Tu deviens {mask}</h1>
       </div>
