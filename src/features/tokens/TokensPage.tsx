@@ -40,6 +40,10 @@ export default function TokensPage() {
             <span className="font-display text-[20px] font-bold text-gold-400">{signed(e.amount)}</span>
           </li>
         ))}
+        <li className="flex min-h-[52px] items-center justify-between gap-3 text-[17px]">
+          <span>Miser sur un duel</span>
+          <Link to="/" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Voir les duels</Link>
+        </li>
       </ul>
 
       <div className="mt-8 flex items-baseline justify-between">
