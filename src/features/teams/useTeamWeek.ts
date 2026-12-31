@@ -4,6 +4,7 @@ import { useChampionship } from '../../state/championship'
 import type { Team } from '../../lib/types'
 import { fetchTeams } from './api'
 import { buildMeetings, type Meeting } from './meetings'
+import { averageRating, teamStandings } from './rules'
 
 export interface PublishedTeam {
   number: number
@@ -12,17 +13,28 @@ export interface PublishedTeam {
   members: string[]
 }
 
+/** Les équipes déjà lues, partagées entre les écrans (elles ne changent plus une fois publiées). */
+const cache = new Map<string, Team[]>()
+
 export function useTeamWeek() {
   const { tournament, weeks, rounds, matches, byes, participants } = useChampionship()
   const week = weeks.find((w) => w.kind === 'teams') ?? null
-  const [rows, setRows] = useState<Team[] | null>(null)
   const tournamentId = tournament?.id
   const weekId = week?.id
+  const key = `${tournamentId}|${weekId}`
+  const [rows, setRows] = useState<Team[] | null>(() => cache.get(key) ?? null)
 
   useEffect(() => {
     if (!tournamentId || !weekId) return setRows([])
-    fetchTeams(tournamentId).then(setRows, () => setRows([]))
-  }, [tournamentId, weekId])
+    setRows(cache.get(key) ?? null)
+    fetchTeams(tournamentId).then(
+      (r) => {
+        cache.set(key, r)
+        setRows(r)
+      },
+      () => setRows(cache.get(key) ?? []),
+    )
+  }, [tournamentId, weekId, key])
 
   return useMemo(() => {
     const numberOf = new Map((rows ?? []).map((t) => [t.id, t.number]))
@@ -46,6 +58,13 @@ export function useTeamWeek() {
           seat,
         )
       : []
-    return { loading: rows === null, week, teams, meetings, rounds: weekRounds, seat }
+    const ratingOf = (id: string) => participants.find((p) => p.id === id)?.rating ?? 0
+    const standings = teamStandings(meetings, (n) => averageRating(teams.find((t) => t.number === n)?.members ?? [], ratingOf))
+    // Soirs dont toutes les rencontres sont finies (« Après 3 soirs »).
+    const nightsDone = weekRounds.filter((r) => {
+      const of = meetings.filter((m) => m.night === r.number)
+      return of.length > 0 && of.every((m) => m.score.finished)
+    }).length
+    return { loading: rows === null, week, teams, meetings, rounds: weekRounds, seat, standings, nightsDone }
   }, [rows, participants, week, rounds, matches, byes])
 }

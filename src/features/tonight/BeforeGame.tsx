@@ -168,20 +168,25 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
   )
 }
 
-/** En direct : on revient sur Chess.com, et l'app cherche la partie toute seule. */
-export function LiveScreen({ tm, challenge, now }: { tm: TonightMatch; challenge: MatchChallenge; now: number }) {
-  const { nameOf, me, reload } = useChampionship()
-  const minutes = Math.max(1, Math.floor((now - new Date(challenge.accepted_at!).getTime()) / MINUTE))
-
+/** Pendant la partie, l'app cherche régulièrement le résultat sur Chess.com. */
+export function useLiveDetection(matchId: string) {
+  const { reload } = useChampionship()
   useEffect(() => {
     const search = () =>
       api
-        .chesscom({ action: 'detect-match', match_id: tm.match.id })
+        .chesscom({ action: 'detect-match', match_id: matchId })
         .then(() => reload())
         .catch(() => undefined) // silencieux : on réessaie au prochain tour
     const t = window.setInterval(search, DETECT_EVERY_MS)
     return () => window.clearInterval(t)
-  }, [tm.match.id, reload])
+  }, [matchId, reload])
+}
+
+/** En direct : on revient sur Chess.com, et l'app cherche la partie toute seule. */
+export function LiveScreen({ tm, challenge, now }: { tm: TonightMatch; challenge: MatchChallenge; now: number }) {
+  const { nameOf, me } = useChampionship()
+  const minutes = Math.max(1, Math.floor((now - new Date(challenge.accepted_at!).getTime()) / MINUTE))
+  useLiveDetection(tm.match.id)
 
   return (
     <>

@@ -109,6 +109,25 @@ describe('publier la semaine des équipes', () => {
     expect(st.find((r) => r.participant_id === part[1])).toMatchObject({ points: 0, played: 1 })
   })
 
+  it('prévient une fois les deux équipes quand la rencontre est finie', async () => {
+    const link = '/rencontres/1/2'
+    const count = async () => (await service.from('notifications').select('id, title').eq('link', link)).data!
+    expect(await count()).toHaveLength(0)
+    // Échiquier 2 (pair) : l'équipe 2 a les Noirs à la 1re partie, les Blancs à la 2de, et gagne les deux.
+    const legs = (await service.from('matches').select('id, leg').eq('tie_key', 'n1-2v5-b2').order('leg')).data!
+    const now = new Date().toISOString()
+    await service.from('matches').update({ status: 'validated', result: 'black_win', validated_at: now }).eq('id', legs[0].id)
+    expect(await count()).toHaveLength(0)
+    await service.from('matches').update({ status: 'validated', result: 'white_win', validated_at: now }).eq('id', legs[1].id)
+    // Échiquier 1 : 1 – 2 après la 3e ; échiquier 2 : 2 – 0 ; échiquier 3 vide : 1 – 1.
+    const sent = await count()
+    expect(sent).toHaveLength(5)
+    expect(sent[0].title).toMatch(/ 4 – 3 /)
+    // Une correction validée de nouveau ne prévient pas une seconde fois.
+    await service.from('matches').update({ result: 'draw' }).eq('id', legs[1].id)
+    expect(await count()).toHaveLength(5)
+  })
+
   it('refuse un ticket de duel pendant la semaine', async () => {
     const { error } = await service.from('tickets').insert({
       tournament_id: t, play_date: '2027-01-20', kind: 'inter_low', profile_id: players[10].id, wins: 2, played: 2, choose_until: '2027-01-20T11:00:00Z',
