@@ -73,11 +73,11 @@ export interface BoardLeg {
 }
 
 /** Points d'une partie pour l'équipe à domicile : 1, ½ ou 0. */
-const homePoints = (l: BoardLeg & { result: MatchResult }) => {
+export const homePoints = (l: BoardLeg & { result: MatchResult }) => {
   const white = l.result === 'white_win' ? 1 : l.result === 'draw' ? 0.5 : 0
   return l.homeWhite ? white : 1 - white
 }
-const played = (l: BoardLeg | null): l is BoardLeg & { result: MatchResult } => !!l?.result
+export const played = (l: BoardLeg | null): l is BoardLeg & { result: MatchResult } => !!l?.result
 
 /**
  * Un échiquier : les deux parties, puis la 3e si elles finissent à 1 – 1 (null si elle n'existe pas).
