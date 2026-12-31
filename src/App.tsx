@@ -26,7 +26,7 @@ import AwardsPage from './pages/AwardsPage'
 import NotificationsPage from './pages/NotificationsPage'
 import PlayerHistoryPage from './pages/PlayerHistoryPage'
 import ArenaPage from './pages/ArenaPage'
-import ResetPasswordPage, { RESET_PATH } from './pages/ResetPasswordPage'
+import ResetPasswordPage, { RESET_PATH, mustChangePassword } from './pages/ResetPasswordPage'
 import RulesPage from './features/participation/RulesPage'
 import ShadowsPage from './features/shadows/ShadowsPage'
 import ShadowPage from './features/shadows/ShadowPage'
@@ -78,6 +78,8 @@ function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation()
   if (loading) return <PageLoader />
   if (!session) return <Navigate to="/connexion" replace state={{ from: location.pathname }} />
+  // Entré avec un mot de passe provisoire : il choisit le sien avant tout le reste.
+  if (mustChangePassword(session.user)) return <Navigate to={RESET_PATH} replace />
   return <>{children}</>
 }
 

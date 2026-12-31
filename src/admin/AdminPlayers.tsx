@@ -309,7 +309,7 @@ function TempPassword({ profile }: { profile: Profile }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
-  const message = `Ton mot de passe Chess IR provisoire : ${password}\nConnecte-toi sur https://chessir.vercel.app avec ton e-mail habituel, puis change-le dans Profil › Changer mon mot de passe.`
+  const message = `Ton mot de passe Chess IR provisoire : ${password}\nConnecte-toi sur https://chessir.vercel.app avec ton e-mail habituel, puis choisis ton propre mot de passe.`
 
   async function generate() {
     setStep('busy')
