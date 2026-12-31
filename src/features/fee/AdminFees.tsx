@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useChampionship } from '../../state/championship'
 import { friendlyError } from '../../lib/supabase'
-import { ErrorBox, PageLoader, Spinner, cx, useToast } from '../../components/ui'
+import { ErrorBox, PageHeader, PageLoader, Spinner, cx, useToast } from '../../components/ui'
 import { PhoneSetting } from '../tonight/OrganizerPhoneSetting'
 import { decideFee, fetchFees, remindUnpaidFees, setFeePaidByHand } from './api'
 import { FEE_AMOUNT, operatorLabel, type FeePayment } from './rules'
@@ -59,6 +59,7 @@ export default function AdminFees() {
     <div className="space-y-5">
       {toastNode}
       <div>
+        <PageHeader title="" back="/organiser" />
         <h1 className="font-display text-[40px] leading-none font-extrabold tracking-[-1.5px]">Cotisations</h1>
         <p className="mt-4">
           <span className="font-display text-[64px] leading-none font-extrabold text-gold-400">{paid}</span>{' '}

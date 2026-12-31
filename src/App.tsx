@@ -51,6 +51,14 @@ const PhrasesPage = lazy(() => import('./features/organizer/PhrasesPage'))
 const OrganizerMatchesPage = lazy(() => import('./features/organizer/MatchesPage'))
 const ArbitragePage = lazy(() => import('./features/organizer/ArbitragePage'))
 const DrawPage = lazy(() => import('./features/organizer/DrawPage'))
+const OrgaPlayersPage = lazy(() => import('./features/organizer/PlayersPage'))
+const FreeAccountsPage = lazy(() => import('./features/organizer/FreeAccountsPage'))
+const PlayerCardPage = lazy(() => import('./features/organizer/PlayerCardPage'))
+const TempPasswordPage = lazy(() => import('./features/organizer/TempPasswordPage'))
+const SeasonPage = lazy(() => import('./features/organizer/SeasonPage'))
+const GroupLinkPage = lazy(() => import('./features/organizer/GroupLinkPage'))
+const DecisionsPage = lazy(() => import('./features/organizer/DecisionsPage'))
+const FeaturesPage = lazy(() => import('./features/organizer/FeaturesPage'))
 const AdminDashboard = lazy(() => import('./admin/AdminDashboard'))
 const AdminPlayers = lazy(() => import('./admin/AdminPlayers'))
 const AdminWeeks = lazy(() => import('./admin/AdminWeeks'))
@@ -118,6 +126,13 @@ function MissingConfig() {
   )
 }
 
+/** Un écran de l'organisateur : réservé à l'administrateur, chargé à la demande. */
+const orga = (page: ReactNode) => (
+  <RequireAdmin>
+    <Suspense fallback={<PageLoader />}>{page}</Suspense>
+  </RequireAdmin>
+)
+
 export default function App() {
   if (!isConfigured) {
     hideSplash()
@@ -182,6 +197,15 @@ export default function App() {
               <Route path="organiser/phrases" element={<RequireAdmin><Suspense fallback={<PageLoader />}><PhrasesPage /></Suspense></RequireAdmin>} />
               <Route path="partager/tirage/:date" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ShareDrawPage /></Suspense></RequireAdmin>} />
               <Route path="organiser/recompenses" element={<RequireAdmin><Suspense fallback={<PageLoader />}><OrganizerAwardsPage /></Suspense></RequireAdmin>} />
+              <Route path="organiser/joueurs" element={orga(<OrgaPlayersPage />)} />
+              <Route path="organiser/joueurs/libres" element={orga(<FreeAccountsPage />)} />
+              <Route path="organiser/joueurs/:profileId" element={orga(<PlayerCardPage />)} />
+              <Route path="organiser/joueurs/:profileId/mot-de-passe" element={orga(<TempPasswordPage />)} />
+              <Route path="organiser/cotisations" element={orga(<AdminFees />)} />
+              <Route path="organiser/saison" element={orga(<SeasonPage />)} />
+              <Route path="organiser/saison/groupe" element={orga(<GroupLinkPage />)} />
+              <Route path="organiser/decisions" element={orga(<DecisionsPage />)} />
+              <Route path="organiser/fonctions" element={orga(<FeaturesPage />)} />
             </Route>
             <Route
               path="/admin"
