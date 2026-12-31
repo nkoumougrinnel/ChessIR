@@ -23,11 +23,11 @@ export const RULES: Array<{ title: string; text: string }> = [
   },
   {
     title: 'La semaine des équipes',
-    text: 'Du 17 au 23 janvier, 6 équipes se rencontrent toutes une fois, en blitz. Tu joues deux parties par soir contre le joueur du même échiquier.',
+    text: 'Du 17 au 23 janvier, 6 équipes se rencontrent toutes une fois, en blitz. Tu joues deux parties par soir contre le joueur du même échiquier. Personne en face : 3 points pour toi. Absent, tu perds tes deux parties.',
   },
   {
     title: 'Les points en équipe',
-    text: '1 point par partie gagnée pour l’équipe. Pour toi, chaque soir compte comme un match : 3 points si tu domines les deux parties, 1 point à égalité.',
+    text: '1 point par partie gagnée pour l’équipe, un demi par nulle. Pour toi, chaque soir compte comme un match : 3 points si tu gagnes les deux parties ou en gagnes une sur une nulle. À 1 – 1, une 3e partie décide tout de suite, avec les Blancs au moins bien noté : 3 points au gagnant, 1 chacun si elle est nulle.',
   },
   {
     title: 'L’élu',
