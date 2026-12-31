@@ -9,6 +9,8 @@ import { friendlyError } from '../../lib/supabase'
 import { useChampionship } from '../../state/championship'
 import { addDays, useWeekDraw } from '../draw/useWeekDraw'
 import { dayLabel } from './rules'
+import { DrawSwap } from './DrawSwap'
+import type { Pairing } from '../../lib/pairing'
 
 /** Les tours d'une semaine se jouent tous les deux jours : dimanche, mardi, jeudi. */
 const DAYS_BETWEEN_ROUNDS = 2
@@ -18,8 +20,9 @@ const gold = 'btn-gold min-h-[58px] flex-[2] rounded-[14px] font-display text-[2
 const outline = 'min-h-[58px] flex-1 rounded-[14px] border-2 border-night-400 font-display text-[20px] font-bold disabled:opacity-50'
 
 export default function DrawPage() {
-  const { loading, tournament, activeWeek, weeks, rounds, nameOf, reload } = useChampionship()
-  const { draw, error: drawError, ratingOf, minDate, reroll } = useWeekDraw()
+  const { loading, tournament, activeWeek, rounds, nameOf, reload } = useChampionship()
+  const { draw, error: drawError, ratingOf, minDate, reroll, swap } = useWeekDraw()
+  const [swapping, setSwapping] = useState<Pairing | null>(null)
   const navigate = useNavigate()
   const [tab, setTab] = useState(0)
   const [confirming, setConfirming] = useState(false)
@@ -71,13 +74,27 @@ export default function DrawPage() {
   }
 
   const round = draw?.rounds[tab]
+  if (round && swapping)
+    return (
+      <DrawSwap
+        round={round}
+        match={swapping}
+        ratingOf={ratingOf}
+        onBack={() => setSwapping(null)}
+        onPick={(out, inn) => {
+          swap({ round: round.round, out, inn })
+          setSwapping(null)
+          setConfirming(false)
+        }}
+      />
+    )
   return (
     <div className="pb-6">
       <PageHeader title="" back="/organiser" />
       <h1 className="font-display text-[clamp(44px,14vw,56px)] leading-none font-extrabold tracking-[-2.5px]">
         Tirage du {Number(dateOf(tab).slice(8))}
       </h1>
-      <p className="mt-3 text-[17px] text-muted">Semaine {weeks.length + 1} : les trois soirs se publient ensemble.</p>
+      <p className="mt-3 text-[17px] text-muted">Touche un match pour échanger un joueur.</p>
       <div className="mt-5 flex flex-wrap gap-2">
         {(draw?.rounds ?? []).map((r, i) => (
           <button key={r.round} onClick={() => setTab(i)} className={cx('min-h-11 rounded-full px-4 text-[16px] font-semibold', tab === i ? 'bg-gold-400 text-night-950' : 'border-2 border-night-400')}>
@@ -94,10 +111,17 @@ export default function DrawPage() {
       {round && (
         <ul className="mt-5 divide-y divide-line border-y border-line">
           {round.pairings.map((p) => (
-            <li key={p.white + p.black} className="grid min-h-[52px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-[17px]">
-              <span className="truncate">{nameOf(p.white)}</span>
-              <span className="text-[15px] text-muted">{ratingOf.get(p.white) ?? '—'} – {ratingOf.get(p.black) ?? '—'}</span>
-              <span className="truncate text-right">{nameOf(p.black)}</span>
+            <li key={p.white + p.black}>
+              <button
+                type="button"
+                onClick={() => setSwapping(p)}
+                aria-label={`Échanger un joueur de ${nameOf(p.white)} contre ${nameOf(p.black)}`}
+                className="grid min-h-[52px] w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-left text-[17px] hover:bg-white/[0.03]"
+              >
+                <span className="truncate">{nameOf(p.white)}</span>
+                <span className="text-[15px] text-muted">{ratingOf.get(p.white) ?? '—'} – {ratingOf.get(p.black) ?? '—'}</span>
+                <span className="truncate text-right">{nameOf(p.black)}</span>
+              </button>
             </li>
           ))}
           {round.bye && (

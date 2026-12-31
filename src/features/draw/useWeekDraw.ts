@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { generateWeekDraw, type WeekDraw } from '../../lib/pairing'
 import { parseDay, toIsoDay } from '../../lib/format'
 import { useChampionship } from '../../state/championship'
+import { applySwaps, rematches, type Swap } from './swap'
 
 export function addDays(iso: string, n: number) {
   const d = parseDay(iso)
@@ -21,6 +22,8 @@ export function useWeekDraw() {
   const lastStart = weeks[0]?.start_date
   const minDate = lastStart ? addDays(lastStart, 7) : undefined
   const [seed, setSeed] = useState(newSeed)
+  // Les échanges faits à la main sur ce tirage ; refaire le tirage les efface.
+  const [swaps, setSwaps] = useState<Swap[]>([])
   const isFirst = weeks.length === 0
   const active = participants.filter((p) => p.status === 'active')
   // Tournoi avec note Chess IR : on apparie par note proche, dès la première semaine.
@@ -50,5 +53,23 @@ export function useWeekDraw() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active.length, standings, matches, byes, isFirst, byRating, seed])
 
-  return { ...draw, isFirst, byRating, active, ratingOf, minDate, reroll: () => setSeed(newSeed()) }
+  const generated = draw.draw
+  const swappedRounds = generated && swaps.length > 0 ? applySwaps(generated.rounds, swaps) : null
+  // Après un échange, on recompte les revanches sur le tirage modifié.
+  const pastGames = matches.filter((m) => m.status !== 'unplayed').map((m) => ({ white: m.white_id, black: m.black_id }))
+  const swapped = generated && swappedRounds ? { rounds: swappedRounds, repeats: rematches(swappedRounds, pastGames) } : generated
+  return {
+    ...draw,
+    draw: swapped,
+    isFirst,
+    byRating,
+    active,
+    ratingOf,
+    minDate,
+    reroll: () => {
+      setSwaps([])
+      setSeed(newSeed())
+    },
+    swap: (s: Swap) => setSwaps((list) => [...list, s]),
+  }
 }

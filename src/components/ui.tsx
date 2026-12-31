@@ -129,11 +129,14 @@ export function PageHeader({
   back,
   right,
   icon: Icon,
+  onBack,
 }: {
   title: ReactNode
   back?: boolean | string
   right?: ReactNode
   icon?: LucideIcon
+  /** Retour géré par l'écran lui-même (une vue dans la page, pas une route). */
+  onBack?: () => void
 }) {
   const navigate = useNavigate()
   return (
@@ -145,9 +148,9 @@ export function PageHeader({
       )}
     >
       <div className="w-10">
-        {back && (
+        {(back || onBack) && (
           <button
-            onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))}
+            onClick={() => (onBack ? onBack() : typeof back === 'string' ? navigate(back) : navigate(-1))}
             className="-ml-2 grid size-10 place-items-center rounded-full text-ink hover:bg-white/5"
             aria-label="Retour"
           >
