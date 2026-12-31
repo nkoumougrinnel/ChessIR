@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Classement** : mon rang en grand avec l'écart sur le joueur au-dessus, ma ligne en clair, onglets Général et Semaine, écran vide avant le premier résultat, saisons précédentes consultables ; « Mes matchs » par saison (à venir, passés) ; « Moi » refait (points, courbe des places, distinctions) et page Réglages.
 - **« Ce soir » et navigation** : l'accueil devient « Ce soir », un seul écran qui suit la soirée (journée, 22 h, défi envoyé ou reçu, sans réponse, en direct, résultat à confirmer, fini) ; liste des matchs du soir, pages « Déclarer » et « Contester », nouvelle barre d'onglets Ce soir · Ombres · Classement · Moi, lien « Je ne peux pas jouer ce soir » vers le WhatsApp de l'organisateur.
 - **Les 12 Ombres** : le Roi et les 12 Ombres, nommés par l'organisateur depuis le classement de décembre ; liste, fiche de chaque place, bandeau du masque dans le profil (« Éveillé, sans masque » sinon). Le Roi ne joue ni le classement ni le tirage.
 - **Participer à la saison** : nouveaux écrans d'accueil et de compte, numéro WhatsApp obligatoire et privé (visible par l'adversaire pendant le match seulement), « Tu joues en janvier ? » jusqu'à la participation, joueurs de décembre actifs tout de suite, nouveaux joueurs en attente de validation, page des règles, ouverture des inscriptions par l'organisateur.
