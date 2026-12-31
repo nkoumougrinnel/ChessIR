@@ -1,5 +1,7 @@
 /** « Mes distinctions » : le masque porté, janvier, décembre et ce qui reste valable (maquette Distinctions). */
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { Share } from 'lucide-react'
 import { ErrorBox, PageHeader, PageLoader } from '../../components/ui'
 import { isCrownTournament } from '../../lib/phases'
 import AwardsPage from '../../pages/AwardsPage'
@@ -20,6 +22,12 @@ export default function DistinctionsPage() {
   return <Distinctions />
 }
 
+/** Une distinction gagnée se touche pour la partager. */
+function Badge({ to, children }: { to?: string; children: ReactNode }) {
+  const cls = 'flex flex-col items-center gap-1.5 text-center'
+  return to ? <Link to={to} className={cls}>{children}</Link> : <div className={cls}>{children}</div>
+}
+
 function Distinctions() {
   const { profile } = useAuth()
   const { achievements, matches, me } = useChampionship()
@@ -38,7 +46,11 @@ function Distinctions() {
 
   return (
     <div className="pb-6">
-      <PageHeader title="" back="/profil" />
+      <PageHeader
+        title=""
+        back="/profil"
+        right={shadow && <Link to="/partager/masque" aria-label="Partager mon masque" className="-mr-2 grid size-11 place-items-center"><Share size={22} /></Link>}
+      />
       <h1 className="font-display text-[clamp(36px,12vw,48px)] leading-none font-extrabold tracking-[-2px]">Mes distinctions</h1>
       <h2 className="mt-6 font-display text-[22px] font-bold">Masque porté</h2>
       {shadow ? (
@@ -61,13 +73,15 @@ function Distinctions() {
             </div>
             <ul className="mt-3 grid grid-cols-4 gap-x-1.5 gap-y-4">
               {shelf.items.map(({ achievement, unlocked }) => (
-                <li key={achievement.id} className="flex flex-col items-center gap-1.5 text-center">
-                  {shelf.title === 'Janvier' ? (
-                    <Shield achievement={achievement} unlocked={unlocked} />
-                  ) : (
-                    <Medal achievement={achievement} shape={shelf.title === 'Décembre' ? 'hex' : 'round'} />
-                  )}
-                  <span className={unlocked ? 'text-[14px] leading-tight font-semibold' : 'text-[14px] leading-tight text-muted'}>{achievement.name}</span>
+                <li key={achievement.id}>
+                  <Badge to={unlocked ? `/partager/distinction/${achievement.id}` : undefined}>
+                    {shelf.title === 'Janvier' ? (
+                      <Shield achievement={achievement} unlocked={unlocked} />
+                    ) : (
+                      <Medal achievement={achievement} shape={shelf.title === 'Décembre' ? 'hex' : 'round'} />
+                    )}
+                    <span className={unlocked ? 'text-[14px] leading-tight font-semibold' : 'text-[14px] leading-tight text-muted'}>{achievement.name}</span>
+                  </Badge>
                 </li>
               ))}
             </ul>

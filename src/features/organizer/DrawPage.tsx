@@ -1,6 +1,7 @@
 /** Organisateur : le tirage de la semaine suivante, un onglet par soir (maquette Tirage). */
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Share } from 'lucide-react'
 import { ErrorBox, PageHeader, PageLoader, cx } from '../../components/ui'
 import { admin } from '../../lib/api'
 import { nextWeekStart } from '../../lib/format'
@@ -11,11 +12,13 @@ import { dayLabel } from './rules'
 
 /** Les tours d'une semaine se jouent tous les deux jours : dimanche, mardi, jeudi. */
 const DAYS_BETWEEN_ROUNDS = 2
+/** Les tours du classement général d'une semaine (les duels ont des numéros à partir de 10). */
+const ROUNDS_PER_WEEK = 3
 const gold = 'btn-gold min-h-[58px] flex-[2] rounded-[14px] font-display text-[22px] disabled:opacity-50'
 const outline = 'min-h-[58px] flex-1 rounded-[14px] border-2 border-night-400 font-display text-[20px] font-bold disabled:opacity-50'
 
 export default function DrawPage() {
-  const { loading, tournament, activeWeek, weeks, nameOf, reload } = useChampionship()
+  const { loading, tournament, activeWeek, weeks, rounds, nameOf, reload } = useChampionship()
   const { draw, error: drawError, ratingOf, minDate, reroll } = useWeekDraw()
   const navigate = useNavigate()
   const [tab, setTab] = useState(0)
@@ -35,6 +38,19 @@ export default function DrawPage() {
           La semaine {activeWeek.number} est encore ouverte. Clôture-la d'abord : le tirage suivant tient compte de tous ses résultats.
         </p>
         <Link to="/admin/semaines" className="btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]">Clôturer la semaine</Link>
+        <h2 className="mt-8 font-display text-[22px] font-bold">Partager le tirage</h2>
+        <ul className="mt-2 divide-y divide-line border-y border-line">
+          {rounds
+            .filter((r) => r.week_id === activeWeek.id && r.number <= ROUNDS_PER_WEEK)
+            .sort((a, b) => a.play_date.localeCompare(b.play_date))
+            .map((r) => (
+              <li key={r.id}>
+                <Link to={`/partager/tirage/${r.play_date}`} className="flex min-h-[52px] items-center justify-between text-[17px]">
+                  {dayLabel(r.play_date)} <Share size={20} />
+                </Link>
+              </li>
+            ))}
+        </ul>
       </div>
     )
 

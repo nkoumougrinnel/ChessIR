@@ -1,13 +1,12 @@
 /** /matchs/:id : la fiche d'un match, avant, pendant et après (écrans FicheMatch, FicheLive, FicheFin). */
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Swords } from 'lucide-react'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import * as api from '../../lib/api'
 import { friendlyError } from '../../lib/supabase'
 import { isCrownTournament } from '../../lib/phases'
-import { useShareActions } from '../../hooks/useShareActions'
 import { LiveDot, challengeState, useNow } from '../../components/challenge'
 import { EmptyState, ErrorBox, PageHeader, PageLoader, Spinner, cx } from '../../components/ui'
 import type { MatchLog } from '../../lib/types'
@@ -20,6 +19,7 @@ import { CompareRow, Form, SheetHeader } from './SheetParts'
 import { useSheetData } from './useSheetData'
 import { placeLabel } from '../shadows/rules'
 import { duelStake, isDuel } from '../tickets/duel'
+import { canShareResult } from '../share/rules'
 
 const DAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric', month: 'long' })
 const SHORT = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric' })
@@ -39,7 +39,7 @@ function Sheet() {
   const { profile } = useAuth()
   const { matches, roundById, challenges, nameOf, chesscomGames, tournament, reload } = useChampionship()
   const now = useNow(MINUTE / 2)
-  const share = useShareActions()
+  const navigate = useNavigate()
   const match = matches.find((m) => m.id === id)
   const data = useSheetData(match)
   const [log, setLog] = useState<MatchLog[]>([])
@@ -101,11 +101,13 @@ function Sheet() {
     if (stake !== null) sub = `Duel pour la ${placeLabel(stake)} place${sub ? `. ${sub}` : ''}`
   }
   const score = match.status === 'validated' && match.result ? bigScore(match.result) : null
+  // L'affiche avant le match, le résultat après, jamais une décision de l'organisateur.
+  const shareTo = match.status === 'scheduled' ? `/partager/match/${match.id}` : canShareResult(match.status, log) ? `/partager/resultat/${match.id}` : null
   const winnerLeft = match.result === 'white_win'
 
   return (
     <>
-      <SheetHeader whiteId={match.white_id} blackId={match.black_id} placeOf={data.placeOf} onShare={live ? undefined : () => share.match(match)} />
+      <SheetHeader whiteId={match.white_id} blackId={match.black_id} placeOf={data.placeOf} onShare={live ? undefined : shareTo ? () => navigate(shareTo) : undefined} />
       {score && (
         <div className="mt-6 flex justify-between font-display text-[clamp(110px,40vw,160px)] leading-[.85] font-extrabold">
           <span className={match.result === 'draw' || winnerLeft ? 'text-gold-400' : 'text-faint'}>{score[0]}</span>
