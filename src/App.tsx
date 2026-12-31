@@ -29,8 +29,6 @@ import RulesPage from './features/participation/RulesPage'
 import ShadowsPage from './features/shadows/ShadowsPage'
 import ShadowPage from './features/shadows/ShadowPage'
 
-// Espace admin chargé à la demande : les participants ne téléchargent pas ce code.
-const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const TicketPage = lazy(() => import('./features/tickets/TicketPage'))
 const TokensPage = lazy(() => import('./features/tokens/TokensPage'))
 const DuelPage = lazy(() => import('./features/bets/DuelPage'))
@@ -47,17 +45,17 @@ const ShareWeekPage = lazy(() => import('./features/share/TeamShares').then((m) 
 const TeamPage = lazy(() => import('./features/teams/TeamPage'))
 const ProgramPage = lazy(() => import('./features/teams/ProgramPage').then((m) => ({ default: m.ProgramPage })))
 const MeetingPage = lazy(() => import('./features/teams/ProgramPage').then((m) => ({ default: m.MeetingPage })))
+const VotePage = lazy(() => import('./features/election/ElectionPages').then((m) => ({ default: m.VotePage })))
+const ElectedPage = lazy(() => import('./features/election/ElectionPages').then((m) => ({ default: m.ElectedPage })))
+const TitleChoicePage = lazy(() => import('./features/titles/ChoicePage'))
+const TitleNightPage = lazy(() => import('./features/titles/NightList'))
+const PodiumPage = lazy(() => import('./features/podium/PodiumPage'))
+const SharePodiumPage = lazy(() => import('./features/podium/SharePodiumPage'))
+const PrizePage = lazy(() => import('./features/podium/PrizePage'))
+const KingPage = lazy(() => import('./features/king/KingLive'))
 const ShopPage = lazy(() => import('./features/shop/ShopPage'))
 const ItemPage = lazy(() => import('./features/shop/ItemPage'))
 const PostponePage = lazy(() => import('./features/shop/PostponePage'))
-const AdminDashboard = lazy(() => import('./admin/AdminDashboard'))
-const AdminPlayers = lazy(() => import('./admin/AdminPlayers'))
-const AdminWeeks = lazy(() => import('./admin/AdminWeeks'))
-const AdminMatches = lazy(() => import('./admin/AdminMatches'))
-const AdminMatchDetail = lazy(() => import('./admin/AdminMatchDetail'))
-const AdminStandings = lazy(() => import('./admin/AdminStandings'))
-const AdminShadows = lazy(() => import('./features/shadows/AdminShadows'))
-const AdminFees = lazy(() => import('./features/fee/AdminFees'))
 
 /** Retire l'écran de lancement quand la session et les données du championnat sont chargées. */
 function SplashGate() {
@@ -176,6 +174,7 @@ export default function App() {
               <Route path="partager/masque" element={<Suspense fallback={<PageLoader />}><ShareMaskPage /></Suspense>} />
               <Route path="partager/distinction/:id" element={<Suspense fallback={<PageLoader />}><ShareDistinctionPage /></Suspense>} />
               <Route path="partager/mois" element={<Suspense fallback={<PageLoader />}><ShareMonthPage /></Suspense>} />
+              <Route path="partager/podium" element={<Suspense fallback={<PageLoader />}><SharePodiumPage /></Suspense>} />
               <Route path="partager/classement" element={<Suspense fallback={<PageLoader />}><ShareStandingsPage /></Suspense>} />
               <Route path="equipe" element={<Suspense fallback={<PageLoader />}><TeamPage /></Suspense>} />
               <Route path="equipes/programme" element={<Suspense fallback={<PageLoader />}><ProgramPage /></Suspense>} />
@@ -183,32 +182,18 @@ export default function App() {
               <Route path="rencontres/:night/:home" element={<Suspense fallback={<PageLoader />}><MeetingPage /></Suspense>} />
               <Route path="partager/rencontre/:night/:home" element={<Suspense fallback={<PageLoader />}><ShareMeetingPage /></Suspense>} />
               <Route path="partager/semaine" element={<Suspense fallback={<PageLoader />}><ShareWeekPage /></Suspense>} />
+              <Route path="vote" element={<Suspense fallback={<PageLoader />}><VotePage /></Suspense>} />
+              <Route path="elus" element={<Suspense fallback={<PageLoader />}><ElectedPage /></Suspense>} />
+              <Route path="duels-fin/:round" element={<Suspense fallback={<PageLoader />}><TitleNightPage /></Suspense>} />
+              <Route path="duels-fin/:round/choix" element={<Suspense fallback={<PageLoader />}><TitleChoicePage /></Suspense>} />
+              <Route path="podium" element={<Suspense fallback={<PageLoader />}><PodiumPage /></Suspense>} />
+              <Route path="prix" element={<Suspense fallback={<PageLoader />}><PrizePage /></Suspense>} />
+              <Route path="roi" element={<Suspense fallback={<PageLoader />}><KingPage /></Suspense>} />
               <Route path="boutique" element={<Suspense fallback={<PageLoader />}><ShopPage /></Suspense>} />
               <Route path="boutique/:item" element={<Suspense fallback={<PageLoader />}><ItemPage /></Suspense>} />
               <Route path="reporter/:matchId" element={<Suspense fallback={<PageLoader />}><PostponePage /></Suspense>} />
               {organizerRoutes(orga)}
               <Route path="partager/tirage/:date" element={<RequireAdmin><Suspense fallback={<PageLoader />}><ShareDrawPage /></Suspense></RequireAdmin>} />
-            </Route>
-            <Route
-              path="/admin"
-              element={
-                <RequireAuth>
-                  <RequireAdmin>
-                    <Suspense fallback={<PageLoader />}>
-                      <AdminLayout />
-                    </Suspense>
-                  </RequireAdmin>
-                </RequireAuth>
-              }
-            >
-              <Route index element={<AdminDashboard />} />
-              <Route path="joueurs" element={<AdminPlayers />} />
-              <Route path="semaines" element={<AdminWeeks />} />
-              <Route path="ombres" element={<AdminShadows />} />
-              <Route path="cotisations" element={<AdminFees />} />
-              <Route path="matchs" element={<AdminMatches />} />
-              <Route path="matchs/:id" element={<AdminMatchDetail />} />
-              <Route path="classements" element={<AdminStandings />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

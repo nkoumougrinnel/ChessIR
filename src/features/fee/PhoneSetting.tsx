@@ -1,13 +1,12 @@
-/** Organisateur : un numéro rangé dans les réglages (son WhatsApp, ses numéros de réception de la cotisation). */
+/** Organisateur : un numéro de réception de la cotisation, rangé dans les réglages. */
 import { useState, type ReactNode } from 'react'
 import { useChampionship } from '../../state/championship'
 import { admin } from '../../lib/api'
 import { friendlyError } from '../../lib/supabase'
 import { Spinner, cx } from '../../components/ui'
-import { AdminCard } from '../../admin/AdminLayout'
 import { formatPhone } from '../participation/phone'
 
-type PhoneKey = 'organizer_whatsapp' | 'fee_mtn_number' | 'fee_orange_number'
+type PhoneKey = 'fee_mtn_number' | 'fee_orange_number'
 
 export function PhoneSetting({ settingKey, current, title, children }: { settingKey: PhoneKey; current: string | null; title: string; children: ReactNode }) {
   const { reload } = useChampionship()
@@ -31,7 +30,8 @@ export function PhoneSetting({ settingKey, current, title, children }: { setting
   }
 
   return (
-    <AdminCard title={title}>
+    <section className="card p-4">
+      <h2 className="mb-3 font-display text-[18px] font-semibold">{title}</h2>
       <p className="mb-3 text-[13px] text-muted">{children}</p>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input className="input" type="tel" inputMode="tel" placeholder="6XX XX XX XX" value={value} onChange={(e) => setValue(e.target.value)} />
@@ -40,15 +40,6 @@ export function PhoneSetting({ settingKey, current, title, children }: { setting
         </button>
       </div>
       {msg && <p className={cx('mt-2 text-[13px]', msg.ok ? 'text-win' : 'text-loss')}>{msg.text}</p>}
-    </AdminCard>
-  )
-}
-
-export function OrganizerPhoneSetting() {
-  const { organizerWhatsapp } = useChampionship()
-  return (
-    <PhoneSetting settingKey="organizer_whatsapp" current={organizerWhatsapp} title="Ton numéro WhatsApp">
-      Un joueur qui ne peut pas jouer le soir te prévient par WhatsApp. Sans numéro ici, le lien « Je ne peux pas jouer ce soir » n'apparaît pas.
-    </PhoneSetting>
+    </section>
   )
 }

@@ -15,7 +15,6 @@ import type {
   Snapshot,
   StandingRow,
   Tournament,
-  TournamentPhase,
   Week,
   WeekStandingRow,
 } from './types'
@@ -153,25 +152,8 @@ export async function markNotificationsRead() {
 
 
 export const admin = {
-  async setPhase(tournamentId: string, phase: TournamentPhase) {
-    unwrap(await supabase.rpc('set_tournament_phase', { p_tournament: tournamentId, p_phase: phase }))
-  },
-  async setFeePaid(participantId: string, paid: boolean) {
-    unwrap(await supabase.rpc('set_fee_paid', { p_participant: participantId, p_paid: paid }))
-  },
   async createTournament(name: string, byePoints: number) {
     return unwrap(await supabase.rpc('create_tournament', { p_name: name, p_bye_points: byePoints })) as string
-  },
-  /** Paramètres de détection Chess.com (modifiables tant que le championnat n'est pas lancé). */
-  async updateChesscomSettings(id: string, s: { timeClasses: string[]; ratedOnly: boolean; timezone: string }) {
-    unwrap(
-      await supabase.rpc('update_chesscom_settings', {
-        p_tournament: id,
-        p_time_classes: s.timeClasses,
-        p_rated_only: s.ratedOnly,
-        p_timezone: s.timezone,
-      }),
-    )
   },
   async setSetting(key: 'whatsapp_group_url' | 'organizer_whatsapp' | 'fee_mtn_number' | 'fee_orange_number' | 'bets_enabled', value: string) {
     unwrap(await supabase.rpc('set_app_setting', { p_key: key, p_value: value }))
@@ -189,14 +171,8 @@ export const admin = {
   async deleteTournament(id: string, confirmName: string) {
     unwrap(await supabase.rpc('delete_tournament', { p_tournament: id, p_confirm_name: confirmName }))
   },
-  async finishTournament(id: string) {
-    unwrap(await supabase.rpc('finish_tournament', { p_tournament: id }))
-  },
   async addParticipant(tournamentId: string, profileId: string) {
     unwrap(await supabase.rpc('add_participant', { p_tournament: tournamentId, p_profile: profileId }))
-  },
-  async setParticipantStatus(id: string, status: Participant['status']) {
-    unwrap(await supabase.rpc('set_participant_status', { p_participant: id, p_status: status }))
   },
   async updateProfile(p: {
     id: string

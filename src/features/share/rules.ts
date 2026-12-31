@@ -44,3 +44,10 @@ export function isLastDayOfMonth(date: Date = new Date()): boolean {
 /** « +42 », « −8 » : la note gagnée depuis le premier match du mois. */
 export const ratingDelta = (now: number | null, first: number | null) =>
   now == null || first == null ? null : now - first >= 0 ? `+${now - first}` : `−${first - now}`
+
+/** La note gagnée depuis mon premier match du classement général. */
+export function monthRatingDelta(me: { id: string; rating: number | null }, matches: Array<{ stage: string | null; white_id: string; black_id: string | null; white_rating_at_draw: number | null; black_rating_at_draw: number | null }>) {
+  const first = matches.find((m) => m.stage == null && (m.white_id === me.id || m.black_id === me.id))
+  const firstRating = first ? (first.white_id === me.id ? first.white_rating_at_draw : first.black_rating_at_draw) : null
+  return ratingDelta(me.rating, firstRating ?? null)
+}

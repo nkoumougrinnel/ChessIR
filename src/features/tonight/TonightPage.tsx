@@ -31,6 +31,14 @@ import { useShadows } from '../shadows/useShadows'
 import { isHighPlace } from '../shadows/rules'
 import { maskMoment } from '../tickets/duel'
 import { TeamTonight } from '../teams/TeamTonight'
+import { useElection } from '../election/useElection'
+import { ElectionTonight, electionMoment } from '../election/ElectionTonight'
+import { useTitleNight } from '../titles/useTitleNight'
+import { useKing } from '../king/useKing'
+import { KingTonight, kingMoment } from '../king/KingTonight'
+import { usePodium } from '../podium/usePodium'
+import { PodiumTonight } from '../podium/PodiumTonight'
+import { TitleChoiceCard, TitleTonight, titleMoment } from '../titles/TitleTonight'
 
 function Screen() {
   const { me, tournament } = useChampionship()
@@ -108,6 +116,10 @@ export default function TonightPage() {
   const opponentPlace = rows.find((r) => r.profile_id === profileOf(tonight?.opponentId ?? '')?.id)?.place ?? null
   const highChallenger = opponentPlace != null && isHighPlace(opponentPlace)
   const fee = useMyFee()
+  const election = useElection()
+  const titleNight = useTitleNight()
+  const king = useKing()
+  const podium = usePodium()
 
   if (loading) return <PageLoader />
   if (season.loading || season.error || season.step !== 'none') return <SeasonFlow season={season} />
@@ -126,12 +138,27 @@ export default function TonightPage() {
       </>
     )
 
+  // Fin de saison : le podium, une fois publié.
+  if (podium.published) return <PodiumTonight p={podium} now={now} />
+
+  // Fin de saison : les combats du Roi (29–31).
+  const kMoment = kingMoment(king, state)
+  if (kMoment) return <KingTonight k={king} moment={kMoment} />
+
+  // Fin de saison : les duels des élus (dimanche) et des titres (mercredi).
+  const tMoment = me ? titleMoment(titleNight, state, tonight) : null
+  if (tMoment) return <TitleTonight n={titleNight} moment={tMoment} tonight={tonight} now={now} team={election.team} />
+
+  // Après la semaine des équipes : le vote de l'élu, puis son résultat.
+  if (me?.team_id && electionMoment(election, now)) return <ElectionTonight e={election} now={now} />
+
   // Semaine des équipes publiée : mes soirs d'équipe, avec deux (ou trois) parties par soir.
   if (me?.team_id && weeks.some((w) => w.kind === 'teams' && w.status === 'active'))
     return (
       <>
         <TonightHeader now={now} band="night" />
         <TeamTonight />
+        <TitleChoiceCard n={titleNight} />
         <FeeReminder />
       </>
     )
@@ -147,6 +174,7 @@ export default function TonightPage() {
         <TonightHeader now={now} band={me ? bandOf(state, tonight, detectedGame, highChallenger) : undefined} />
       )}
       <Screen />
+      <TitleChoiceCard n={titleNight} />
       {(!me || QUIET.has(state)) && (
         <div className="mt-8 space-y-3">
           {me && <PushCard placement="home" />}

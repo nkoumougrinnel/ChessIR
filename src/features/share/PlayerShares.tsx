@@ -8,7 +8,7 @@ import { fetchEarnedIds } from '../distinctions/api'
 import { DECEMBER, JANUARY } from '../distinctions/rules'
 import { maskFor, placeLabel } from '../shadows/rules'
 import { distinctionPoster, maskPoster, monthPoster } from './posters'
-import { monthLabel, ratingDelta } from './rules'
+import { monthLabel, monthRatingDelta } from './rules'
 import { seasonMonth } from '../standings/seasons'
 import { SharePage, type ShareSpec } from './SharePage'
 import { usePosterPlayer } from './usePosterPlayer'
@@ -82,12 +82,10 @@ export function ShareMonthPage() {
   const spec = useMemo<ShareSpec | null>(() => {
     if (!profile || !me || !earned || people.loading) return null
     const row = standings.find((s) => s.participant_id === me.id)
-    const first = matches.find((m) => m.stage == null && (m.white_id === me.id || m.black_id === me.id))
-    const firstRating = first ? (first.white_id === me.id ? first.white_rating_at_draw : first.black_rating_at_draw) : null
     const stats: Array<[string, string]> = [
       [row ? placeLabel(row.rank) : '—', 'place'],
       [String(row?.wins ?? 0), (row?.wins ?? 0) > 1 ? 'victoires' : 'victoire'],
-      [ratingDelta(me.rating, firstRating ?? null) ?? '—', 'note'],
+      [monthRatingDelta(me, matches) ?? '—', 'note'],
     ]
     const icons = achievements.filter((x) => x.edition === JANUARY && earned.has(x.id)).map((x) => x.icon)
     const player = people.ofProfile(profile.id, profile.display_name)
