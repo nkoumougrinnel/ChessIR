@@ -2,7 +2,7 @@
  * Quel écran montrer au joueur sur l'Accueil, selon où il en est dans son
  * inscription à la saison. Fonction pure : testée dans tests/participation.test.ts.
  */
-export type ParticipantStatus = 'active' | 'pending' | 'suspended'
+export type ParticipantStatus = 'active' | 'pending' | 'suspended' | 'king'
 
 export interface SeasonState {
   /** L'organisateur a ouvert les inscriptions du championnat courant. */

@@ -21,8 +21,8 @@ export interface ScoringMatch {
   leg?: number | null
 }
 
-/** Comme la vue SQL : ni duel pour un masque, ni barrage au classement général. */
-const UNCOUNTED_STAGES = new Set(['duel', 'tiebreak'])
+/** Comme la vue SQL : ni duel pour un masque, ni combat du Roi, ni barrage au classement général. */
+const UNCOUNTED_STAGES = new Set(['duel', 'king', 'tiebreak'])
 const TEAM_STAGE = 'team'
 
 /**

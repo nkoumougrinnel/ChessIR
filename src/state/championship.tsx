@@ -191,7 +191,7 @@ export function ChampionshipProvider({ children }: { children: ReactNode }) {
     const roundById = new Map(data.rounds.map((r) => [r.id, r]))
     const weekById = new Map(data.weeks.map((w) => [w.id, w]))
     // Un joueur « pending » (cotisation à vérifier) n'est pas encore dans la compétition.
-    const me = data.participants.find((p) => p.profile_id === session?.user.id && p.status !== 'pending') ?? null
+    const me = data.participants.find((p) => p.profile_id === session?.user.id && p.status !== 'pending' && p.status !== 'king') ?? null
     const profileOf = (pid: string) => {
       const p = participantById.get(pid)
       return p ? data.profiles.get(p.profile_id) : undefined
