@@ -77,7 +77,7 @@ export default function PlayerCardPage() {
         {place != null && <ShadowMask place={place} size={MASK} />}
       </div>
       <div className="mt-6 border-b border-line">
-        <InfoLink label="Nom" value={profile.display_name} />
+        <InfoLink label="Nom" value={profile.display_name} to={`/organiser/joueurs/${profileId}/nom`} />
         <InfoLink label="Pseudo Chess.com" value={!profile.chesscom_username ? 'Absent' : cc ? CC_STATUS[cc.status] : 'Pas vérifié'} to={`/organiser/joueurs/${profileId}/pseudo`} />
         <InfoLink label="Note Chess IR" value={participant?.rating ?? '—'} />
         <InfoLink label="WhatsApp" value={phone === undefined ? '' : phone ? 'Ajouté' : 'Absent'} href={phone ? whatsappLink(phone) : undefined} />

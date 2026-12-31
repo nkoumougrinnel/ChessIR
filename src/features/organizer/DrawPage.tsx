@@ -10,6 +10,7 @@ import { useChampionship } from '../../state/championship'
 import { addDays, useWeekDraw } from '../draw/useWeekDraw'
 import { dayLabel } from './rules'
 import { DrawSwap } from './DrawSwap'
+import { CloseWeek } from './CloseWeek'
 import type { Pairing } from '../../lib/pairing'
 
 /** Les tours d'une semaine se jouent tous les deux jours : dimanche, mardi, jeudi. */
@@ -37,10 +38,7 @@ export default function DrawPage() {
       <div className="pb-6">
         <PageHeader title="" back="/organiser" />
         <h1 className="font-display text-[clamp(44px,14vw,56px)] leading-none font-extrabold tracking-[-2.5px]">Tirage</h1>
-        <p className="mt-4 text-[17px] leading-snug text-muted">
-          La semaine {activeWeek.number} est encore ouverte. Clôture-la d'abord : le tirage suivant tient compte de tous ses résultats.
-        </p>
-        <Link to="/admin/semaines" className="btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]">Clôturer la semaine</Link>
+        <CloseWeek week={activeWeek} />
         <h2 className="mt-8 font-display text-[22px] font-bold">Partager le tirage</h2>
         <ul className="mt-2 divide-y divide-line border-y border-line">
           {rounds
