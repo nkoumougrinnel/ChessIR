@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Saisons précédentes** : en bas du Classement, le classement final de novembre et de décembre.
 - Grands moments : nouveau masque, masque perdu ou gardé, élu, podium et prix reçu.
 - Animations : passages entre écrans, Ce soir (soleil, compte à rebours, défis), victoire, défaite et nulle.
 - Déclarer : on peut coller le lien de la partie sur Chess.com ; l'organisateur l'ouvre depuis l'arbitrage.
