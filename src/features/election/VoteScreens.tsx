@@ -15,6 +15,7 @@ import { castVote } from './api'
 import { Initials } from './parts'
 import type { Election } from './useElection'
 import { hourLabel } from '../tonight/clock'
+import { useMomentOnce } from '../../components/Moment'
 
 /** « 8e au général », « 6 parties gagnées sur 10 » (parties de la semaine des équipes). */
 function useCandidateLines() {
@@ -155,12 +156,15 @@ export function ElectionResult({ e }: { e: Election }) {
   const { profiles } = useChampionship()
   const elected = e.myElected
   const name = elected ? (profiles.get(elected.profile_id)?.display_name ?? '—') : ''
+  // L'élu apparaît, puis la phrase : une fois sur ce téléphone.
+  const moment = useMomentOnce(`elected:${e.team}:${elected?.profile_id ?? 'none'}`)
+  const play = moment.play && !!elected
   return (
     <>
-      <Band>
+      <Band onClick={play ? moment.skip : undefined}>
         <div className="flex flex-col items-center text-center">
-          {elected ? <Initials name={name} size={112} /> : <TeamMasks team={e.team!} size={96} />}
-          <h1 className="mt-6 font-display text-[clamp(40px,13vw,52px)] leading-[.98] font-extrabold tracking-[-2px]">
+          {elected ? <div className={cx(play && 'animate-reveal')}><Initials name={name} size={112} /></div> : <TeamMasks team={e.team!} size={96} />}
+          <h1 className={cx('mt-6 font-display text-[clamp(40px,13vw,52px)] leading-[.98] font-extrabold tracking-[-2px]', play && 'animate-rise')} style={play ? { animationDelay: '350ms' } : undefined}>
             {elected ? `${name} est votre élu` : `Pas d’élu pour ${theTeam(e.team!)}`}
           </h1>
           {!elected && <Sub>Ton équipe n’a pas d’Éveillé.</Sub>}
