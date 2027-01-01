@@ -34,7 +34,7 @@ const SETUP: Record<string, { place: number | null; form: string }> = {
   low3: { place: 12, form: 'VVD' }, // a eu un ticket la semaine d'avant
   target: { place: 8, form: 'DDD' },
   high: { place: 2, form: 'VVV' },
-  almostHigh: { place: 4, form: 'VVD' }, // 2 victoires : pas assez pour viser une haute
+  almostHigh: { place: 4, form: 'VVD' }, // 2 victoires suffisent aussi pour viser une haute
   border: { place: 7, form: 'VVV' },
   awake: { place: null, form: 'DVV' },
   awakeWeak: { place: null, form: 'DDV' },
@@ -99,7 +99,9 @@ describe('tickets', () => {
     expect(proposedOf(wed, 'inter_low')).toEqual([p.low1.id, p.low2.id])
     expect(wed.find((r) => r.profile_id === p.low3.id)).toMatchObject({ proposed: false, rank: 3 })
     expect(proposedOf(wed, 'inter_high')).toEqual([p.high.id])
-    expect(wed.some((r) => r.profile_id === p.almostHigh.id || r.profile_id === p.target.id)).toBe(false)
+    // 2 victoires suffisent pour viser une haute ; avec un seul ticket, celui qui en a 3 passe devant.
+    expect(wed.find((r) => r.profile_id === p.almostHigh.id)).toMatchObject({ kind: 'inter_high', proposed: false, rank: 2 })
+    expect(wed.some((r) => r.profile_id === p.target.id)).toBe(false)
     expect(wed.some((r) => r.kind === 'border' || r.kind === 'awake')).toBe(false)
 
     const sat = await candidates(saturday)
@@ -114,7 +116,7 @@ describe('tickets', () => {
 
   it('refuse un joueur sans droit ou un type trop rempli', async () => {
     const send = (ids: string[]) => rpc(adminU.client, 'send_tickets', { p_tournament: january, p_play_date: wednesday, p_profiles: ids })
-    await expect(send([p.almostHigh.id])).rejects.toThrow(/pas droit/)
+    await expect(send([p.target.id])).rejects.toThrow(/pas droit/)
     await expect(send([p.low1.id, p.low2.id, p.low3.id])).rejects.toThrow(/Trop de tickets/)
     await expect(rpc(p.high.client, 'send_tickets', { p_tournament: january, p_play_date: wednesday, p_profiles: [p.high.id] })).rejects.toThrow()
   })
