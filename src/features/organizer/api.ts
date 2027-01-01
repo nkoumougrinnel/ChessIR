@@ -49,3 +49,13 @@ export async function fetchOrganizerDecisions(tournamentId: string): Promise<Org
 export async function setMatchHours(start: string, deadline: string): Promise<void> {
   unwrap(await supabase.rpc('set_match_hours', { p_start: start, p_deadline: deadline }))
 }
+
+/** Super admin : nommer ou retirer un admin. Le serveur refuse tout autre appelant. */
+export async function setAdmin(profileId: string, isAdmin: boolean): Promise<void> {
+  unwrap(await supabase.rpc('set_admin', { p_profile: profileId, p_admin: isAdmin }))
+}
+
+/** Super admin : supprimer un compte qui n'a jamais joué de saison (un doublon). */
+export async function deleteAccount(profileId: string): Promise<void> {
+  unwrap(await supabase.rpc('delete_account', { p_profile: profileId }))
+}
