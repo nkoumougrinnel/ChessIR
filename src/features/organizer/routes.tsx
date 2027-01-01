@@ -23,6 +23,7 @@ const UsernamePage = lazy(() => import('./UsernamePage'))
 const SeasonFormPage = lazy(() => import('./SeasonFormPage'))
 const OrganizerPhonePage = lazy(() => import('./OrganizerPhonePage'))
 const ShadowsPage = lazy(() => import('./ShadowsPage'))
+const HoursPage = lazy(() => import('./HoursPage'))
 const OrgaPrizesPage = lazy(() => import('../podium/OrgaPrizes'))
 const OrgaPrizeRefPage = lazy(() => import('../podium/OrgaPrizes').then((m) => ({ default: m.OrgaPrizeRefPage })))
 const EndSeasonPage = lazy(() => import('../podium/EndSeasonPage'))
@@ -59,6 +60,7 @@ export function organizerRoutes(guard: (page: ReactNode) => ReactNode) {
     <Route key="organiser/terminer" path="organiser/terminer" element={guard(<EndSeasonPage />)} />,
     <Route key="organiser/cotisations" path="organiser/cotisations" element={guard(<AdminFees />)} />,
     <Route key="organiser/saison" path="organiser/saison" element={guard(<SeasonPage />)} />,
+    <Route key="organiser/saison/heure" path="organiser/saison/heure" element={guard(<HoursPage />)} />,
     <Route key="organiser/saison/groupe" path="organiser/saison/groupe" element={guard(<GroupLinkPage />)} />,
     <Route key="organiser/saison/nouvelle" path="organiser/saison/nouvelle" element={guard(<SeasonFormPage />)} />,
     <Route key="organiser/saison/numero" path="organiser/saison/numero" element={guard(<OrganizerPhonePage />)} />,

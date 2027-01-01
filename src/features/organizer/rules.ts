@@ -13,13 +13,14 @@ export function matchState(
   playDate: string,
   live: boolean,
   clock: { date: string; minutes: number },
+  deadline = GAME_DEADLINE,
 ): MatchState {
   if (m.status === 'validated') return 'done'
   if (m.status === 'unplayed') return 'unplayed'
   if (m.status === 'pending') return 'to-confirm'
   if (m.status === 'disputed') return 'disputed'
   if (live) return 'live'
-  const past = playDate < clock.date || (playDate === clock.date && clock.minutes > GAME_DEADLINE)
+  const past = playDate < clock.date || (playDate === clock.date && clock.minutes > deadline)
   return past ? 'late' : 'not-started'
 }
 

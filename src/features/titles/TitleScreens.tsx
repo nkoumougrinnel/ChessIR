@@ -18,6 +18,7 @@ import type { TonightMatch } from '../tonight/useTonight'
 import { useNextMatch } from './useNextMatch'
 import { choiceLine } from './rules'
 import type { TitleNight } from './useTitleNight'
+import { hourLabel, hoursOf } from '../tonight/clock'
 
 /** Les rayons bleus des grands moments (comme NouveauMasque). */
 const RAYS = 'repeating-conic-gradient(from 0deg at 50% 36%, var(--color-night-800) 0deg 9deg, var(--color-night-600) 9deg 18deg)'
@@ -48,7 +49,7 @@ export function ChosenScreen({ team, picked }: { team: number; picked: boolean }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-/** Avant 22 h : j'attaque (maquettes EluDuel, TitreAttaque) ou je défends (OmbreDefiee, TitreDefense). */
+/** Avant l'heure : j'attaque (maquettes EluDuel, TitreAttaque) ou je défends (OmbreDefiee, TitreDefense). */
 export function DuelEve({ tm, night }: { tm: TonightMatch; night: TitleNight }) {
   const { nameOf } = useChampionship()
   const { teams } = useTeamWeek()
@@ -60,12 +61,12 @@ export function DuelEve({ tm, night }: { tm: TonightMatch; night: TitleNight }) 
   const attack = tm.color === 'white'
   const place = d.target_place
   const noun = maskNoun(maskFor(place).name)
-  const title = attack ? `22 h, ${noun}` : round === 'elus' ? 'Garde ton masque' : `Garde ${noun}`
+  const title = attack ? `${hourLabel(hoursOf(tm.round).start)}, ${noun}` : round === 'elus' ? 'Garde ton masque' : `Garde ${noun}`
   const sub = attack
     ? `Tu défies ${name}, ${choiceLine(night.myPicks, place)}.`
     : round === 'elus'
-      ? `L’élu ${attackerTeam ? teamOf(attackerTeam) : 'd’une équipe'} te défie ce soir, 22 h.`
-      : `${name}, ${maskFor(d.attacker_place ?? place).name}, te défie à 22 h.`
+      ? `L’élu ${attackerTeam ? teamOf(attackerTeam) : 'd’une équipe'} te défie ce soir, ${hourLabel(hoursOf(tm.round).start)}.`
+      : `${name}, ${maskFor(d.attacker_place ?? place).name}, te défie à ${hourLabel(hoursOf(tm.round).start)}.`
   const rows: Array<[string, string]> = attack
     ? [
         ['Tu as', 'Les Blancs'],

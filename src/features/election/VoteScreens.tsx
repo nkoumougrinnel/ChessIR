@@ -14,6 +14,7 @@ import { TeamMasks } from '../teams/parts'
 import { castVote } from './api'
 import { Initials } from './parts'
 import type { Election } from './useElection'
+import { hourLabel } from '../tonight/clock'
 
 /** « 8e au général », « 6 parties gagnées sur 10 » (parties de la semaine des équipes). */
 function useCandidateLines() {
@@ -115,6 +116,7 @@ function Voted({ e, onChange }: { e: Election; onChange: () => void }) {
 
 /** Je suis candidat : je ne vote pas (maquette JeSuisCandidat). */
 function Candidate({ e }: { e: Election }) {
+  const { matchHours } = useChampionship()
   const { profiles, me } = useChampionship()
   const other = e.candidates.find((c) => c.profile_id !== me?.profile_id)
   return (
@@ -132,7 +134,7 @@ function Candidate({ e }: { e: Election }) {
       <InfoRows
         rows={[
           ['Résultat', 'Dimanche, midi'],
-          [other ? 'Si tu es élu' : 'Ton duel', 'Un duel dimanche, 22 h'],
+          [other ? 'Si tu es élu' : 'Ton duel', `Un duel dimanche, ${hourLabel(matchHours.start)}`],
           ['Au bout', 'Le masque d’une Ombre basse'],
         ]}
       />

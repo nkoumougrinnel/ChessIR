@@ -4,7 +4,7 @@ import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { challengeState, useNow } from '../../components/challenge'
 import type { ChesscomGame, Match, MatchChallenge, Round } from '../../lib/types'
-import { eveningClock } from './clock'
+import { eveningClock, hoursOf } from './clock'
 import { tonightState, type TonightInput, type TonightState } from './state'
 
 export interface TonightMatch {
@@ -82,11 +82,12 @@ export function useTonight() {
       status: tonight.match.status,
       declaredByMe: tonight.match.declared_by === profile?.id,
       detected: !!detectedGame,
+      hours: hoursOf(tonight.round),
     },
     challenge: phase && challenge ? { phase, mine: challenge.challenger_id === me?.id } : null,
   })
 
-  return { state, now, clock, tonight, next, challenge, detectedGame }
+  return { state, now, clock, tonight, next, challenge, detectedGame, hours: hoursOf(tonight?.round) }
 }
 
 /** Les matchs de tous les joueurs ce soir, rangés pour « En ce moment » et la liste du soir. */

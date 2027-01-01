@@ -6,6 +6,7 @@ import { ShadowMask } from '../shadows/ShadowMask'
 import type { Meeting } from './meetings'
 import { boardWinner, legCount, liveScore, playedPoints, pts } from './night'
 import { LOW_OFFSET, TIE_DRAW_POINTS, TIE_WIN_POINTS, teamName } from './rules'
+import { useHoursOn } from '../tonight/useHours'
 
 /** Le masque de l'Ombre haute de l'équipe, et celui de son Ombre basse, plus petit, en bas à droite. */
 export function TeamMasks({ team, size }: { team: number; size: number }) {
@@ -17,17 +18,17 @@ export function TeamMasks({ team, size }: { team: number; size: number }) {
   )
 }
 
-/** « Finie », « En direct » ou « 22 h ». */
-function statusOf(m: Meeting): { label: string; live: boolean } {
+/** « Finie », « En direct » ou l'heure du soir. */
+function statusOf(m: Meeting, hour: string): { label: string; live: boolean } {
   if (m.score.finished) return { label: 'Finie', live: false }
   const started = m.boards.some((b) => b.home && b.away && b.legs.some((l) => l?.result))
-  return started ? { label: 'En direct', live: true } : { label: '22 h', live: false }
+  return started ? { label: 'En direct', live: true } : { label: hour, live: false }
 }
 
 /** La ligne sous le score d'un échiquier : « Fini », « +3 points », « +1 chacun »… */
-function boardSub(b: Meeting['boards'][number], myId: string | undefined, nameOf: (id: string) => string): string {
+function boardSub(b: Meeting['boards'][number], myId: string | undefined, nameOf: (id: string) => string, hour: string): string {
   const winner = boardWinner(b)
-  if (!winner) return b.legs.some((l) => l?.result) ? 'En cours' : '22 h'
+  if (!winner) return b.legs.some((l) => l?.result) ? 'En cours' : hour
   if (winner === 'tie') return `+${TIE_DRAW_POINTS} chacun`
   const who = winner === 'home' ? b.home! : b.away!
   return who === myId ? `+${TIE_WIN_POINTS} points` : `+${TIE_WIN_POINTS} pour ${nameOf(who)}`
@@ -37,7 +38,8 @@ function boardSub(b: Meeting['boards'][number], myId: string | undefined, nameOf
 export function MeetingCard({ m, linkBoards = false }: { m: Meeting; linkBoards?: boolean }) {
   const { me, nameOf } = useChampionship()
   const score = m.score.finished ? m.score : liveScore(m)
-  const status = statusOf(m)
+  const { startOn } = useHoursOn()
+  const status = statusOf(m, startOn(m.date))
   const side = (team: number, align: 'left' | 'right') => (
     <div className={cx('flex min-w-0 flex-col gap-3', align === 'right' ? 'items-end' : 'items-start')}>
       <TeamMasks team={team} size={52} />
@@ -68,7 +70,7 @@ export function MeetingCard({ m, linkBoards = false }: { m: Meeting; linkBoards?
               <span className="truncate text-[16px] font-semibold">{b.home ? nameOf(b.home) : '—'}</span>
               <span className="text-center">
                 <span className="block font-display text-[20px] font-extrabold whitespace-nowrap">{pts(p.home)} – {pts(p.away)}</span>
-                <span className={cx('block text-[13px]', mine ? 'text-night-700' : 'text-muted')}>{boardSub(b, me?.id, nameOf)}</span>
+                <span className={cx('block text-[13px]', mine ? 'text-night-700' : 'text-muted')}>{boardSub(b, me?.id, nameOf, status.label)}</span>
               </span>
               <span className="truncate text-right text-[16px] font-semibold">{b.away ? nameOf(b.away) : '—'}</span>
             </div>

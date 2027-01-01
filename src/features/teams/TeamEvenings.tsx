@@ -16,6 +16,7 @@ import { boardWinner, legsLeft, pts, sideOf, theTeam } from './night'
 import { MeetingCard, TeamMasks } from './parts'
 import { TEAM_COUNT, TIE_DRAW_POINTS, TIE_WIN_POINTS } from './rules'
 import { useMyTeam } from './useMyTeam'
+import { useHoursOn } from '../tonight/useHours'
 
 const GOLD = 'btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]'
 const Gold = ({ to, children }: { to: string; children: string }) => <Link to={to} className={GOLD}>{children}</Link>
@@ -24,7 +25,7 @@ const STANDINGS = '/classement?onglet=equipes'
 const plural = (n: number, word: string) => `${pts(n)} ${word}${n > 1 ? 's' : ''}`
 
 /** « Mardi 19, 22 h », pour la prochaine rencontre. */
-const when = (m: Meeting | null) => (m ? `${dayLabel(m.date)}, 22 h` : 'La semaine est finie')
+const when = (m: Meeting | null, hour: (date: string) => string) => (m ? `${dayLabel(m.date)}, ${hour(m.date)}` : 'La semaine est finie')
 
 /** Équipes publiées, avant le premier soir (maquette EquipeAnnonce). */
 export function TeamAnnounce() {
@@ -68,6 +69,7 @@ function useNextOpponent() {
 
 /** Pas de rencontre ce soir (maquette EquipeRepos). */
 export function TeamRest() {
+  const { startOn } = useHoursOn()
   const t = useMyTeam()
   const opponent = useNextOpponent()
   const last = t.last
@@ -87,7 +89,7 @@ export function TeamRest() {
       </Band>
       <InfoRows
         rows={[
-          ['Prochaine rencontre', when(t.next)],
+          ['Prochaine rencontre', when(t.next, startOn)],
           ...(t.next ? ([['Contre', theTeam(sideOf(t.next, t.team!).opponent, true)], ['Ton adversaire', opponent]] as Array<[string, string]>) : []),
         ]}
       />
@@ -99,6 +101,7 @@ export function TeamRest() {
 
 /** Personne à mon échiquier en face (maquette SoirExempt). */
 export function TeamBye() {
+  const { startOn } = useHoursOn()
   const t = useMyTeam()
   const m = t.tonight!
   const other = sideOf(m, t.team!).opponent
@@ -114,7 +117,7 @@ export function TeamBye() {
         rows={[
           ['Pour toi', `${TIE_WIN_POINTS} points au général`],
           ['Pour l’équipe', '1 – 1 sur ton échiquier'],
-          ['Ton prochain match', when(t.next)],
+          ['Ton prochain match', when(t.next, startOn)],
         ]}
       />
       <Gold to={`/rencontres/${m.night}/${m.home}`}>Suivre mon équipe</Gold>
@@ -142,13 +145,14 @@ export function MeetingGoingOn() {
 
 /** La rencontre est finie (maquettes RencontreFin, RencontrePerdue, RencontreNulle). */
 export function MeetingOver() {
+  const { startOn } = useHoursOn()
   const t = useMyTeam()
   const m = t.tonight!
   const s = sideOf(m, t.team!)
   const b = t.boardIn(m)
   const w = b ? boardWinner(b) : null
   const myPoints = w === 'tie' ? TIE_DRAW_POINTS : w && (w === 'home') === s.home ? TIE_WIN_POINTS : 0
-  const suite = t.next ? ` La suite ${nextWeekday(t.next.date)}, 22 h.` : ''
+  const suite = t.next ? ` La suite ${nextWeekday(t.next.date)}, ${startOn(t.next.date)}.` : ''
   const share = `/partager/rencontre/${m.night}/${m.home}`
   const won = s.mine > s.theirs
   const title = won ? `${theTeam(t.team!, true)} gagne` : s.mine < s.theirs ? `${theTeam(s.opponent, true)} gagne` : 'Égalité'

@@ -14,8 +14,10 @@ import { fetchDuelBetInfo } from './api'
 import { BetForm } from './BetForm'
 import { BetResult } from './BetResult'
 import { betOutcome, type DuelBetInfo } from './rules'
+import { useHoursOn } from '../tonight/useHours'
 
 export default function DuelPage() {
+  const { startOn } = useHoursOn()
   const { id } = useParams()
   const navigate = useNavigate()
   const { profiles } = useChampionship()
@@ -45,6 +47,7 @@ export default function DuelPage() {
 
   const bet = info.bet
   const when = whenLabel(info.play_date, eveningClock(new Date()).date)
+  const hour = startOn(info.play_date)
   return (
     <div className="pb-6">
       <Band>
@@ -58,7 +61,7 @@ export default function DuelPage() {
           <Player name={nameOf(info.black.profile_id)} place={info.black.place} rating={info.black.rating} right />
         </div>
         {info.black.place != null && (
-          <p className="mt-5 font-display text-[21px] font-bold">Pour la {placeLabel(info.black.place)} place, {when} à 22 h</p>
+          <p className="mt-5 font-display text-[21px] font-bold">Pour la {placeLabel(info.black.place)} place, {when} à {hour}</p>
         )}
       </Band>
       {bet && !editing ? (

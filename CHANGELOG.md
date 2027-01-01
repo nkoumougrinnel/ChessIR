@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- L'organisateur règle l'heure des matchs et la limite, dès le prochain tirage ; chaque écran affiche l'heure de son soir.
 - **Fonctions** : l'organisateur éteint les jetons, la boutique ou le joker de report ; la fonction disparaît de l'app et le serveur la refuse, les soldes sont gardés. « Terminer la saison » est aussi accessible depuis la page Saison.
 - **Podium et prix** : l'organisateur publie le podium (3 premiers, gagnant de chaque distinction, Le Régulier et Le Podium décernés) ; les primés donnent leur numéro Mobile Money, l'organisateur envoie et note la référence, le joueur confirme ; « Terminer la saison » efface les numéros.
 - **Le Roi descend** : du 29 au 31, le Roi affronte les 12 Ombres (quatre par soir, l'Ombre a les Blancs, hors classement) ; annonce, combat, direct et résultats à l'écran, et la soirée du Roi pour l'organisateur (préparer, lancer, retarder, forfait).

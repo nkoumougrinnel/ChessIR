@@ -12,6 +12,7 @@ import { OrgaTitle } from '../organizer/parts'
 import { ElectionRow } from './parts'
 import { useElection, type Election } from './useElection'
 import { ElectionResult, VoteScreen } from './VoteScreens'
+import { hourLabel } from '../tonight/clock'
 
 /** Une ligne par équipe, dans l'ordre du classement des équipes (la gagnante d'abord). */
 function Rows({ e, leaders = [] }: { e: Election; leaders?: Array<{ team_number: number; profile_id: string }> }) {
@@ -46,6 +47,7 @@ export function VotePage() {
 }
 
 export function ElectedPage() {
+  const { matchHours } = useChampionship()
   const e = useElection()
   if (e.loading) return <PageLoader />
   return (
@@ -55,7 +57,7 @@ export function ElectedPage() {
         {e.phase === 'done' ? `${e.elected.length} élus` : 'Les élus'}
       </h1>
       <Rows e={e} />
-      <Note>Ce soir à 22 h, chaque élu défie une Ombre basse. L’équipe la mieux classée choisit en premier.</Note>
+      <Note>Ce soir à {hourLabel(matchHours.start)}, chaque élu défie une Ombre basse. L’équipe la mieux classée choisit en premier.</Note>
     </>
   )
 }

@@ -7,7 +7,13 @@ import { createUser, deleteUsers, resetTournaments, rpc, service, type TestUser 
 
 const DAY = 86_400_000
 const today = new Date().toISOString().slice(0, 10)
-const start = new Date(Date.now() - 3 * DAY).toISOString().slice(0, 10)
+/** Une semaine commence un dimanche : le dimanche d'au moins 3 jours avant. */
+function sundayBefore(days: number) {
+  const d = new Date(Date.now() - days * DAY)
+  while (d.getUTCDay() !== 0) d.setTime(d.getTime() - DAY)
+  return d.toISOString().slice(0, 10)
+}
+const start = sundayBefore(3)
 const KEYS = ['tokens_enabled', 'shop_enabled', 'joker_enabled'] as const
 
 let adminU: TestUser, a: TestUser, b: TestUser

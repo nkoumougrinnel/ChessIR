@@ -1,6 +1,8 @@
-/** Règles de la saison de janvier 2027, telles qu'affichées dans l'app (texte de la maquette). */
-export const RULES: Array<{ title: string; text: string }> = [
-  { title: 'Les matchs', text: 'Dimanche, mardi et jeudi. Rendez-vous à 22 h, ou plus tôt si vous êtes prêts. Dernière limite : 22 h 45.' },
+import { hourLabel, type Hours } from '../tonight/clock'
+
+/** Règles de la saison de janvier 2027, telles qu'affichées dans l'app (texte de la maquette), à l'heure des matchs en cours. */
+export const seasonRules = (hours: Hours): Array<{ title: string; text: string }> => [
+  { title: 'Les matchs', text: `Dimanche, mardi et jeudi. Rendez-vous à ${hourLabel(hours.start)}, ou plus tôt si vous êtes prêts. Dernière limite : ${hourLabel(hours.deadline)}.` },
   { title: 'Les points', text: 'Victoire 3, nulle 1, défaite 0. Sans adversaire, tu reçois 3 points.' },
   { title: 'Le défi', text: 'Il dure 5 minutes. Sans réponse, il faut défier à nouveau.' },
   { title: 'La partie', text: 'Sur Chess.com, rapide et classée, avec la couleur indiquée. Sinon, elle ne compte pas.' },
@@ -16,7 +18,7 @@ export const RULES: Array<{ title: string; text: string }> = [
   },
   { title: 'Ton numéro WhatsApp', text: 'Seuls ton adversaire, le temps du match, et l’organisateur le voient.' },
   { title: 'Un désaccord ?', text: 'L’organisateur tranche. Sa décision et sa raison sont visibles par les deux joueurs.' },
-  { title: 'Le report', text: 'Un joker par mois, demandé avant 18 h. Le match passe au lendemain, 22 h. Sans joker, l’organisateur décide.' },
+  { title: 'Le report', text: 'Un joker par mois, demandé avant 18 h. Le match passe au lendemain, à la même heure. Sans joker, l’organisateur décide.' },
   {
     title: 'Les jetons',
     text: 'Tu en gagnes en jouant. Ils servent à la boutique et aux mises, jamais à gagner un match, et ne se changent pas en argent.',

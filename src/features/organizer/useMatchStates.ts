@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { challengeState, useNow } from '../../components/challenge'
 import type { Match } from '../../lib/types'
 import { useChampionship } from '../../state/championship'
-import { eveningClock } from '../tonight/clock'
+import { eveningClock, hoursOf } from '../tonight/clock'
 import { matchState, type MatchState } from './rules'
 
 export interface MatchRow {
@@ -21,9 +21,10 @@ export function useMatchStates(): MatchRow[] {
     const clock = eveningClock(new Date(now))
     return matches
       .map((m) => {
-        const playDate = roundById.get(m.round_id)?.play_date ?? ''
+        const round = roundById.get(m.round_id)
+        const playDate = round?.play_date ?? ''
         const live = challenges.some((c) => c.match_id === m.id && challengeState(c, now) === 'live')
-        return { match: m, playDate, state: matchState(m, playDate, live, clock) }
+        return { match: m, playDate, state: matchState(m, playDate, live, clock, hoursOf(round).deadline) }
       })
       .filter((r) => r.playDate !== '')
   }, [matches, roundById, challenges, now])
