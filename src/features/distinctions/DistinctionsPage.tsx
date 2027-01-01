@@ -1,5 +1,5 @@
 /** « Mes distinctions » : le masque porté, janvier, décembre et ce qui reste valable (maquette Distinctions). */
-import { type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Share } from 'lucide-react'
 import { ErrorBox, PageHeader, PageLoader } from '../../components/ui'
@@ -19,10 +19,10 @@ export default function DistinctionsPage() {
   return <Distinctions />
 }
 
-/** Une distinction gagnée se touche pour la partager. */
-function Badge({ to, children }: { to?: string; children: ReactNode }) {
-  const cls = 'flex flex-col items-center gap-1.5 text-center'
-  return to ? <Link to={to} className={cls}>{children}</Link> : <div className={cls}>{children}</div>
+/** Une distinction gagnée se touche pour la partager ; une autre, pour savoir comment la gagner. */
+function Badge({ to, onTap, children }: { to?: string; onTap: () => void; children: ReactNode }) {
+  const cls = 'flex w-full flex-col items-center gap-1.5 text-center'
+  return to ? <Link to={to} className={cls}>{children}</Link> : <button type="button" onClick={onTap} className={cls}>{children}</button>
 }
 
 function Distinctions() {
@@ -30,6 +30,7 @@ function Distinctions() {
   const { achievements, matches, me } = useChampionship()
   const { rows } = useShadows()
   const { earned, error } = useEarnedIds(profile?.id)
+  const [told, setTold] = useState<string | null>(null)
   if (error) return <><PageHeader title="" back="/profil" /><ErrorBox>Impossible de charger tes distinctions. Vérifie ta connexion.</ErrorBox></>
   if (!earned || !profile) return <PageLoader />
   const shadow = rows.find((r) => r.profile_id === profile.id)
@@ -65,7 +66,7 @@ function Distinctions() {
             <ul className="mt-3 grid grid-cols-4 gap-x-1.5 gap-y-4">
               {shelf.items.map(({ achievement, unlocked }) => (
                 <li key={achievement.id}>
-                  <Badge to={unlocked ? `/partager/distinction/${achievement.id}` : undefined}>
+                  <Badge to={unlocked ? `/partager/distinction/${achievement.id}` : undefined} onTap={() => setTold(achievement.id)}>
                     {shelf.title === 'Janvier' ? (
                       <Shield achievement={achievement} unlocked={unlocked} />
                     ) : (
@@ -76,6 +77,13 @@ function Distinctions() {
                 </li>
               ))}
             </ul>
+            {shelf.items.map(({ achievement }) =>
+              achievement.id === told ? (
+                <p key={achievement.id} className="mt-4 text-[16px] text-muted" aria-live="polite">
+                  <span className="font-semibold text-ink">{achievement.name}</span> : {achievement.description}
+                </p>
+              ) : null,
+            )}
           </section>
         ),
       )}
