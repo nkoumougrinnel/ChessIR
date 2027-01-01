@@ -136,8 +136,9 @@ export async function updateMyProfile(
   unwrap(await supabase.from('profiles').update(patch).eq('id', id).select('id'))
 }
 
-export async function declareResult(matchId: string, result: MatchResult) {
-  unwrap(await supabase.rpc('declare_result', { p_match: matchId, p_result: result }))
+/** Le lien de la partie est facultatif ; le serveur vérifie que c'est une partie Chess.com. */
+export async function declareResult(matchId: string, result: MatchResult, link?: string) {
+  unwrap(await supabase.rpc('declare_result', { p_match: matchId, p_result: result, p_link: link?.trim() || null }))
 }
 
 export async function withdrawDeclaration(matchId: string) {
