@@ -3,6 +3,7 @@
  * un ticket (ticket_candidates) ; ici, seulement ce que l'écran affiche.
  */
 import { placeLabel } from '../shadows/rules'
+import { SEASON } from '../participation/season'
 
 export type TicketKind = 'inter_low' | 'inter_high' | 'border' | 'awake'
 
@@ -34,6 +35,12 @@ export function nextDuelNight(today: string): string {
   while (!DUEL_NIGHTS.includes(dayOf(date))) date = addDays(date, 1)
   return date
 }
+
+/**
+ * Les tickets s'arrêtent à la semaine des équipes : ensuite, le mercredi 27 est aux
+ * duels de titres et le samedi 30 au Roi. Soirs de tickets en janvier : 6, 9, 13 et 16.
+ */
+export const hasTickets = (duelNight: string) => duelNight < SEASON.teamWeekStart
 
 /** « Duels Inter » le mercredi, « Duels du samedi » le samedi. */
 export const nightName = (date: string) => (dayOf(date) === WEDNESDAY ? 'Duels Inter' : 'Duels du samedi')
