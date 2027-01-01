@@ -85,6 +85,11 @@ export default function ArbitragePage() {
               <p>Partie trouvée sur Chess.com</p>
               <a href={game.game_url} target="_blank" rel="noreferrer" className="text-muted underline underline-offset-4">Voir la partie</a>
             </>
+          ) : match.declared_link ? (
+            <>
+              <p>Lien donné avec le résultat</p>
+              <a href={match.declared_link} target="_blank" rel="noreferrer" className="text-muted underline underline-offset-4">Voir la partie</a>
+            </>
           ) : (
             <>
               <p>Aucune partie trouvée</p>

@@ -104,6 +104,7 @@ export interface Match {
   declared_result: MatchResult | null
   declared_by: string | null
   declared_at: string | null
+  declared_link: string | null
   validated_at: string | null
   chesscom_game_id: string | null
   declaration_source: 'manual' | 'chesscom' | null
