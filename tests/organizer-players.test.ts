@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { freeAccounts, matchesSearch, shadowTitle } from '../src/features/organizer/players'
 import { standingsDiffs } from '../src/features/organizer/verify'
-import { gameLabel, hourLabel, isGroupLink } from '../src/features/organizer/season'
+import { gameLabel, isGroupLink } from '../src/features/organizer/season'
+import { hourLabel } from '../src/features/tonight/clock'
 import { decisionLine, playerDecisionLine } from '../src/features/organizer/decisions'
 
 describe('organisateur, les joueurs', () => {

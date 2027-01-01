@@ -10,6 +10,7 @@ import { TIMEZONE, eveningClock } from '../tonight/clock'
 import { capitalize, seasonMonth, useSeasons } from '../standings/seasons'
 import { useMyGames } from './myGames'
 import { gameLine, pillOf } from './pills'
+import { useHoursOn } from '../tonight/useHours'
 
 const WEEKDAY = new Intl.DateTimeFormat('fr-FR', { timeZone: TIMEZONE, weekday: 'long', day: 'numeric' })
 const noon = (d: string) => new Date(`${d}T12:00:00+01:00`)
@@ -20,6 +21,7 @@ export default function MyMatchesPage() {
   const { data, error } = useMyGames(profile?.id)
   const seasons = useSeasons()
   const [filter, setFilter] = useState<string>('all')
+  const { startOn } = useHoursOn()
 
   if (error) return <><PageHeader title="" back /><ErrorBox>Impossible de charger tes matchs. Vérifie ta connexion.</ErrorBox></>
   if (!data || !seasons) return <PageLoader />
@@ -82,7 +84,7 @@ export default function MyMatchesPage() {
           <ul>
             {upcoming.map((g) =>
               row(g, <span className={cx('shrink-0 text-[16px] font-semibold', g.play_date === today && 'text-gold-400')}>
-                {g.play_date === today ? 'Ce soir, 22 h' : `${capitalize(WEEKDAY.format(noon(g.play_date)))}, 22 h`}
+                {g.play_date === today ? `Ce soir, ${startOn(g.play_date)}` : `${capitalize(WEEKDAY.format(noon(g.play_date)))}, ${startOn(g.play_date)}`}
               </span>),
             )}
           </ul>

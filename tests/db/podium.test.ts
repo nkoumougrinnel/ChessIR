@@ -8,7 +8,13 @@ import { createUser, deleteUsers, resetTournaments, rpc, service, type TestUser 
 
 const DAY = 86_400_000
 const dateOf = (ms: number) => new Date(ms).toISOString().slice(0, 10)
-const start = dateOf(Date.now() - 10 * DAY)
+/** Une semaine commence un dimanche : le dimanche d'au moins 10 jours avant. */
+function sundayBefore(days: number) {
+  const d = new Date(Date.now() - days * DAY)
+  while (d.getUTCDay() !== 0) d.setTime(d.getTime() - DAY)
+  return dateOf(d.getTime())
+}
+const start = sundayBefore(10)
 const day = (n: number) => dateOf(Date.parse(start) + n * DAY)
 
 let adminU: TestUser, a: TestUser, b: TestUser, c: TestUser, d: TestUser, k: TestUser

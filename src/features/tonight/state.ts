@@ -4,14 +4,14 @@
  * et dit quel écran montrer. Testée dans tests/tonight.test.ts.
  */
 import type { MatchStatus } from '../../lib/types'
-import { GAME_DEADLINE, GAME_START, eveningClock } from './clock'
+import { DEFAULT_HOURS, eveningClock, type Hours } from './clock'
 
 export type TonightState =
   | 'no-draw' // aucune semaine publiée
   | 'rest' // pas de match ce soir : la carte « Ton prochain match »
-  | 'day' // mon match est ce soir, avant 22 h
-  | 'hour' // de 22 h à 22 h 45, pas encore joué
-  | 'late' // après 22 h 45, pas joué : l'organisateur décide (aucun forfait automatique)
+  | 'day' // mon match est ce soir, avant l'heure (22 h par défaut)
+  | 'hour' // de l'heure à la limite (22 h 45 par défaut), pas encore joué
+  | 'late' // après la limite, pas joué : l'organisateur décide (aucun forfait automatique)
   | 'sent' // mon défi attend sa réponse
   | 'challenged' // le défi de l'adversaire attend ma réponse
   | 'expired' // mon défi est resté sans réponse 5 minutes
@@ -25,7 +25,7 @@ export interface TonightInput {
   now: Date
   hasDraw: boolean
   /** Mon match de ce soir, s'il y en a un (date du tour, AAAA-MM-JJ). */
-  match: null | { playDate: string; status: MatchStatus; declaredByMe: boolean; detected: boolean }
+  match: null | { playDate: string; status: MatchStatus; declaredByMe: boolean; detected: boolean; hours?: Hours }
   /** Le dernier défi de ce match, s'il est encore utile à l'écran. */
   challenge: null | { phase: 'pending' | 'live' | 'expired'; mine: boolean }
 }
@@ -49,6 +49,7 @@ export function tonightState({ now, hasDraw, match, challenge }: TonightInput): 
   if (challenge?.phase === 'live') return 'live'
   if (challenge?.phase === 'pending') return challenge.mine ? 'sent' : 'challenged'
   if (challenge?.phase === 'expired' && challenge.mine) return 'expired'
-  if (clock.minutes < GAME_START) return 'day'
-  return clock.minutes <= GAME_DEADLINE ? 'hour' : 'late'
+  const hours = match.hours ?? DEFAULT_HOURS
+  if (clock.minutes < hours.start) return 'day'
+  return clock.minutes <= hours.deadline ? 'hour' : 'late'
 }

@@ -8,6 +8,7 @@ import { JokerArt, PhraseArt, PosterArt, SunArt, VictoryArt } from './Art'
 import { CoinCount } from './CoinCount'
 import { ITEMS, SMALL_ITEMS, type ItemKey } from './items'
 import { useShop } from './useShop'
+import { useChampionship } from '../../state/championship'
 
 function Price({ value, owned }: { value: number; owned: boolean }) {
   return (
@@ -27,6 +28,7 @@ function SmallArt({ item }: { item: ItemKey }) {
 export default function ShopPage() {
   const { profile } = useAuth()
   const { balance, owned, error } = useShop()
+  const { features } = useChampionship()
   if (error) return <ErrorBox>{error}</ErrorBox>
   if (balance === null) return <PageLoader />
   const poster = ITEMS.poster
@@ -47,7 +49,7 @@ export default function ShopPage() {
         </span>
       </Link>
       <div className="mt-3 grid grid-cols-2 gap-3">
-        {SMALL_ITEMS.map((key) => (
+        {SMALL_ITEMS.filter((key) => key !== 'joker' || features.joker).map((key) => (
           <Link key={key} to={`/boutique/${key}`} className="overflow-hidden rounded-[16px] bg-night-800">
             <div className="h-[84px]"><SmallArt item={key} /></div>
             <div className="px-3 pt-1 pb-3">

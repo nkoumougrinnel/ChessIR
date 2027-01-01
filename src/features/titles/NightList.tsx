@@ -11,10 +11,12 @@ import { Band } from '../tonight/parts'
 import { handsLine, settled, type TitleRound } from './rules'
 import type { TitleNight } from './useTitleNight'
 import { useTitleNight } from './useTitleNight'
+import { useHoursOn } from '../tonight/useHours'
 
 const MASK = 44
 
 export function NightList({ night, nextMatch }: { night: TitleNight; nextMatch?: string | null }) {
+  const { startOn } = useHoursOn()
   const { profiles } = useChampionship()
   const round = night.round as TitleRound
   const name = (id: string) => profiles.get(id)?.display_name ?? '—'
@@ -54,7 +56,7 @@ export function NightList({ night, nextMatch }: { night: TitleNight; nextMatch?:
           )
         })}
       </ul>
-      {round === 'elus' && !done && <p className="mt-4 text-[16px] leading-snug text-muted">Tous à 22 h. Pas de match au classement général ce soir.</p>}
+      {round === 'elus' && !done && <p className="mt-4 text-[16px] leading-snug text-muted">Tous à {startOn(night.window?.play_date)}. Pas de match au classement général ce soir.</p>}
       {nextMatch && (
         <div className="mt-6 flex items-center justify-between gap-3 rounded-[16px] bg-night-800 px-5 py-5">
           <span className="text-[16px] text-muted">{round === 'titres' && !done ? 'Ton dernier match' : 'Ton prochain match'}</span>

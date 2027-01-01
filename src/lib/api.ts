@@ -20,6 +20,7 @@ import type {
 } from './types'
 import type { WeekDraw } from './pairing'
 import type { ChesscomGame, ChesscomProfile, MatchChallenge } from './types'
+import type { FeatureKey } from './features'
 
 /* ----------------------------- Lectures ----------------------------- */
 
@@ -125,15 +126,19 @@ export async function fetchNotifications(): Promise<Notification[]> {
 
 /* ----------------------------- Joueur ----------------------------- */
 
+/** Les réglages « Me prévenir », enregistrés sur le profil. */
+export type NotifyPref = 'notify_challenge' | 'notify_reminder' | 'notify_live'
+
 export async function updateMyProfile(
   id: string,
-  patch: Partial<Pick<Profile, 'display_name' | 'declared_elo' | 'avatar_color' | 'use_chesscom_avatar'>>,
+  patch: Partial<Pick<Profile, 'display_name' | 'declared_elo' | 'avatar_color' | 'use_chesscom_avatar' | NotifyPref>>,
 ) {
   unwrap(await supabase.from('profiles').update(patch).eq('id', id).select('id'))
 }
 
-export async function declareResult(matchId: string, result: MatchResult) {
-  unwrap(await supabase.rpc('declare_result', { p_match: matchId, p_result: result }))
+/** Le lien de la partie est facultatif ; le serveur vérifie que c'est une partie Chess.com. */
+export async function declareResult(matchId: string, result: MatchResult, link?: string) {
+  unwrap(await supabase.rpc('declare_result', { p_match: matchId, p_result: result, p_link: link?.trim() || null }))
 }
 
 export async function withdrawDeclaration(matchId: string) {
@@ -155,7 +160,7 @@ export const admin = {
   async createTournament(name: string, byePoints: number) {
     return unwrap(await supabase.rpc('create_tournament', { p_name: name, p_bye_points: byePoints })) as string
   },
-  async setSetting(key: 'whatsapp_group_url' | 'organizer_whatsapp' | 'fee_mtn_number' | 'fee_orange_number' | 'bets_enabled', value: string) {
+  async setSetting(key: 'whatsapp_group_url' | 'organizer_whatsapp' | 'fee_mtn_number' | 'fee_orange_number' | FeatureKey, value: string) {
     unwrap(await supabase.rpc('set_app_setting', { p_key: key, p_value: value }))
   },
   async linkGame(matchId: string, gameId: string | null, comment: string) {

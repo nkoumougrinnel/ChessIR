@@ -9,16 +9,18 @@ import { liveScore, pts } from './night'
 import { MeetingCard } from './parts'
 import { NIGHT_OFFSETS, teamName } from './rules'
 import { useMyTeam } from './useMyTeam'
+import { useHoursOn } from '../tonight/useHours'
 
-const scoreOf = (m: Meeting) => {
+const scoreOf = (m: Meeting, hour: string) => {
   if (m.score.finished) return `${pts(m.score.home)} – ${pts(m.score.away)}`
   const started = m.boards.some((b) => b.home && b.away && b.legs.some((l) => l?.result))
-  if (!started) return '22 h'
+  if (!started) return hour
   const s = liveScore(m)
   return `${pts(s.home)} – ${pts(s.away)}`
 }
 
 export function ProgramPage() {
+  const { startOn } = useHoursOn()
   const t = useMyTeam()
   const [params] = useSearchParams()
   if (t.loading) return <PageLoader />
@@ -41,7 +43,7 @@ export function ProgramPage() {
                     className={cx('grid min-h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-line px-5 text-[17px]', (m.home === focus || m.away === focus) && 'bg-night-800')}
                   >
                     <span className="font-semibold">{teamName(m.home)}</span>
-                    <span className="text-center font-display font-bold">{scoreOf(m)}</span>
+                    <span className="text-center font-display font-bold">{scoreOf(m, startOn(r.play_date))}</span>
                     <span className="text-right font-semibold">{teamName(m.away)}</span>
                   </Link>
                 </li>

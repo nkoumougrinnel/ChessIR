@@ -5,6 +5,8 @@ import { useChampionship } from '../../state/championship'
 import { cx } from '../../components/ui'
 import type { Match, MatchResult } from '../../lib/types'
 import { useEveningMatches } from './useTonight'
+import { useHoursOn } from './useHours'
+import { eveningClock } from './clock'
 
 const SCORE: Record<MatchResult, string> = { white_win: '1 – 0', black_win: '0 – 1', draw: '½ – ½' }
 const MINUTE = 60_000
@@ -88,6 +90,8 @@ function MatchLine({ match, middle, live, mine }: { match: Match; middle: string
 
 /** /ce-soir/matchs : tous les matchs du soir. */
 export default function EveningMatchesPage() {
+  const { startOn } = useHoursOn()
+  const tonight = eveningClock(new Date()).date
   const navigate = useNavigate()
   const { me } = useChampionship()
   const { all, live, upcoming, finished } = useEveningMatches()
@@ -110,7 +114,7 @@ export default function EveningMatchesPage() {
         {all.length === 0 ? 'Pas de match ce soir' : `${all.length} match${all.length > 1 ? 's' : ''} ce soir`}
       </h1>
       {section('En direct', live.map((l) => ({ match: l.match, middle: sinceLabel(l.since), live: true })))}
-      {section('À venir', upcoming.map((m) => ({ match: m, middle: '22 h' })))}
+      {section('À venir', upcoming.map((m) => ({ match: m, middle: startOn(tonight) })))}
       {section('Terminés', finished.map((m) => ({ match: m, middle: m.result ? SCORE[m.result] : 'En attente' })))}
     </>
   )

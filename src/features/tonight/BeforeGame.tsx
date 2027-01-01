@@ -1,4 +1,4 @@
-/** Avant et pendant la partie : journée, 22 h, défi envoyé ou reçu, sans réponse, en direct. */
+/** Avant et pendant la partie : journée, l'heure, défi envoyé ou reçu, sans réponse, en direct. */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useChampionship } from '../../state/championship'
@@ -7,7 +7,7 @@ import { LiveDot } from '../../components/challenge'
 import type { MatchChallenge } from '../../lib/types'
 import { whatsappLink } from '../participation/phone'
 import { Hero, TextLink } from '../participation/ui'
-import { minutesToDeadline } from './clock'
+import { hourLabel, hoursOf, minutesToDeadline } from './clock'
 import { Band, CantPlayLink, ChessComButton, COLOR_LABEL, Kicker, LinkPair, Opponent, OutlineLink, Sub, Title } from './parts'
 import { Countdown } from './Countdown'
 import { ShadowMask } from '../shadows/ShadowMask'
@@ -29,19 +29,20 @@ const minSec = (ms: number) => {
   return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')}`
 }
 
-/** Journée, 22 h, et après 22 h 45. */
+/** Journée, l'heure du soir, et après la limite. */
 export function GameDay({ tm, phase, minutes }: { tm: TonightMatch; phase: 'day' | 'hour' | 'late'; minutes: number }) {
   const { nameOf, profileOf } = useChampionship()
   const { rows } = useShadows()
   const stake = isDuel(tm.match) ? duelStake(tm.match, (pid) => rows.find((r) => r.profile_id === profileOf(pid)?.id)?.place ?? null) : null
   const phone = useOpponentPhone(tm.match.id)
   const name = nameOf(tm.opponentId)
+  const hours = hoursOf(tm.round)
   if (phase !== 'day') {
-    const left = minutesToDeadline(minutes)
+    const left = minutesToDeadline(minutes, hours.deadline)
     return (
       <>
         <div className="pt-2">
-          <Countdown minutesLeft={left} label={phase === 'hour' ? 'pour commencer' : 'passées : l’organisateur décide'} />
+          <Countdown minutesLeft={left} hours={hours} label={phase === 'hour' ? 'pour commencer' : 'passées : l’organisateur décide'} />
         </div>
         <h2 className="mt-6 text-center font-display text-[26px] font-bold">{phase === 'hour' ? 'C’est l’heure de jouer' : 'Vous n’avez pas encore joué'}</h2>
         <ChessComButton match={tm.match} opponentId={tm.opponentId} challenge>
@@ -59,7 +60,7 @@ export function GameDay({ tm, phase, minutes }: { tm: TonightMatch; phase: 'day'
   return (
     <>
       <div className="-mx-4 bg-night-800 px-5 pt-2 pb-0">
-        <p className="font-display text-[clamp(88px,30vw,150px)] leading-[.85] font-extrabold tracking-[-6px]">22 h</p>
+        <p className="font-display text-[clamp(88px,30vw,150px)] leading-[.85] font-extrabold tracking-[-6px]">{hourLabel(hours.start)}</p>
         <Sub>{stake !== null ? `Duel pour la ${placeLabel(stake)} place` : 'Ou plus tôt, si vous êtes prêts'}</Sub>
         <Hero crop className="mt-2 -mx-5 h-52" />
       </div>
@@ -161,7 +162,7 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
         phone && <OutlineLink href={whatsappLink(phone)}>Écrire sur WhatsApp</OutlineLink>
       )}
       {kind === 'expired' && (
-        <p className="mt-4 text-center text-[15px] text-muted">Passé 22 h 45, l'organisateur décide. Il voit l'heure de chacun de tes défis.</p>
+        <p className="mt-4 text-center text-[15px] text-muted">Passé {hourLabel(hoursOf(tm.round).deadline)}, l'organisateur décide. Il voit l'heure de chacun de tes défis.</p>
       )}
       {high ? null : kind === 'challenged' ? <EveningCount /> : <LiveNow />}
     </>

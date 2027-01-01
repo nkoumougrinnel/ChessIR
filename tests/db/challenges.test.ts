@@ -36,6 +36,8 @@ beforeAll(async () => {
   matchAB = find(pa, pb)
   matchCD = find(pc, pd)
   matchAC = find(pa, pc)
+  await service.from('shadows').insert({ tournament_id: tournamentId, place: 5, profile_id: a.id })
+  await service.from('profiles').update({ notify_live: true }).eq('id', c.id)
 })
 
 afterAll(async () => {
@@ -73,9 +75,9 @@ describe('défi en deux temps', () => {
     expect(left).toBeGreaterThan(85 * 60_000)
     const [ch] = await open(matchAB)
     expect(ch.accepted_at).not.toBeNull()
-    // Toute la classe est prévenue, sauf les deux joueurs.
+    // Match d'une Ombre (Ana) : seuls ceux qui l'ont demandé sont prévenus (Cid oui, Dan non).
     const { data: live } = await service.from('notifications').select('profile_id, title, link').eq('type', 'live')
-    expect(live!.map((x) => x.profile_id).sort()).toEqual([c.id, d.id].sort())
+    expect(live!.map((x) => x.profile_id)).toEqual([c.id])
     expect(live![0].title).toMatch(/Ana affronte Bob/)
     expect(live![0].link).toBe('/arene')
     // Un appui de plus ne change rien.

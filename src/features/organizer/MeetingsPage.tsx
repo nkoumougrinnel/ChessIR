@@ -4,14 +4,14 @@ import { Link } from 'react-router-dom'
 import { useChampionship } from '../../state/championship'
 import { friendlyError } from '../../lib/supabase'
 import { ErrorBox, PageHeader, PageLoader, Spinner, useToast } from '../../components/ui'
-import { GAME_DEADLINE, eveningClock } from '../tonight/clock'
+import { eveningClock, hourLabel } from '../tonight/clock'
 import { teamName } from '../teams/rules'
 import type { Meeting } from '../teams/meetings'
 import { useTeamWeek } from '../teams/useTeamWeek'
 import { nudgeMatch } from './api'
 import { InfoLink, OrgaTitle } from './parts'
 import { dayLabel } from './rules'
-import { hourLabel } from './season'
+import { useHoursOn } from '../tonight/useHours'
 
 /** « 1 – 0,5 » : les demi-points à la française. */
 const pts = (n: number) => String(n).replace('.', ',')
@@ -32,6 +32,7 @@ function meetingLine(m: Meeting): string {
 }
 
 export default function MeetingsPage() {
+  const { hoursOn } = useHoursOn()
   const { loading, matches, reload } = useChampionship()
   const { loading: teamsLoading, week, meetings } = useTeamWeek()
   const { toast, toastNode } = useToast()
@@ -90,7 +91,7 @@ export default function MeetingsPage() {
       </ul>
       <div className="mt-5 border-b border-line">
         <InfoLink label="Parties finies" value={`${done} sur ${legs.length}`} />
-        <InfoLink label="Limite" value={hourLabel(GAME_DEADLINE)} />
+        <InfoLink label="Limite" value={hourLabel(hoursOn(date).deadline)} />
       </div>
       <ErrorBox>{error}</ErrorBox>
       {date === today && toNudge.length > 0 && (

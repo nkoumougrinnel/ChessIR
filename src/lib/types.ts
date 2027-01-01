@@ -11,6 +11,9 @@ export interface Profile {
   declared_elo: number | null
   avatar_color: AvatarColor
   use_chesscom_avatar: boolean
+  notify_challenge: boolean
+  notify_reminder: boolean
+  notify_live: boolean
   role: 'participant' | 'admin'
   is_active: boolean
   created_at: string
@@ -80,6 +83,9 @@ export interface Round {
   week_id: string
   number: 1 | 2 | 3
   play_date: string
+  /** Heure du match et limite, en minutes depuis minuit (fixées au tirage). */
+  start_minutes: number
+  deadline_minutes: number
 }
 
 export interface Match {
@@ -98,6 +104,7 @@ export interface Match {
   declared_result: MatchResult | null
   declared_by: string | null
   declared_at: string | null
+  declared_link: string | null
   validated_at: string | null
   chesscom_game_id: string | null
   declaration_source: 'manual' | 'chesscom' | null

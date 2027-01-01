@@ -10,6 +10,7 @@ import { ErrorBox, PageHeader, PageLoader, Spinner, cx } from '../../components/
 const TITLE = 'font-display text-[clamp(36px,11vw,44px)] leading-[1.02] font-extrabold tracking-[-1.5px]'
 import type { MatchResult } from '../../lib/types'
 import { BigButton } from '../participation/ui'
+import { isGameLink } from './gameLink'
 
 const MAX_COMMENT = 200
 
@@ -56,6 +57,7 @@ export function DeclarePage() {
   const { match, color, loading } = useMyMatch()
   const { reload } = useChampionship()
   const [choice, setChoice] = useState<string | null>(null)
+  const [link, setLink] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
@@ -70,11 +72,11 @@ export function DeclarePage() {
   }
 
   async function send() {
-    if (!choice) return
+    if (!choice || !isGameLink(link)) return
     setBusy(true)
     setError(null)
     try {
-      await api.declareResult(match!.id, result[choice])
+      await api.declareResult(match!.id, result[choice], link)
       await reload()
       setSent(true)
     } catch (e) {
@@ -94,8 +96,20 @@ export function DeclarePage() {
           <h1 className={TITLE}>Ton résultat</h1>
           <p className="mt-3 text-[17px] text-muted">L'app n'a pas trouvé votre partie ? Dis-nous comment elle a fini.</p>
           <Choice options={[['win', 'J’ai gagné'], ['draw', 'C’est nulle'], ['loss', 'J’ai perdu']]} value={choice} onChange={setChoice} />
+          <label className="label mt-5" htmlFor="game-link">Lien de la partie sur Chess.com</label>
+          <input
+            id="game-link"
+            className="input"
+            type="url"
+            inputMode="url"
+            autoCapitalize="none"
+            placeholder="https://www.chess.com/game/..."
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+          />
+          {!isGameLink(link) && <p className="mt-2 text-[14px] text-loss">Colle le lien d’une partie Chess.com.</p>}
           <ErrorBox>{error}</ErrorBox>
-          <BigButton onClick={() => void send()} disabled={!choice || busy}>{busy ? <Spinner className="text-night-950" /> : 'Envoyer'}</BigButton>
+          <BigButton onClick={() => void send()} disabled={!choice || !isGameLink(link) || busy}>{busy ? <Spinner className="text-night-950" /> : 'Envoyer'}</BigButton>
         </>
       )}
     </>

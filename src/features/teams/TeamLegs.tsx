@@ -15,6 +15,7 @@ import type { Meeting } from './meetings'
 import { boardLabel, pts, theTeam } from './night'
 import { TeamMasks } from './parts'
 import { teamName } from './rules'
+import { hourLabel, hoursOf } from '../tonight/clock'
 
 /** Mes points sur les parties validées de mon échiquier, et ceux de mon adversaire. */
 export function myLegScore(legs: TonightMatch[]): { me: number; them: number } {
@@ -53,7 +54,8 @@ export function TeamEve({ tm, m, team, board, phase }: { tm: TonightMatch; m: Me
   const { nameOf } = useChampionship()
   const phone = useOpponentPhone(tm.match.id)
   const other = m.home === team ? m.away : m.home
-  const sub = { day: '22 h, deux parties de blitz chacun', hour: 'C’est l’heure : deux parties de blitz chacun', late: '22 h 45 passées : l’organisateur décide' }[phase]
+  const hours = hoursOf(tm.round)
+  const sub = { day: `${hourLabel(hours.start)}, deux parties de blitz chacun`, hour: 'C’est l’heure : deux parties de blitz chacun', late: `${hourLabel(hours.deadline)} passées : l’organisateur décide` }[phase]
   return (
     <>
       <Band>

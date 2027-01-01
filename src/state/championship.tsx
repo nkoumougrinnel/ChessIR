@@ -17,6 +17,8 @@ import type {
 } from '../lib/types'
 import { useAuth } from './auth'
 import { resyncPush } from '../lib/push'
+import { ALL_ON, featuresFrom, type Features } from '../lib/features'
+import { DEFAULT_HOURS, hoursFromSettings, type Hours } from '../features/tonight/clock'
 
 /**
  * Données du championnat chargées en une fois (une classe = quelques dizaines
@@ -43,6 +45,10 @@ export interface ChampionshipData {
   organizerWhatsapp: string | null
   /** Numéros de réception de la cotisation (réglages de l'organisateur). */
   feeNumbers: { mtn: string | null; orange: string | null }
+  /** Les fonctions que l'organisateur peut éteindre (maquette Fonctions). */
+  features: Features
+  /** L'heure des matchs en cours de réglage : elle vaut pour les prochains tirages. */
+  matchHours: Hours
   /** Défis des dernières 24 h (en attente, en direct ou terminés). */
   challenges: MatchChallenge[]
 }
@@ -80,6 +86,8 @@ const empty: ChampionshipData = {
   whatsappUrl: null,
   organizerWhatsapp: null,
   feeNumbers: { mtn: null, orange: null },
+  features: ALL_ON,
+  matchHours: DEFAULT_HOURS,
   challenges: [],
 }
 
@@ -113,6 +121,8 @@ export function ChampionshipProvider({ children }: { children: ReactNode }) {
         whatsappUrl: settings.whatsapp_group_url ?? null,
         organizerWhatsapp: settings.organizer_whatsapp ?? null,
         feeNumbers: { mtn: settings.fee_mtn_number ?? null, orange: settings.fee_orange_number ?? null },
+        features: featuresFrom(settings),
+        matchHours: hoursFromSettings(settings),
         challenges,
       }
       if (!tournament) {
