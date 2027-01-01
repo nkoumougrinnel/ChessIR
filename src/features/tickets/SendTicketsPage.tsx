@@ -71,7 +71,7 @@ export default function SendTicketsPage() {
       {shown.length === 0 && !alreadySent && (
         <div className="mt-8">
           <EmptyState icon={Ticket} title="Personne n'a de ticket">
-            Il faut au moins 2 victoires sur ses 3 derniers matchs, et 3 pour viser une Ombre haute.
+            Il faut au moins 2 victoires sur ses 3 derniers matchs.
           </EmptyState>
         </div>
       )}

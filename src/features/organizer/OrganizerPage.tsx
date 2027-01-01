@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { cx } from '../../components/ui'
 import { useChampionship } from '../../state/championship'
 import { useTicketNight } from '../tickets/useTicketNight'
-import { nightName, ticketsTitle, whenLabel } from '../tickets/rules'
+import { hasTickets, nightName, ticketsTitle, whenLabel } from '../tickets/rules'
 import { useEveningMatches } from '../tonight/useTonight'
 import { ToSettle } from './ToSettle'
 import { usePlayers } from './usePlayers'
@@ -28,9 +28,6 @@ const TOOLS: Array<{ to: string; title: string; sub: string }> = [
 ]
 
 const MEETINGS_TOOL = { to: '/organiser/rencontres', title: 'Rencontres', sub: `${NIGHT_OFFSETS.length} soirs` }
-/** La semaine des équipes va du dimanche au samedi : 6 jours après le premier. */
-const LAST_TEAM_DAY = 6
-const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
 
 function Stat({ value, label, alert }: { value: number; label: string; alert?: boolean }) {
   return (
@@ -44,10 +41,8 @@ function Stat({ value, label, alert }: { value: number; label: string; alert?: b
 function TicketsBlock() {
   const night = useTicketNight()
   const active = useChampionship().tournament?.status === 'active'
-  const teamWeek = useTeamWeek().week
-  // Hors saison, le bloc Saison porte le seul bouton doré ; pendant la semaine des équipes, aucun duel.
-  const inTeamWeek = !!teamWeek && !!night.date && night.date >= teamWeek.start_date && night.date <= addDays(teamWeek.start_date, LAST_TEAM_DAY)
-  if (!active || inTeamWeek || night.error || !night.candidates || !night.sent) return null
+  // Hors saison, le bloc Saison porte le seul bouton doré.
+  if (!active || (!!night.date && !hasTickets(night.date)) || night.error || !night.candidates || !night.sent) return null
   const proposed = night.candidates.filter((c) => c.proposed).length
   const sent = night.sent.length
   return (

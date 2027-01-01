@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { duelStake, defensesOf, maskMoment } from '../src/features/tickets/duel'
-import { deadlineLabel, duelTag, formLine, nextDuelNight, nightName, targetsLine, ticketStatus, ticketsTitle } from '../src/features/tickets/rules'
+import { deadlineLabel, duelTag, hasTickets, formLine, nextDuelNight, nightName, targetsLine, ticketStatus, ticketsTitle } from '../src/features/tickets/rules'
 
 describe('tickets : textes et dates', () => {
   it('prépare le soir même un mercredi ou un samedi, sinon le prochain', () => {
@@ -25,6 +25,15 @@ describe('tickets : textes et dates', () => {
     expect(targetsLine('inter_low', 12)).toBe('Peut défier 7e, 8e ou 9e')
     expect(targetsLine('border', 8)).toBe('Peut défier 4e, 5e ou 6e')
     expect(targetsLine('awake', null)).toBe('Peut défier une Ombre basse libre')
+  })
+})
+
+describe('tickets : les soirs', () => {
+  it('jusqu’au samedi 16, pas pendant ni après la semaine des équipes', () => {
+    expect(['2027-01-06', '2027-01-09', '2027-01-13', '2027-01-16'].every(hasTickets)).toBe(true)
+    expect(hasTickets('2027-01-20')).toBe(false) // semaine des équipes
+    expect(hasTickets('2027-01-27')).toBe(false) // duels de titres
+    expect(hasTickets('2027-01-30')).toBe(false) // le Roi
   })
 })
 
