@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Super admin** : depuis la fiche d'un joueur, il nomme ou retire un admin et supprime un compte en double (seulement s'il n'a jamais joué de saison).
 - Corrections avant lancement : l'entrée de victoire achetée s'affiche enfin chez le perdant ; « Voir le match » au singulier.
 - Grands moments : nouveau masque, masque perdu ou gardé, élu, podium et prix reçu.
 - Animations : passages entre écrans, Ce soir (soleil, compte à rebours, défis), victoire, défaite et nulle.

@@ -15,6 +15,7 @@ export interface Profile {
   notify_reminder: boolean
   notify_live: boolean
   role: 'participant' | 'admin'
+  is_super_admin: boolean
   is_active: boolean
   created_at: string
 }

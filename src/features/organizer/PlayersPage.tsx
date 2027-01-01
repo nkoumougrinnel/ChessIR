@@ -13,6 +13,7 @@ import { matchesSearch, shadowTitle } from './players'
 import { OrgaTitle } from './parts'
 import { usePlayers } from './usePlayers'
 import { seasonMonth } from '../standings/seasons'
+import { AdminList } from './SuperAdminActions'
 
 const AVATAR = 36
 
@@ -99,6 +100,7 @@ export default function PlayersPage() {
           <span className="font-semibold underline underline-offset-4">Voir</span>
         </button>
       )}
+      <AdminList />
       {free.length > 0 && <FreeAccounts count={free.length} month={tournament ? seasonMonth(tournament) : ''} onEnrollAll={() => void enrollAll()} busy={busy} />}
     </div>
   )
