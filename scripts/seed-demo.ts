@@ -94,7 +94,7 @@ function mondayWeeksAgo(n: number) {
 async function main() {
   console.log('→ Comptes de démonstration')
   const adminU = await user('admin@demo.chessir', 'Admin Chess IR', null)
-  await service.from('profiles').update({ role: 'admin', chesscom_username: null }).eq('id', adminU.id)
+  await service.from('profiles').update({ role: 'admin', is_super_admin: true, chesscom_username: null }).eq('id', adminU.id)
   await service.from('chesscom_profiles').delete().eq('profile_id', adminU.id)
 
   const players: Array<{ id: string; client: SupabaseClient; elo: number | null }> = []
