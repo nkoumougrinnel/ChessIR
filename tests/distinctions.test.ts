@@ -16,6 +16,12 @@ describe('mes distinctions', () => {
     expect(always.count).toBe('1 gagnée')
   })
 
+  it('une distinction retirée ne compte plus, sauf pour qui l’a gagnée', () => {
+    const retired = { ...a('princes', 'dec2026', 22), active: false }
+    expect(shelves([...all, retired], new Set(['pilier']))[1].count).toBe('1 sur 2')
+    expect(shelves([...all, retired], new Set(['princes']))[1].count).toBe('1 sur 3')
+  })
+
   it('écrit depuis quand on porte son masque', () => {
     expect(maskLine('2027-01-03T21:00:00Z', 2)).toBe('Depuis le 3 janvier, 2 défenses')
     expect(maskLine('2027-01-01T12:00:00Z', 0)).toBe('Depuis le 1er janvier, pas encore de défense')
