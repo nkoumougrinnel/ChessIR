@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { Outlet, Link, useLocation } from 'react-router-dom'
+import { useEffect, useMemo, useRef } from 'react'
+import { Outlet, Link, useLocation, useNavigationType } from 'react-router-dom'
 import { Bell } from 'lucide-react'
 import { useChampionship } from '../state/championship'
 import { useAuth } from '../state/auth'
@@ -9,6 +9,7 @@ import logo from '../assets/logo.png'
 import { TabBar } from '../features/tonight/TabBar'
 import { OfflineScreen } from '../features/offline/OfflineScreen'
 import { useOnline } from '../features/offline/useOnline'
+import { pageMotion } from './pageMotion'
 
 
 export function Logo({ size = 28 }: { size?: number }) {
@@ -110,6 +111,14 @@ export default function Layout() {
   const arena = useArenaActivity()
   useArenaAlerts()
   const location = useLocation()
+  const navigation = useNavigationType()
+  // L'écran d'avant, pour choisir le mouvement du nouvel écran.
+  const previous = useRef<string | null>(null)
+  // Une fois par écran : un nouveau rendu ne relance pas le mouvement.
+  const motion = useMemo(() => pageMotion(previous.current, location.pathname, navigation === 'POP'), [location.pathname])
+  useEffect(() => {
+    previous.current = location.pathname
+  }, [location.pathname])
   const { reload } = useChampionship()
   const online = useOnline()
   const wasOffline = useRef(false)
@@ -131,7 +140,7 @@ export default function Layout() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
       <IncomingChallengeBanner />
-      <main key={location.pathname} className="relative z-10 flex-1 px-4 pb-28 animate-fade">
+      <main key={location.pathname} className={`relative z-10 flex-1 px-4 pb-28 ${motion}`}>
         {online ? <Outlet /> : <OfflineScreen bell={<BellButton />} onRetry={retry} />}
       </main>
       <TabBar organizer={profile?.role === 'admin'} attention={actions + arena.incoming} />

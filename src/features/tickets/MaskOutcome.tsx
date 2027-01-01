@@ -2,25 +2,34 @@
 import { Link } from 'react-router-dom'
 import { useChampionship } from '../../state/championship'
 import { InfoRows, TextLink } from '../participation/ui'
-import { ShadowMask } from '../shadows/ShadowMask'
+import { cx } from '../../components/ui'
+import { useMomentOnce } from '../../components/Moment'
+import { GlowMask } from '../shadows/GlowMask'
 import { maskFor, maskNoun, placeLabel } from '../shadows/rules'
 import { useShadows } from '../shadows/useShadows'
 import { defensesOf } from './duel'
 
 const MASK = 170
 
-function MaskBand({ place, faded, children }: { place: number; faded?: boolean; children: React.ReactNode }) {
+/** Perdu : le masque s'éteint doucement ; gardé : ses yeux s'allument un instant. Une fois par duel. */
+function MaskBand({ matchId, place, faded, children }: { matchId: string; place: number; faded?: boolean; children: React.ReactNode }) {
+  const { play, skip } = useMomentOnce(`mask:${matchId}`)
   return (
-    <div className="-mx-4 flex flex-col items-center bg-night-800 px-5 pt-16 pb-8 text-center">
+    <div onClick={play ? skip : undefined} className="-mx-4 flex flex-col items-center bg-night-800 px-5 pt-16 pb-8 text-center">
       {/* Le masque perdu reste visible, mais éteint. */}
-      <ShadowMask place={place} size={MASK} className={faded ? 'opacity-45' : 'animate-rise'} />
+      <GlowMask
+        place={place}
+        size={MASK}
+        className={cx(faded && 'opacity-45', faded && play && 'animate-dim')}
+        glow={!faded && play ? 'animate-glow-brief' : undefined}
+      />
       <h1 className="mt-6 font-display text-[clamp(38px,12vw,46px)] leading-[.98] font-extrabold tracking-[-2px] [overflow-wrap:anywhere]">{children}</h1>
     </div>
   )
 }
 
 /** Le défiant a gagné : il prend mon masque, je prends le sien (ou je redeviens Éveillé). */
-export function MaskLostScreen({ opponentId }: { opponentId: string }) {
+export function MaskLostScreen({ matchId, opponentId }: { matchId: string; opponentId: string }) {
   const { nameOf, profileOf, me, profiles } = useChampionship()
   const { rows } = useShadows()
   const placeOf = (profileId?: string) => rows.find((r) => r.profile_id === profileId)?.place ?? null
@@ -29,7 +38,7 @@ export function MaskLostScreen({ opponentId }: { opponentId: string }) {
   if (lost === null) return null
   return (
     <>
-      <MaskBand place={lost} faded>
+      <MaskBand matchId={matchId} place={lost} faded>
         {nameOf(opponentId)} prend
         <br />
         {maskNoun(maskFor(lost).name)}
@@ -47,14 +56,14 @@ export function MaskLostScreen({ opponentId }: { opponentId: string }) {
 }
 
 /** J'ai repoussé le défiant : je garde mon masque. */
-export function MaskKeptScreen({ opponentId }: { opponentId: string }) {
+export function MaskKeptScreen({ matchId, opponentId }: { matchId: string; opponentId: string }) {
   const { nameOf, me, matches, profiles } = useChampionship()
   const { rows } = useShadows()
   const place = rows.find((r) => r.profile_id === (me ? profiles.get(me.profile_id)?.id : undefined))?.place ?? null
   if (place === null) return null
   return (
     <>
-      <MaskBand place={place}>
+      <MaskBand matchId={matchId} place={place}>
         Tu gardes
         <br />
         {maskNoun(maskFor(place).name)}

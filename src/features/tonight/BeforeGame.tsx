@@ -1,4 +1,5 @@
 /** Avant et pendant la partie : journée, l'heure, défi envoyé ou reçu, sans réponse, en direct. */
+import { cx } from '../../components/ui'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useChampionship } from '../../state/championship'
@@ -62,7 +63,7 @@ export function GameDay({ tm, phase, minutes }: { tm: TonightMatch; phase: 'day'
       <div className="-mx-4 bg-night-800 px-5 pt-2 pb-0">
         <p className="font-display text-[clamp(88px,30vw,150px)] leading-[.85] font-extrabold tracking-[-6px]">{hourLabel(hours.start)}</p>
         <Sub>{stake !== null ? `Duel pour la ${placeLabel(stake)} place` : 'Ou plus tôt, si vous êtes prêts'}</Sub>
-        <Hero crop className="mt-2 -mx-5 h-52" />
+        <Hero crop rise className="mt-2 -mx-5 h-52" />
       </div>
       <div className="pt-6">
         <Opponent tm={tm} />
@@ -105,6 +106,8 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
   const waiting = `${high ? theMask(maskFor(place!).name) : 'Il'} t’attend encore ${Math.max(1, Math.ceil(left / MINUTE))} min sur Chess.com. Tu as ${COLOR_LABEL[tm.color]}.`
   return (
     <>
+      {/* Défi reçu : il entre avec une petite vibration. */}
+      <div className={cx(kind === 'challenged' && 'animate-shake')}>
       {high ? (
         <HighChallengeBand place={place!}>
           <h1 className="mt-4 font-display text-[clamp(42px,14vw,54px)] leading-[.98] font-extrabold tracking-[-2.5px]">
@@ -131,7 +134,7 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
             {kind === 'expired' && <Kicker>Défi terminé</Kicker>}
             <div className="flex items-start justify-between gap-3">
               <Title>{kind === 'sent' ? 'Défi envoyé' : 'Pas de réponse'}</Title>
-              {kind === 'sent' && mask}
+              {kind === 'sent' && mask && <div className="animate-breathe">{mask}</div>}
             </div>
           </>
         )}
@@ -142,6 +145,7 @@ export function ChallengeScreen({ tm, challenge, kind, now }: { tm: TonightMatch
         )}
       </Band>
       )}
+      </div>
       {kind === 'challenged' && <p className="mt-6 text-[17px] leading-snug">{waiting}</p>}
       <ChessComButton match={tm.match} opponentId={tm.opponentId} challenge={kind !== 'sent'}>
         {kind === 'sent' ? 'Ouvrir Chess.com' : kind === 'challenged' ? 'Rejoindre la partie' : 'Le défier à nouveau'}

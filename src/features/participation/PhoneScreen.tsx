@@ -35,7 +35,7 @@ export function PhoneScreen({ onSaved }: { onSaved: () => Promise<void> }) {
   }
 
   return (
-    <form onSubmit={submit} className="pt-10 pb-4 animate-rise" noValidate>
+    <form onSubmit={submit} className="pt-10 pb-4" noValidate>
       <Avatar name={profile?.display_name ?? ''} color={profile?.avatar_color} size={64} src={avatarOf(profile?.id)} />
       <div className="mt-5 break-words">
         <BigTitle size="lg">{firstName}, il manque ton WhatsApp</BigTitle>

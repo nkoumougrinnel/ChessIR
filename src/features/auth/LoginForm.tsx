@@ -28,7 +28,7 @@ export function LoginForm({ email, onEmail, onForgot, onSignup }: Props) {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pt-14 pb-8 animate-rise">
+    <div className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pt-14 pb-8">
       <AppIcon />
       <h1 className="mt-6 font-display text-[clamp(40px,13vw,50px)] leading-none font-extrabold tracking-[-1.5px]">
         Content de

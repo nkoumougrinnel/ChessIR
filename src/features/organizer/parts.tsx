@@ -44,7 +44,7 @@ export function SwitchRow({ label, sub, on, busy, onToggle }: { label: string; s
         <span className="text-[14px] text-muted">{sub}</span>
       </span>
       <span className={cx('relative h-8 w-14 shrink-0 rounded-full transition-colors', on ? 'bg-gold-400' : 'bg-night-600')}>
-        <span className={cx('absolute top-1 size-6 rounded-full transition-all', on ? 'left-7 bg-night-950' : 'left-1 bg-ink')} />
+        <span className={cx('absolute top-1 size-6 rounded-full', on ? 'left-7 bg-night-950' : 'left-1 bg-ink')} />
       </span>
     </button>
   )

@@ -78,7 +78,7 @@ export function SignupForm({ email, onEmail, onBack }: { email: string; onEmail:
   const clear = (k: keyof Errors) => errors[k] && setErrors((e) => ({ ...e, [k]: undefined }))
 
   return (
-    <div className="mx-auto min-h-dvh max-w-sm px-5 pt-4 pb-10 animate-rise">
+    <div className="mx-auto min-h-dvh max-w-sm px-5 pt-4 pb-10">
       <button type="button" onClick={onBack} className="-ml-2 grid size-11 place-items-center text-muted hover:text-ink" aria-label="Retour">
         <ChevronLeft size={28} />
       </button>

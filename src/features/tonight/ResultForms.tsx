@@ -38,7 +38,7 @@ function Choice({ options, value, onChange }: { options: Array<[string, string]>
 
 function Sent({ children }: { children: ReactNode }) {
   return (
-    <div className="pt-6 animate-rise">
+    <div className="pt-6">
       <p className="text-[17px] leading-snug">{children}</p>
       <Link to="/" className="btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]">Revenir à Ce soir</Link>
     </div>

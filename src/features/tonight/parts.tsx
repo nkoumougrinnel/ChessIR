@@ -119,8 +119,8 @@ export function CantPlayLink({ opponentName, matchId, duel }: { opponentName: st
 
 /** Gros titre des écrans du soir. */
 /** Le bandeau en tête d'écran, prolongé par l'en-tête de la page (maquettes du soir). */
-export function Band({ tone = 'night', children }: { tone?: BandTone; children: ReactNode }) {
-  return <div className={cx('-mx-4 px-5 pt-2 pb-7', tone === 'gold' ? 'bg-gold-400 text-night-950' : 'bg-night-800')}>{children}</div>
+export function Band({ tone = 'night', className, onClick, children }: { tone?: BandTone; className?: string; onClick?: () => void; children: ReactNode }) {
+  return <div onClick={onClick} className={cx('-mx-4 px-5 pt-2 pb-7', tone === 'gold' ? 'bg-gold-400 text-night-950' : 'bg-night-800', className)}>{children}</div>
 }
 
 /** Petite ligne au-dessus du titre : « Partie terminée », « Défi terminé ». */
