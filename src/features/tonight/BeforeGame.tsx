@@ -20,6 +20,8 @@ import { EveningCount, LiveNow } from './EveningList'
 import { useOpponentPhone } from './useOpponentPhone'
 import type { TonightMatch } from './useTonight'
 import { useCosmetics } from '../shop/useCosmetics'
+import { finalGameDayLine } from '../finale/rules'
+import { useFinale } from '../finale/useFinale'
 
 const DETECT_EVERY_MS = 2 * 60_000 // même délai que la recherche Chess.com côté serveur
 const MINUTE = 60_000
@@ -38,6 +40,9 @@ export function GameDay({ tm, phase, minutes }: { tm: TonightMatch; phase: 'day'
   const phone = useOpponentPhone(tm.match.id)
   const name = nameOf(tm.opponentId)
   const hours = hoursOf(tm.round)
+  const finale = useFinale()
+  // Dernière semaine (maquettes Mardi26, Jeudi28) : les matchs qui restent, puis ce que rapporte le dernier.
+  const finalLine = tm.match.stage === null ? finalGameDayLine(tm.round.play_date, finale.ordered, finale.myId) : null
   if (phase !== 'day') {
     const left = minutesToDeadline(minutes, hours.deadline)
     return (
@@ -62,7 +67,7 @@ export function GameDay({ tm, phase, minutes }: { tm: TonightMatch; phase: 'day'
     <>
       <div className="-mx-4 bg-night-800 px-5 pt-2 pb-0">
         <p className="font-display text-[clamp(88px,30vw,150px)] leading-[.85] font-extrabold tracking-[-6px]">{hourLabel(hours.start)}</p>
-        <Sub>{stake !== null ? `Duel pour la ${placeLabel(stake)} place` : 'Ou plus tôt, si vous êtes prêts'}</Sub>
+        <Sub>{stake !== null ? `Duel pour la ${placeLabel(stake)} place` : (finalLine ?? 'Ou plus tôt, si vous êtes prêts')}</Sub>
         <Hero crop rise className="mt-2 -mx-5 h-52" />
       </div>
       <div className="pt-6">
