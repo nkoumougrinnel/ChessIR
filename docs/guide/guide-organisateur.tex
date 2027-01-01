@@ -1,0 +1,464 @@
+% =====================================================================
+%  Chess IR — Guide de l'organisateur, saison de janvier 2027
+%  L'onglet Organiser, pas à pas
+%  Compilation : latexmk -pdf guide-organisateur.tex
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{fontawesome5}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------------
+% Identité visuelle Chess IR
+% ---------------------------------------------------------------------
+\definecolor{nuit}{HTML}{0C0F2C}
+\definecolor{nuitclair}{HTML}{1A1E4A}
+\definecolor{or}{HTML}{E09A24}
+\definecolor{orclair}{HTML}{F5B83D}
+\definecolor{violet}{HTML}{6C5CE7}
+\definecolor{vert}{HTML}{16A34A}
+\definecolor{rouge}{HTML}{DC2626}
+\definecolor{gris}{HTML}{5B6185}
+\definecolor{fond}{HTML}{F6F6FB}
+
+\hypersetup{colorlinks=true,linkcolor=nuit,urlcolor=or}
+
+\titleformat{\section}{\Large\bfseries\color{nuit}}{\colorbox{orclair}{\makebox[1.6em]{\color{nuit}\thesection}}}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{nuitclair}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+
+\setlist{itemsep=0.25em,topsep=0.4em}
+\setlist[itemize]{label=\textcolor{or}{\small\faChessPawn}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Chess IR — Guide de l'organisateur}
+\fancyhead[R]{\small\color{gris}\href{https://chessir.vercel.app}{chessir.vercel.app}}
+\fancyfoot[C]{\small\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{orclair}\leaders\hrule height \headrulewidth\hfill}}
+
+% Encadrés
+\newtcolorbox{aretenir}[1][À retenir]{enhanced,colback=fond,colframe=or,boxrule=0.8pt,arc=3mm,
+  fonttitle=\bfseries,coltitle=nuit,colbacktitle=orclair,title={\faStar\ #1},left=3mm,right=3mm}
+\newtcolorbox{attention}[1][Attention]{enhanced,colback=red!3,colframe=rouge,boxrule=0.8pt,arc=3mm,
+  fonttitle=\bfseries,colbacktitle=rouge,title={\faExclamationTriangle\ #1},left=3mm,right=3mm}
+\newtcolorbox{astuce}[1][Astuce]{enhanced,colback=violet!4,colframe=violet,boxrule=0.8pt,arc=3mm,
+  fonttitle=\bfseries,colbacktitle=violet,title={\faLightbulb\ #1},left=3mm,right=3mm}
+
+% Étapes numérotées
+\newcounter{etape}
+\newcommand{\etape}[1]{\stepcounter{etape}\par\noindent
+  \tikz[baseline=-0.6ex]\node[circle,fill=orclair,text=nuit,font=\bfseries\small,inner sep=2.2pt,minimum size=1.5em]{\theetape};\ \textbf{#1}\par\smallskip}
+\newcommand{\resetetapes}{\setcounter{etape}{0}}
+
+\newcommand{\app}{\textbf{Chess~IR}}
+\newcommand{\bouton}[1]{\tikz[baseline=(b.base)]\node[draw=or,fill=orclair!25,rounded corners=2pt,inner sep=2pt,font=\small\bfseries](b){#1};}
+\newcommand{\lien}{\href{https://chessir.vercel.app}{\textbf{chessir.vercel.app}}}
+
+\begin{document}
+\sloppy
+
+% =====================================================================
+% Page de titre
+% =====================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[nuit] (current page.south west) rectangle (current page.north east);
+  \shade[inner color=violet!55!nuit,outer color=nuit] ([yshift=-1cm]current page.north) circle (11cm);
+  \node at ([yshift=-8.2cm]current page.north) {\includegraphics[width=5cm]{../../public/icons/icon-512-2027.png}};
+  \node[text=white,font=\fontsize{46}{50}\selectfont\bfseries] at ([yshift=-12.6cm]current page.north)
+    {Chess \textcolor{orclair}{IR}};
+  \node[text=white!75,font=\Large] at ([yshift=-14cm]current page.north) {La Nuit des Ombres};
+  \node[text=white,font=\LARGE\bfseries] at ([yshift=-17cm]current page.north) {Guide de l'organisateur};
+  \node[text=white!80,font=\large,align=center] at ([yshift=-18.4cm]current page.north)
+    {Saison de janvier 2027, du 3 au 31 janvier\\l'onglet Organiser, pas à pas};
+  \node[text=orclair,font=\Large\bfseries] at ([yshift=-21.2cm]current page.north)
+    {\faGlobe\ \href{https://chessir.vercel.app}{chessir.vercel.app}};
+\end{tikzpicture}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Ton rôle en bref}
+% =====================================================================
+Ce guide s'adresse à l'organisateur et aux admins de \app. Les joueurs n'en ont pas besoin : l'app leur dit
+elle-même, sur l'onglet \emph{Ce soir}, ce qu'ils ont à faire au bon moment.
+
+Ton travail tient en trois idées :
+\begin{itemize}
+  \item \textbf{L'app propose, tu valides.} Tirage, tickets, équipes, combats du Roi : l'app prépare tout, tu
+    vérifies, tu peux corriger, puis tu publies. Rien ne part sans ton geste.
+  \item \textbf{Le serveur décide.} Points, classement, masques, jetons : tout est calculé par la base de
+    données, pas par ton téléphone. Tu ne peux pas « modifier un score » à la main ; tu prends une
+    \emph{décision} sur un match, et le reste suit.
+  \item \textbf{Tout est tracé.} Chaque décision est enregistrée avec sa raison, et les joueurs concernés la
+    voient. C'est ce qui rend l'arbitrage incontestable.
+\end{itemize}
+
+\begin{aretenir}[Admin et super admin]
+Un \textbf{admin} a accès à tout l'onglet Organiser. Le \textbf{super admin} (un seul compte, celui de
+l'organisateur en chef) peut en plus nommer ou retirer un admin et supprimer un compte en double
+(section~\ref{sec:joueurs}).
+\end{aretenir}
+
+\subsection{Le vocabulaire de janvier}
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+\toprule
+Ombre & Un des 12 joueurs masqués. Places 1 à 6 : les Ombres \emph{hautes} ; 7 à 12 : les \emph{basses}. \\
+Roi & Place 0. Il ne joue pas le classement : il affronte les 12 Ombres du 29 au 31. \\
+Éveillé & Un joueur sans masque. \\
+Ticket & Le droit de défier une Ombre à la prochaine soirée, gagné en enchaînant les victoires. \\
+Duel & Un match pour un masque. Il ne compte ni au classement ni pour la note. \\
+Rencontre & Équipe contre équipe, un soir de la semaine des équipes. \\
+Élu & L'Éveillé choisi par son équipe pour défier une Ombre basse le 24. \\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{L'onglet Organiser}
+% =====================================================================
+En haut, \textbf{La soirée} résume les matchs du soir : terminés, en direct, pas lancés, contestés. Les
+chiffres en doré demandent ton attention.
+
+En dessous apparaissent des \textbf{blocs} qui ne se montrent qu'au moment où ils servent : la saison à
+préparer, les matchs à régler, les équipes à former, le vote de l'élu, les combats du Roi, le podium et les
+prix, les tickets à envoyer. Si un bloc est là, c'est qu'il y a quelque chose à faire.
+
+Enfin, \textbf{Gérer} regroupe les huit outils :
+
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+\toprule
+Matchs & Tous les matchs, pour voir un match et le corriger. \\
+Tirage & Publier la semaine (remplacé par \emph{Rencontres} pendant la semaine des équipes). \\
+Joueurs & Inscrire les comptes libres, aider un joueur, le suspendre. \\
+Cotisations & Qui a payé, valider les paiements. \\
+Récompenses & Donner une distinction à la main, pour une exception. \\
+Fonctions & Allumer ou éteindre les jetons, la boutique, les mises, le joker. \\
+Saison & Règles, réglages, Ombres, vérification des calculs, fin de saison. \\
+Décisions & L'historique de toutes tes décisions. \\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{Avant le lancement}\label{sec:lancement}
+% =====================================================================
+La saison « La Nuit des Ombres » existe déjà, \textbf{en préparation} (brouillon). Tant qu'elle n'est pas
+lancée, tu peux tout modifier. Dans l'ordre :
+
+\resetetapes
+\etape{Remplir les réglages (Organiser \textrightarrow{} Saison)}
+\begin{itemize}
+  \item \textbf{Ton numéro WhatsApp} : un joueur qui ne peut pas jouer te prévient par ce numéro. Sans lui,
+    le lien « Je ne peux pas jouer ce soir » n'apparaît pas.
+  \item \textbf{Groupe WhatsApp} : le lien d'invitation du groupe (\texttt{chat.whatsapp.com}). Les inscrits le
+    voient après leur inscription.
+  \item \textbf{Tes numéros MTN et Orange Money} (dans Cotisations) : ceux qui reçoivent les 500~FCFA. Sans
+    eux, personne ne peut payer.
+  \item \textbf{Heure} : 22~h, limite 22~h~45 par défaut. Un changement vaut dès le prochain tirage.
+\end{itemize}
+
+\etape{Publier les Ombres et le Roi}
+Saison \textrightarrow{} \emph{Les Ombres}. L'app propose les 13 places depuis le classement final de
+décembre : le 1er devient le Roi (place 0), les 12 suivants les Ombres 1 à 12. Un joueur ne peut occuper
+qu'une place. Si une Ombre ne s'inscrit pas, remplace-la par le joueur suivant de décembre : tu as le
+dernier mot. Puis \bouton{Publier}.
+
+\etape{Ouvrir les inscriptions}
+L'interrupteur des inscriptions est sur la page Saison. Elles restent ouvertes après le lancement.
+
+\etape{Lancer la saison}
+\bouton{Lancer la saison} puis \bouton{Oui, lancer la saison}. Il faut au moins 2 inscrits au tirage. Les
+joueurs inscrits entrent dans la saison.
+
+\etape{Publier le premier tirage}
+Samedi 2 au soir, le tirage de la semaine du dimanche 3 (section~\ref{sec:semaine}).
+
+\begin{attention}
+Ne lance pas la saison avec un réglage vide : les joueurs ne pourraient ni payer ni te prévenir. La page
+Saison affiche « À ajouter » tant qu'il manque quelque chose.
+\end{attention}
+
+% =====================================================================
+\section{Inscriptions et cotisations}
+% =====================================================================
+\subsection{Deux parcours}
+\begin{itemize}
+  \item \textbf{Un joueur de décembre} voit les nouveautés, ajoute son numéro s'il manque, et joue tout de
+    suite. Il a jusqu'au \textbf{samedi 9 janvier} pour payer ; ensuite, s'il n'a pas payé, il sort du tirage.
+  \item \textbf{Un nouveau joueur} crée son compte (son pseudo Chess.com est vérifié), puis reste \emph{en
+    attente} : il n'entre au tirage qu'une fois sa cotisation validée par toi.
+\end{itemize}
+
+\subsection{Valider une cotisation}
+L'app ne prélève rien. Le joueur envoie 500~FCFA par MTN ou Orange Money sur ton numéro, puis indique les
+4 derniers chiffres de la référence. Dans \textbf{Cotisations}, compare avec ton SMS :
+\begin{itemize}
+  \item \bouton{Reçu} : la cotisation est payée, et un joueur en attente passe au tirage suivant.
+  \item \bouton{Non} : le joueur est prévenu et peut corriger.
+  \item \bouton{Marquer payé} : pour un paiement reçu en main propre.
+\end{itemize}
+Personne d'autre que toi ne voit qui n'a pas payé.
+
+\subsection{Les comptes libres}
+Organiser \textrightarrow{} Joueurs affiche, en bas, les comptes qui ont l'app mais ne jouent pas ce mois-ci.
+\bouton{Voir la liste} pour les voir un par un (le nom ouvre la fiche), \bouton{Tout inscrire} pour les inscrire
+d'un coup.
+
+% =====================================================================
+\section{La semaine type}\label{sec:semaine}
+% =====================================================================
+Les matchs du classement général se jouent \textbf{dimanche, mardi et jeudi à 22~h}. On peut jouer plus tôt
+si les deux joueurs sont prêts ; la limite est \textbf{22~h~45}. Victoire 3 points, nulle 1, défaite 0, sans
+adversaire 3.
+
+\subsection{Samedi : publier le tirage}
+Organiser \textrightarrow{} \textbf{Tirage}. L'app propose les trois soirs de la semaine, un onglet par soir.
+\begin{itemize}
+  \item Touche un match pour \textbf{échanger un joueur} (deux joueurs qui se sont déjà affrontés, une
+    absence prévue…).
+  \item \bouton{Refaire} relance la proposition.
+  \item \bouton{Publier} puis \bouton{Oui, publier} : les trois soirs sont verrouillés et chacun est prévenu.
+\end{itemize}
+
+\subsection{Le soir du match}
+Un rappel part tout seul une heure avant. À 22~h, chacun défie son adversaire depuis l'app ; la partie est
+retrouvée sur Chess.com, ou déclarée à la main, puis confirmée par l'adversaire.
+
+Après 22~h~45, un match pas joué apparaît dans \textbf{À régler}. \textbf{Aucun forfait n'est automatique} :
+\begin{itemize}
+  \item \textbf{Relancer} : une notification aux deux joueurs, le match reste ouvert.
+  \item \textbf{Reporter} : au lendemain à 22~h.
+  \item \textbf{Forfait} ou \textbf{Arbitrer} : ouvre la page du match.
+\end{itemize}
+
+\subsection{Arbitrer un match}
+La page d'arbitrage te montre ce que l'app sait : la partie trouvée sur Chess.com (ou non), le lien donné
+par un joueur, qui a défié et à quelle heure. Tu choisis : un tel gagne, nulle, reporter au lendemain,
+forfait de l'un, double forfait, ou remettre à jouer. Écris toujours une \textbf{raison} : les deux joueurs la
+voient.
+
+\begin{astuce}
+Un résultat \emph{contesté} (les deux joueurs ne sont pas d'accord) arrive aussi dans À régler. Regarde la
+partie sur Chess.com avant de trancher : c'est la preuve la plus simple.
+\end{astuce}
+
+\subsection{Fin de semaine : clôturer}
+Sur la page Tirage, \bouton{Clôturer la semaine}. Les matchs jamais déclarés deviennent « non joué » (tu
+pourras encore corriger). La clôture enregistre aussi le classement du moment, qui sert aux flèches
+\faCaretUp\,\faCaretDown et aux « places gagnées » de la fin du mois. Puis publie le tirage suivant.
+
+% =====================================================================
+\section{Les Ombres, les tickets et les duels}
+% =====================================================================
+Le masque suit \textbf{la place}, pas le joueur. Pour prendre une place, un joueur gagne un \textbf{ticket},
+puis défie une Ombre lors d'un \textbf{duel}.
+
+\subsection{Les tickets}
+Un ticket demande au moins 2 victoires sur ses 3 derniers matchs (3 pour viser une Ombre haute). Neuf
+tickets au plus par semaine :
+
+\noindent\begin{tabularx}{\linewidth}{@{}l X l c@{}}
+\toprule
+\textbf{Ticket} & \textbf{Qui, contre qui} & \textbf{Soir} & \textbf{Nb} \\
+\midrule
+Inter, basses & Ombres 10 à 12 contre 7 à 9 & Mercredi & 2 \\
+Inter, hautes & Ombres 2 à 6, jusqu'à 3 places au-dessus & Mercredi & 1 \\
+Frontière & Ombres 7 à 9 contre 4 à 6 & Samedi, avant 10~h & 2 \\
+Éveil & Éveillés contre une Ombre basse libre & Samedi, 10~h à midi & 4 \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\textbf{C'est toi qui envoies les tickets, la veille.} Le bloc \emph{Tickets} apparaît sur Organiser :
+\bouton{Vérifier et envoyer}. L'app les a choisis sur les 3 derniers matchs de chacun ; tu vérifies, tu peux
+changer, tu envoies. \textbf{Sans envoi, pas de ticket.} Les porteurs ont jusqu'à midi pour choisir leur Ombre ;
+deux porteurs sur la même Ombre : le premier qui choisit l'obtient.
+
+\subsection{Les duels}
+\begin{itemize}
+  \item Le défiant a les Blancs. S'il gagne, les deux échangent leurs places ; une nulle laisse le masque.
+  \item Ombre absente : elle perd son masque. Les deux absents : l'Ombre le garde, le ticket est perdu.
+  \item Un duel ne compte \textbf{ni au classement général ni pour la note} : il ne change que les masques.
+  \item Les échanges de masques sont automatiques à la validation : tu n'as rien à faire.
+\end{itemize}
+
+% =====================================================================
+\section{Jetons, boutique et fonctions}
+% =====================================================================
+Les joueurs gagnent des jetons en jouant (match joué à l'heure, victoire, trois victoires de suite, duels) et
+les dépensent en boutique : phrase de défi, cadre de photo, décor d'affiche, entrée de victoire, joker de
+report. Les jetons ne se transforment jamais en argent.
+
+Les \textbf{mises} ne portent que sur les duels : gain plafonné à 100 jetons, nulle remboursée, fermeture dès
+le direct, et les deux joueurs ne misent pas.
+
+\textbf{Fonctions} allume ou éteint Jetons, Boutique, Mises et Joker de report. Une fonction éteinte
+disparaît de l'app \emph{et} est bloquée par le serveur ; personne ne perd ses jetons.
+
+\textbf{Phrases de défi} (dans Fonctions) : tu peux retirer une phrase achetée qui ne convient pas. Elle n'est
+pas remboursée et le joueur est prévenu.
+
+% =====================================================================
+\section{La semaine des équipes (17 au 23 janvier)}
+% =====================================================================
+\subsection{Samedi 16 : former les équipes}
+Le bloc \emph{6 équipes à former} apparaît la veille : \bouton{Vérifier et publier}. L'app met l'Ombre 1 avec
+la 7, la 2 avec la 8… jusqu'à la 6 avec la 12 ; puis le meilleur Éveillé restant va à l'équipe la plus faible
+(la plus basse somme des notes). Touche deux joueurs pour les échanger, puis \bouton{Publier les équipes}
+\textbf{avant dimanche midi}. Les équipes ne changent plus et les 5 soirs sont créés.
+
+\subsection{Pendant la semaine}
+Cinq soirs : dimanche 17, mardi 19, mercredi 20, vendredi 22, samedi 23. Chacun joue deux parties de blitz
+contre le joueur du même échiquier, une par couleur.
+\begin{itemize}
+  \item Pour l'équipe : 1 point par partie gagnée, un demi par nulle.
+  \item Pour le classement général : 3 points à celui qui domine les deux parties, 1 chacun à égalité.
+  \item À 1 -- 1, une 3e partie de blitz décide tout de suite (le moins bien noté a les Blancs).
+  \item Échiquier sans adversaire : 1 -- 1 et 3 points au général. Absent aux deux parties : il perd 2 -- 0.
+\end{itemize}
+L'outil \textbf{Rencontres} remplace Tirage : il montre où en est chaque rencontre, et
+\bouton{Relancer ceux qui n'ont pas joué} envoie une notification aux retardataires. Pas de duel pour un
+masque cette semaine-là.
+
+% =====================================================================
+\section{La fin de saison (23 au 31 janvier)}
+% =====================================================================
+\subsection{Le vote de l'élu (samedi 23, 23~h \textrightarrow{} dimanche 24, midi)}
+Chaque équipe vote entre ses deux Éveillés les mieux classés ; les candidats ne votent pas. Sans vote ou à
+égalité, le mieux classé est élu ; un seul Éveillé est élu d'office ; une équipe sans Éveillé n'a pas d'élu. Le
+bloc \emph{Le vote de l'élu} te permet de \bouton{Suivre le vote} et de relancer ceux qui n'ont pas voté.
+
+\subsection{Les duels de titres}
+\begin{itemize}
+  \item \textbf{Dimanche 24} : les élus défient les Ombres basses. Chacun classe ses cibles avant 15~h ;
+    sinon l'app lui donne la mieux placée encore libre. L'équipe la mieux classée est servie en premier.
+  \item \textbf{Mercredi 27} : les Ombres basses défient les hautes, même mécanisme.
+\end{itemize}
+
+\subsection{Les deux derniers matchs (mardi 26 et jeudi 28)}
+Deux matchs du classement général pour tous : publie leur tirage comme d'habitude. Pas de match le
+dimanche 31.
+
+\subsection{Le Roi contre les 12 Ombres (29 au 31)}
+À partir du jeudi 28, le bloc \emph{Les combats du Roi} propose \bouton{Préparer les 12 combats} : de la 12e
+Ombre à la 1re, quatre par soir, blitz de 5 minutes, l'Ombre a les Blancs. Chaque soir,
+\bouton{Ouvrir la soirée du Roi} prévient l'Ombre, le Roi et ceux qui regardent.
+\begin{itemize}
+  \item Une nulle : le Roi tient. Aucun masque ne change de main.
+  \item Roi absent : combat reporté. Ombre absente : \emph{Forfait}.
+  \item Les Ombres qui battent le Roi se partagent la Prime du Roi ; si aucune n'y arrive, elle est pour lui.
+\end{itemize}
+
+\subsection{Le podium et les prix}
+Après le dernier combat, publie le \textbf{podium} (bloc \emph{Le podium}) : les 3 premiers du classement
+général et le gagnant de chaque distinction. Le Régulier et Le Podium sont décernés à ce moment-là.
+
+Puis \bouton{Envoyer les prix} : chaque gagnant a saisi son numéro Mobile Money dans l'app (toi seul le
+vois ; \bouton{Demander le numéro manquant} sinon). Fais le transfert, puis \bouton{Marquer envoyé} avec la
+\textbf{référence du SMS de l'opérateur}. Le joueur confirme qu'il a reçu.
+
+\subsection{Terminer la saison}
+Saison \textrightarrow{} \emph{Terminer la saison}. La page dit ce qui manque : matchs non joués à régler,
+podium à publier, prix à envoyer. Une fois terminée, la saison est figée, les numéros des prix sont effacés,
+et son classement final reste consultable dans \emph{Classement} \textrightarrow{} \emph{Saisons précédentes}.
+
+% =====================================================================
+\section{Les joueurs}\label{sec:joueurs}
+% =====================================================================
+Organiser \textrightarrow{} Joueurs, puis la fiche d'un joueur :
+\begin{itemize}
+  \item \textbf{Nom}, \textbf{pseudo Chess.com} : à corriger s'il s'est trompé ;
+    \bouton{Resynchroniser avec Chess.com} met à jour sa note et son avatar.
+  \item \bouton{Donner un mot de passe provisoire} : pour un joueur qui a oublié le sien. Il le changera en se
+    connectant.
+  \item \textbf{Suspendre sa participation} : il sort du tirage et perd son titre d'Ombre ; ses résultats restent.
+    Tu peux le réintégrer quand tu veux.
+\end{itemize}
+
+\subsection{Super admin : les admins et les doublons}
+Sur la fiche d'un joueur, le bloc \textbf{Super admin} (visible du super admin seul) :
+\begin{itemize}
+  \item \bouton{Nommer admin} / \bouton{Retirer admin}. La page Joueurs liste les admins.
+  \item \bouton{Supprimer le compte} puis \bouton{Oui, supprimer définitivement}. \textbf{Seulement un compte
+    qui n'a jamais joué de saison} (un doublon) : l'historique des autres reste intact. Pour un joueur qui a
+    joué, le serveur refuse : suspends-le plutôt.
+\end{itemize}
+
+\begin{attention}
+La suppression est définitive. Vérifie d'abord, dans les comptes libres, lequel des deux comptes est le bon.
+\end{attention}
+
+% =====================================================================
+\section{Contrôles et traçabilité}
+% =====================================================================
+\begin{itemize}
+  \item \textbf{Décisions} : l'historique de tout ce que tu as tranché, avec la raison.
+  \item \textbf{Récompenses} : l'app donne les distinctions toute seule. Ici, seulement pour une exception,
+    avec une raison.
+  \item \textbf{Vérifier les calculs} (page Saison) : refait le classement à partir des matchs validés et
+    signale chaque écart. « Tout concorde » : rien à faire.
+\end{itemize}
+
+% =====================================================================
+\section{Le calendrier de janvier}
+% =====================================================================
+\rowcolors{2}{fond}{white}
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+\toprule
+Sam. 2 & Réglages remplis, Ombres publiées, saison lancée, tirage du 3 publié. \\
+Chaque samedi & Clôturer la semaine, publier le tirage suivant. \\
+La veille d'un soir de duel & Vérifier et envoyer les tickets. \\
+Sam. 9 & Dernier jour pour les cotisations des joueurs de décembre. \\
+Sam. 16 & Former et publier les 6 équipes (avant dimanche midi). \\
+17 au 23 & Semaine des équipes : suivre les Rencontres, relancer. \\
+Sam. 23, 23~h & Le vote de l'élu s'ouvre (jusqu'au dimanche midi). \\
+Dim. 24 & Duels des élus contre les Ombres basses. \\
+Mar. 26 & Avant-dernier match général. \\
+Mer. 27 & Duels des Ombres basses contre les hautes. \\
+Jeu. 28 & Dernier match général ; préparer les 12 combats du Roi. \\
+29 au 31 & Le Roi contre les 12 Ombres, quatre par soir. \\
+Dim. 31 & Publier le podium, envoyer les prix, terminer la saison. \\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{Questions fréquentes}
+% =====================================================================
+\paragraph{Un joueur ne reçoit pas les notifications.}
+Il doit les activer dans \emph{Moi}, et sur iPhone installer l'app sur l'écran d'accueil d'abord.
+
+\paragraph{Un joueur s'est inscrit deux fois.}
+Garde le compte qui a joué ; le super admin supprime l'autre depuis sa fiche.
+
+\paragraph{Je me suis trompé dans une décision.}
+Rouvre le match depuis \emph{Matchs} et prends une nouvelle décision ; les deux restent dans l'historique.
+
+\paragraph{Un joueur ne peut pas jouer ce soir.}
+Il te prévient par WhatsApp. Reporte le match au lendemain depuis À régler, ou laisse-le utiliser son joker
+(un par mois, avant 18~h) si la fonction est allumée.
+
+\paragraph{L'app affiche quelque chose d'étrange.}
+Lance \emph{Vérifier les calculs} : si tout concorde, le problème vient de l'affichage, pas des données.
+
+\end{document}
