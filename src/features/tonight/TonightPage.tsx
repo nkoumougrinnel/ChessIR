@@ -39,6 +39,8 @@ import { KingTonight, kingMoment } from '../king/KingTonight'
 import { usePodium } from '../podium/usePodium'
 import { PodiumTonight } from '../podium/PodiumTonight'
 import { TitleChoiceCard, TitleTonight, titleMoment } from '../titles/TitleTonight'
+import { FinalResultScreen, FinalWeekScreen } from '../finale/FinaleScreens'
+import { FINAL_WEEK } from '../finale/rules'
 
 function Screen() {
   const { me, tournament } = useChampionship()
@@ -69,7 +71,7 @@ function Screen() {
     case 'no-draw':
       return <BeforeDrawCard />
     case 'rest':
-      return <RestScreen />
+      return clock.date === FINAL_WEEK.monday ? <FinalWeekScreen /> : <RestScreen />
     case 'day':
     case 'hour':
     case 'late':
@@ -84,11 +86,16 @@ function Screen() {
       return <><VictoryEntrance tm={tonight!} game={detectedGame} /><ToConfirm tm={tonight!} game={detectedGame} /></>
     case 'waiting':
     case 'done':
+      // Le dernier match général validé : ma place et mon bilan du mois (maquette FinGeneral).
+      if (state === 'done' && isLastGeneral(tonight!)) return <><VictoryEntrance tm={tonight!} /><FinalResultScreen /></>
       return <><VictoryEntrance tm={tonight!} /><Done tm={tonight!} waiting={state === 'waiting'} /></>
     case 'disputed':
       return <Disputed tm={tonight!} />
   }
 }
+
+/** Le dernier match du classement général, le jeudi 28. */
+const isLastGeneral = (tm: TonightMatch) => tm.match.stage === null && tm.round.play_date === FINAL_WEEK.lastMatchDate
 
 /** Moments calmes, sans bouton doré à l'écran : on peut y proposer les notifications et l'installation. */
 const QUIET = new Set(['rest', 'disputed'])
@@ -111,7 +118,7 @@ function bandOf(state: string, tonight: TonightMatch | null, game: ChesscomGame 
 export default function TonightPage() {
   const { loading, tournament, me, profileOf, weeks } = useChampionship()
   const season = useSeason()
-  const { now, state, tonight, detectedGame } = useTonight()
+  const { now, state, tonight, detectedGame, clock } = useTonight()
   const { rows } = useShadows()
   const opponentPlace = rows.find((r) => r.profile_id === profileOf(tonight?.opponentId ?? '')?.id)?.place ?? null
   const highChallenger = opponentPlace != null && isHighPlace(opponentPlace)
@@ -175,7 +182,7 @@ export default function TonightPage() {
       )}
       <Screen />
       <TitleChoiceCard n={titleNight} />
-      {(!me || QUIET.has(state)) && (
+      {(!me || (QUIET.has(state) && clock.date !== FINAL_WEEK.monday)) && (
         <div className="mt-8 space-y-3">
           {me && <PushCard placement="home" />}
           <InstallCard dismissible />
