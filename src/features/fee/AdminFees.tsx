@@ -1,6 +1,7 @@
 /** Organisateur : les cotisations du championnat en cours (écran `Cotisations`). */
 import { useCallback, useEffect, useState } from 'react'
 import { useChampionship } from '../../state/championship'
+import { useAuth } from '../../state/auth'
 import { friendlyError } from '../../lib/supabase'
 import { ErrorBox, PageHeader, PageLoader, Spinner, cx, useToast } from '../../components/ui'
 import { PhoneSetting } from './PhoneSetting'
@@ -12,6 +13,7 @@ const gold = 'btn-gold min-h-11 rounded-[12px] px-4 text-[15px]'
 
 export default function AdminFees() {
   const { tournament, participants, profiles, feeNumbers, reload } = useChampionship()
+  const { profile } = useAuth()
   const { toast, toastNode } = useToast()
   const [fees, setFees] = useState<FeePayment[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -124,12 +126,17 @@ export default function AdminFees() {
         Rappeler ceux qui n'ont pas payé
       </button>
 
-      <PhoneSetting settingKey="fee_mtn_number" current={feeNumbers.mtn} title="Ton numéro MTN Mobile Money">
-        Les joueurs y envoient leur cotisation : ils le voient sur l'écran « Payer ».
-      </PhoneSetting>
-      <PhoneSetting settingKey="fee_orange_number" current={feeNumbers.orange} title="Ton numéro Orange Money">
-        Les joueurs y envoient leur cotisation : ils le voient sur l'écran « Payer ».
-      </PhoneSetting>
+      {/* L'argent arrive sur ces numéros : seul le super admin les change (le serveur revérifie). */}
+      {profile?.is_super_admin && (
+        <>
+          <PhoneSetting settingKey="fee_mtn_number" current={feeNumbers.mtn} title="Ton numéro MTN Mobile Money">
+            Les joueurs y envoient leur cotisation : ils le voient sur l'écran « Payer ».
+          </PhoneSetting>
+          <PhoneSetting settingKey="fee_orange_number" current={feeNumbers.orange} title="Ton numéro Orange Money">
+            Les joueurs y envoient leur cotisation : ils le voient sur l'écran « Payer ».
+          </PhoneSetting>
+        </>
+      )}
     </div>
   )
 }

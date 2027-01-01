@@ -100,12 +100,15 @@ describe('cotisation', () => {
     expect(await statusOf(veteran)).toBe('active')
   })
 
-  it('seul l’organisateur règle les numéros de réception, normalisés', async () => {
+  it('seul le super admin règle les numéros de réception, normalisés', async () => {
     await expect(rpc(newbie.client, 'set_app_setting', { p_key: 'fee_mtn_number', p_value: '677123456' })).rejects.toThrow(/administrateur/)
+    await expect(rpc(adminU.client, 'set_app_setting', { p_key: 'fee_mtn_number', p_value: '677123456' })).rejects.toThrow(/super admin/)
+    await service.from('profiles').update({ is_super_admin: true }).eq('id', adminU.id)
     await expect(rpc(adminU.client, 'set_app_setting', { p_key: 'fee_mtn_number', p_value: '12' })).rejects.toThrow(/invalide/)
     await rpc(adminU.client, 'set_app_setting', { p_key: 'fee_orange_number', p_value: '6 99 00 11 22' })
     const { data } = await service.from('app_settings').select('value').eq('key', 'fee_orange_number').single()
     expect(data?.value).toBe('+237699001122')
     await service.from('app_settings').delete().in('key', ['fee_mtn_number', 'fee_orange_number'])
+    await service.from('profiles').update({ is_super_admin: false }).eq('id', adminU.id)
   })
 })

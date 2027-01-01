@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { useProgress } from '../../hooks/useProgress'
-import { usePlayerAchievements } from '../../components/achievements'
+import { useEarnedIds } from '../distinctions/useEarned'
 import { Badge } from '../distinctions/Badge'
 import { PageLoader } from '../../components/ui'
 import { ShadowBanner } from '../shadows/ShadowBanner'
@@ -44,12 +44,10 @@ function Me() {
   const progress = useProgress(me?.id)
   const fee = useMyFee()
   const balance = useBalance()
-  const awards = usePlayerAchievements({ participantId: me?.id })
+  const { earned } = useEarnedIds(profile?.id)
   if (!profile) return <PageLoader />
   const live = progress.live
-  const counts = new Map<string, number>()
-  for (const a of awards ?? []) counts.set(a.achievement_id, (counts.get(a.achievement_id) ?? 0) + 1)
-  const unlocked = achievements.filter((a) => counts.has(a.id))
+  const unlocked = achievements.filter((a) => earned?.has(a.id))
   const journey = rankJourney(progress.points.map((p) => p.rank))
   const plural = (n: number, word: string) => `${word}${n > 1 ? 's' : ''}`
 
@@ -84,22 +82,25 @@ function Me() {
         <p className="mt-6 text-[16px] text-muted">Tu n'es pas inscrit à la saison en cours.</p>
       )}
 
-      {unlocked.length > 0 && (
-        <section className="mt-7">
-          <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-[22px] font-bold">
-              {unlocked.length} {plural(unlocked.length, 'distinction')}
-            </h2>
-            <Link to="/profil/recompenses" className="inline-flex min-h-11 items-center text-[15px] text-muted">Tout voir</Link>
-          </div>
+      {/* Toujours là : c'est le chemin vers « Mes distinctions », même avant la première de la saison. */}
+      <section className="mt-7">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-[22px] font-bold">
+            {unlocked.length === 0 ? 'Distinctions' : `${unlocked.length} ${plural(unlocked.length, 'distinction')}`}
+          </h2>
+          <Link to="/profil/recompenses" className="inline-flex min-h-11 items-center text-[15px] text-muted">Tout voir</Link>
+        </div>
+        {unlocked.length === 0 ? (
+          <p className="mt-1 text-[16px] text-muted">Pas encore de distinction.</p>
+        ) : (
           <div className="mt-2 flex items-center gap-2">
             {unlocked.slice(0, BADGES_SHOWN).map((a) => (
               <Badge key={a.id} achievement={a} size={48} />
             ))}
             {unlocked.length > BADGES_SHOWN && <span className="pl-1 font-display text-[20px] font-bold">+{unlocked.length - BADGES_SHOWN}</span>}
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       <nav className="mt-7">
         {features.shop && balance !== null && <Row to="/boutique" label="Boutique" value={features.tokens ? `${balance} ${tokensWord(balance)}` : undefined} />}
