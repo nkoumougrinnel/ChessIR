@@ -5,7 +5,7 @@ import { ChevronLeft } from 'lucide-react'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
 import { useProgress } from '../../hooks/useProgress'
-import { usePlayerAchievements } from '../../components/achievements'
+import { useEarnedIds } from '../distinctions/useEarned'
 import { Badge } from '../distinctions/Badge'
 import { ErrorBox, PageHeader, PageLoader, cx } from '../../components/ui'
 import { ShadowBanner } from '../shadows/ShadowBanner'
@@ -33,7 +33,7 @@ export default function PlayerPage() {
   const participant = participantId ? participantById.get(participantId) : undefined
   const profile = participant ? profiles.get(participant.profile_id) : undefined
   const progress = useProgress(participant?.id)
-  const awards = usePlayerAchievements({ participantId: participant?.id })
+  const { earned } = useEarnedIds(profile?.id)
   const { data: games, error } = useMyGames(profile?.id)
   const [allBadges, setAllBadges] = useState(false)
 
@@ -42,9 +42,7 @@ export default function PlayerPage() {
   if (profile.id === mine?.id) return <Navigate to="/profil" replace />
 
   const live = progress.live
-  const counts = new Map<string, number>()
-  for (const a of awards ?? []) counts.set(a.achievement_id, (counts.get(a.achievement_id) ?? 0) + 1)
-  const unlocked = achievements.filter((a) => counts.has(a.id))
+  const unlocked = achievements.filter((a) => earned?.has(a.id))
   const opponentName = (opponentId: string) => profiles.get(games?.opponentProfile.get(opponentId) ?? '')?.display_name ?? 'Joueur'
   const played = (games?.games ?? []).filter((g) => outcomeOf(g) !== null)
   // Nos matchs, vus de mon côté : ses défaites sont mes victoires.

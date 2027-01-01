@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Distinctions** : celles de novembre et décembre réapparaissent sur Moi et les profils, et chacune dit ce qu'elle récompense.
 - **Numéros de cotisation** : seul le super admin voit et change les numéros MTN et Orange qui reçoivent les 500 FCFA.
 - **Tickets** : 2 victoires sur les 3 derniers matchs suffisent, même pour viser une Ombre haute.
 - **Dernière semaine** : lundi 25, le programme et les points à prendre ; mardi 26 et jeudi 28, l'écran du soir dit ce qui reste ; après le dernier match, ta place et ton bilan du mois.

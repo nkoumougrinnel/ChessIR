@@ -54,7 +54,8 @@ export function ShareDistinctionPage() {
       title: 'Partager une distinction',
       filename: 'chessir-distinction.png',
       text: `${profile.display_name} : ${a.name} !`,
-      note: 'Tu choisis laquelle montrer en la touchant dans ta liste.',
+      // Ce qu'elle récompense, pour qui la regarde avant de la partager.
+      note: a.description,
       build: () =>
         distinctionPoster({
           kicker: EDITION_KICKER[a.edition ?? ''] ?? 'Distinction',

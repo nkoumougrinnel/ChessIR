@@ -17,7 +17,9 @@ const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`
  * ne montrent que celles gagnées (décembre rappelle combien il y en avait).
  */
 export function shelves(all: Achievement[], earned: Set<string>): Shelf[] {
-  const of = (edition: string | null) => all.filter((a) => a.edition === edition).sort((x, y) => x.sort_order - y.sort_order)
+  // Une distinction retirée ne compte plus, sauf pour ceux qui l'ont gagnée.
+  const of = (edition: string | null) =>
+    all.filter((a) => a.edition === edition && (a.active || earned.has(a.id))).sort((x, y) => x.sort_order - y.sort_order)
   const january = of(JANUARY)
   const december = of(DECEMBER)
   const always = of(null)
