@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>La Nuit des Ombres</strong> — saison de janvier 2027<br />
-  Le championnat d'échecs de la classe — application web mobile, installable sur le téléphone.<br />
+  Le championnat d'échecs de la communauté — application web mobile, installable sur le téléphone.<br />
   <a href="https://chessir.vercel.app"><strong>chessir.vercel.app</strong></a>
   · <a href="docs/guide/guide-organisateur.pdf">Guide de l’organisateur (PDF)</a>
 </p>
