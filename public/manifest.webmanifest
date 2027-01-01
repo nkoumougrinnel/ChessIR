@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Chess IR",
   "short_name": "Chess IR",
-  "description": "Le championnat d'échecs de la classe. Jouer. Progresser. Grimper.",
+  "description": "Le championnat d'échecs de la communauté. Jouer. Progresser. Grimper.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
