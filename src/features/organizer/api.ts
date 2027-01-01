@@ -44,3 +44,8 @@ export interface OrganizerDecision {
 export async function fetchOrganizerDecisions(tournamentId: string): Promise<OrganizerDecision[]> {
   return unwrap(await supabase.from('organizer_decisions').select('*').eq('tournament_id', tournamentId).order('created_at', { ascending: false }))
 }
+
+/** L'heure des matchs et la limite (« 22:00 », « 22:45 ») : elles valent dès le prochain tirage. */
+export async function setMatchHours(start: string, deadline: string): Promise<void> {
+  unwrap(await supabase.rpc('set_match_hours', { p_start: start, p_deadline: deadline }))
+}
