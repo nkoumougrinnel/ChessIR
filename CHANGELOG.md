@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- Grands moments : nouveau masque, masque perdu ou gardé, élu, podium et prix reçu.
 - Animations : passages entre écrans, Ce soir (soleil, compte à rebours, défis), victoire, défaite et nulle.
 - Déclarer : on peut coller le lien de la partie sur Chess.com ; l'organisateur l'ouvre depuis l'arbitrage.
 - Me prévenir : chacun choisit ses notifications (défis, rappel une heure avant le match, direct des Ombres).
