@@ -223,7 +223,7 @@ Production : front sur **Vercel** (`chessir.vercel.app`), backend sur un projet 
 
 ### 3. Lancer une saison
 
-Dans l'onglet Organiser : remplir les réglages (numéro WhatsApp de l'organisateur, numéros MTN et Orange,
+Dans l'onglet Organiser : remplir les réglages (numéro WhatsApp de l'organisateur, numéros MTN et Orange, réservés au super admin,
 lien du groupe), publier les Ombres et le Roi, ouvrir les inscriptions, lancer la saison, puis publier le
 premier tirage. Le détail est dans le [guide de l’organisateur](docs/guide/guide-organisateur.pdf).
 
