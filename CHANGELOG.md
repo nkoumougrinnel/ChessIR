@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- Déclarer : on peut coller le lien de la partie sur Chess.com ; l'organisateur l'ouvre depuis l'arbitrage.
 - Me prévenir : chacun choisit ses notifications (défis, rappel une heure avant le match, direct des Ombres).
 - L'organisateur règle l'heure des matchs et la limite, dès le prochain tirage ; chaque écran affiche l'heure de son soir.
 - **Fonctions** : l'organisateur éteint les jetons, la boutique ou le joker de report ; la fonction disparaît de l'app et le serveur la refuse, les soldes sont gardés. « Terminer la saison » est aussi accessible depuis la page Saison.
