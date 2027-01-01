@@ -32,7 +32,7 @@ export function ForgotScreen({ email, onBack }: { email: string; onBack: () => v
   // Sans numéro d'organisateur, on garde le lien par e-mail.
   if (!organizer)
     return (
-      <div className="mx-auto min-h-dvh max-w-sm px-5 py-4 animate-rise">
+      <div className="mx-auto min-h-dvh max-w-sm px-5 py-4">
         {back}
         <h1 className={titleClass}>Mot de passe oublié</h1>
         <div className="mt-5">
@@ -44,7 +44,7 @@ export function ForgotScreen({ email, onBack }: { email: string; onBack: () => v
   const ready = name.trim().length >= 2
   const request = `${whatsappLink(organizer)}?text=${encodeURIComponent(forgotMessage(name))}`
   return (
-    <div className="mx-auto min-h-dvh max-w-sm px-5 py-4 animate-rise">
+    <div className="mx-auto min-h-dvh max-w-sm px-5 py-4">
       {back}
       <h1 className={titleClass}>Mot de passe oublié</h1>
       <p className="mt-5 text-[17px] leading-snug text-muted">L'organisateur t'en donne un nouveau, en privé sur WhatsApp.</p>

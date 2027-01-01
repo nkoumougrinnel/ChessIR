@@ -38,8 +38,19 @@
 
   --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 0.25s ease-out both;
-  --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
   --animate-eclair: eclair 4s infinite;
+  /* Passages entre écrans : ouvrir glisse, revenir glisse à l'envers, changer d'onglet fond. */
+  --animate-page-in: page-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-page-back: page-back 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-tab: fade 0.12s ease-out both;
+  /* Ce soir : le soleil monte, le défi envoyé respire, le défi reçu vibre. */
+  --animate-sun: sun-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-breathe: breathe 3s ease-in-out infinite;
+  --animate-shake: shake 0.4s ease-in-out both;
+  /* Grands moments (1,2 s au plus) : le score arrive d'un coup, puis les rayons s'ouvrent. */
+  --animate-pop: pop 0.15s ease-out both;
+  --animate-rays: rays 0.9s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-calm: fade 0.3s ease-out both;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
@@ -54,9 +65,35 @@
     92%, 97% { opacity: 1; }
     100% { opacity: 0.35; }
   }
-  @keyframes pulse-soft {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(247, 183, 51, 0.55); }
-    50% { box-shadow: 0 0 0 7px rgba(247, 183, 51, 0); }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes page-back {
+    from { opacity: 0; transform: translateX(-24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes sun-rise {
+    from { transform: translateY(45%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(1.08); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes rays {
+    0% { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+    55% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.1) rotate(0); }
   }
 }
 
@@ -87,7 +124,7 @@ body {
 }
 @utility btn {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 font-display text-[17px] font-bold
-    transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+    transition-transform duration-100 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
 }
 @utility btn-gold {
   @apply btn bg-gold-400 text-night-950 hover:bg-gold-300;
@@ -114,6 +151,12 @@ body {
 }
 @utility text-gold-gradient {
   @apply bg-linear-to-b from-gold-200 to-gold-500 bg-clip-text text-transparent;
+}
+
+/* Un toucher termine un grand moment : tout passe à l'état final. */
+.moment-skip,
+.moment-skip * {
+  animation: none !important;
 }
 
 /* Une zone de texte garde sa hauteur libre et un peu d'air en haut et en bas. */
@@ -149,7 +192,10 @@ textarea.input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-pulse-soft, .animate-eclair {
+  .animate-eclair, .animate-breathe, .animate-rays {
     animation: none;
+  }
+  .animate-rays {
+    opacity: 0;
   }
 }
