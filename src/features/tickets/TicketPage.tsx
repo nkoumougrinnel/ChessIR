@@ -48,7 +48,7 @@ export default function TicketPage() {
             place={t.target_place ?? CARD_MASK[t.kind]}
             left={[`Le duel, ${whenLabel(t.play_date, night.today)}`, startOn(t.play_date)]}
             right={night.status === 'chosen' ? ['Pour la place', placeLabel(t.target_place!)] : ['À choisir avant', deadlineLabel(t.kind)]}
-            foot={`Gagné avec ${t.wins} victoire${t.wins > 1 ? 's' : ''} sur ${t.played} matchs`}
+            foot={`Gagné avec ${t.wins} victoire${t.wins > 1 ? 's' : ''} sur ${t.played} match${t.played > 1 ? 's' : ''}`}
           />
           {night.status === 'open' && (
             <>
