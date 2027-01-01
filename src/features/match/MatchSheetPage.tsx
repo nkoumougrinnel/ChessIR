@@ -10,7 +10,7 @@ import { LiveDot, challengeState, useNow } from '../../components/challenge'
 import { EmptyState, ErrorBox, PageHeader, PageLoader, Spinner, cx } from '../../components/ui'
 import type { MatchLog } from '../../lib/types'
 import { capitalize, seasonMonth } from '../standings/seasons'
-import { GAME_START, TIMEZONE, eveningClock } from '../tonight/clock'
+import { TIMEZONE, eveningClock, hourLabel, hoursOf } from '../tonight/clock'
 import { OutlineLink } from '../tonight/parts'
 import { bigScore } from './rules'
 import { CompareRow, Form, SheetHeader } from './SheetParts'
@@ -94,8 +94,9 @@ function Sheet() {
     sub = `Depuis ${Math.max(1, Math.floor((now - new Date(challenge!.accepted_at!).getTime()) / MINUTE))} min`
   } else {
     const today = round.play_date === clock.date
-    title = today ? 'Ce soir, 22 h' : `${capitalize(SHORT.format(noon(round.play_date)))}, 22 h`
-    if (today && clock.minutes < GAME_START) sub = `Commence dans ${inHours(GAME_START - clock.minutes)}`
+    const { start } = hoursOf(round)
+    title = today ? `Ce soir, ${hourLabel(start)}` : `${capitalize(SHORT.format(noon(round.play_date)))}, ${hourLabel(start)}`
+    if (today && clock.minutes < start) sub = `Commence dans ${inHours(start - clock.minutes)}`
     if (stake !== null) sub = `Duel pour la ${placeLabel(stake)} place${sub ? `. ${sub}` : ''}`
   }
   const score = match.status === 'validated' && match.result ? bigScore(match.result) : null

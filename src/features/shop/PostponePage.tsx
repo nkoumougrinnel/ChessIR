@@ -12,6 +12,10 @@ import { dayLabel } from '../organizer/rules'
 import { spendJoker } from './api'
 import { jokerState } from './rules'
 import { useShop } from './useShop'
+import { useHoursOn } from '../tonight/useHours'
+
+/** Le lendemain d'un soir (AAAA-MM-JJ). */
+const nextDate = (date: string) => (date ? new Date(Date.parse(`${date}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10) : date)
 
 const NOTE: Record<string, string> = {
   available: 'Possible jusqu’à 18 h, une fois par mois',
@@ -22,6 +26,7 @@ const NOTE: Record<string, string> = {
 }
 
 export default function PostponePage() {
+  const { startOn } = useHoursOn()
   const { matchId } = useParams()
   const { loading, matches, roundById, me, nameOf, reload, features } = useChampionship()
   const { owned, balance, reload: reloadShop } = useShop()
@@ -35,6 +40,7 @@ export default function PostponePage() {
   if (loading || balance === null) return <PageLoader />
   if (!match || !opponentId) return <><PageHeader title="" back="/" /><ErrorBox>Ce match n’est pas le tien.</ErrorBox></>
   const playDate = roundById.get(match.round_id)?.play_date ?? ''
+  const tomorrowHour = startOn(nextDate(playDate))
   const joker = owned('joker')
   const state = jokerState(joker, playDate, eveningClock(new Date()))
 
@@ -56,7 +62,7 @@ export default function PostponePage() {
     return (
       <div className="pb-6">
         {back}
-        <h1 className="mt-3 font-display text-[clamp(40px,13vw,52px)] leading-[1] font-extrabold tracking-[-2px]">C’est reporté à demain, 22 h</h1>
+        <h1 className="mt-3 font-display text-[clamp(40px,13vw,52px)] leading-[1] font-extrabold tracking-[-2px]">C’est reporté à demain, {tomorrowHour}</h1>
         <p className="mt-4 text-[17px] leading-snug text-muted">{opponent} est prévenu. Il ne te reste plus de joker ce mois-ci.</p>
         <Link to="/" className="btn-gold mt-8 h-[58px] w-full rounded-[14px] font-display text-[20px]">Revenir à Ce soir</Link>
       </div>
@@ -72,7 +78,7 @@ export default function PostponePage() {
           <h2 className="font-display text-[24px] font-bold">Joker de report</h2>
           <span className="text-[15px] font-semibold">{joker && !joker.used_at ? 'Tu en as 1' : 'Tu n’en as pas'}</span>
         </div>
-        <p className="mt-2 text-[16px] leading-snug text-muted">Le match passe à demain, 22 h. {opponent} est prévenu tout de suite.</p>
+        <p className="mt-2 text-[16px] leading-snug text-muted">Le match passe à demain, {tomorrowHour}. {opponent} est prévenu tout de suite.</p>
         {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
         {state === 'none' && features.shop ? (
           <Link to="/boutique/joker" className="mt-4 flex min-h-[52px] items-center justify-center rounded-[14px] border-2 border-night-400 text-[17px] font-semibold">

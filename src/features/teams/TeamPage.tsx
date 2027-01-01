@@ -11,8 +11,10 @@ import { pts, sideOf, theTeam } from './night'
 import { TeamMasks } from './parts'
 import { LOW_OFFSET, TEAM_COUNT, teamName } from './rules'
 import { useMyTeam } from './useMyTeam'
+import { useHoursOn } from '../tonight/useHours'
 
 export default function TeamPage() {
+  const { startOn } = useHoursOn()
   const { number } = useParams()
   const t = useMyTeam()
   const { nameOf, participantById, profileOf } = useChampionship()
@@ -42,14 +44,14 @@ export default function TeamPage() {
       ? {
           title: 'Prochaine rencontre',
           rows: [
-            [`${dayLabel(next.date)}, 22 h`, `Contre ${theTeam(sideOf(next, team.number).opponent)}`],
+            [`${dayLabel(next.date)}, ${startOn(next.date)}`, `Contre ${theTeam(sideOf(next, team.number).opponent)}`],
             ['Ton adversaire', opponent ? `${nameOf(opponent)}, note ${participantById.get(opponent)?.rating ?? '—'}` : 'Personne en face'],
           ],
         }
       : null
   else if (versus && t.team) {
     const s = sideOf(versus, team.number)
-    const result = versus.score.finished ? `${s.mine > s.theirs ? 'Gagné' : s.mine < s.theirs ? 'Perdu' : 'Égalité'} ${pts(s.mine)} – ${pts(s.theirs)}` : '22 h'
+    const result = versus.score.finished ? `${s.mine > s.theirs ? 'Gagné' : s.mine < s.theirs ? 'Perdu' : 'Égalité'} ${pts(s.mine)} – ${pts(s.theirs)}` : startOn(versus.date)
     section = { title: `Contre ${theTeam(t.team)}`, rows: [[dayLabel(versus.date), result]] }
   }
 

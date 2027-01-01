@@ -80,6 +80,9 @@ export interface Round {
   week_id: string
   number: 1 | 2 | 3
   play_date: string
+  /** Heure du match et limite, en minutes depuis minuit (fixées au tirage). */
+  start_minutes: number
+  deadline_minutes: number
 }
 
 export interface Match {

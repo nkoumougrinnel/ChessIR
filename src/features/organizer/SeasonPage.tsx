@@ -11,10 +11,10 @@ import { useShadows } from '../shadows/useShadows'
 import { RegistrationSwitch } from './RegistrationSwitch'
 import { SEASON } from '../participation/season'
 import { seasonMonth } from '../standings/seasons'
-import { GAME_DEADLINE, GAME_START } from '../tonight/clock'
+import { hourLabel } from '../tonight/clock'
 import { OutlineLink } from '../tonight/parts'
 import { InfoLink, OrgaTitle } from './parts'
-import { gameLabel, hourLabel } from './season'
+import { gameLabel } from './season'
 import { standingsDiffs } from './verify'
 
 /** start_tournament exige au moins deux joueurs au tirage. */
@@ -130,7 +130,7 @@ function DraftSeason({ t }: { t: Tournament }) {
 }
 
 export default function SeasonPage() {
-  const { loading, tournament } = useChampionship()
+  const { loading, tournament, matchHours } = useChampionship()
   if (loading) return <PageLoader />
   if (!tournament || tournament.status === 'finished') return <NoSeason last={tournament} />
   if (tournament.status === 'draft') return <DraftSeason t={tournament} />
@@ -144,7 +144,7 @@ export default function SeasonPage() {
         <InfoLink label="Points" value="3, 1 et 0" />
         <InfoLink label="Sans adversaire" value={`${bye} point${bye > 1 ? 's' : ''}`} />
         <InfoLink label="Partie" value={gameLabel(tournament.chesscom_time_classes, tournament.chesscom_rated_only)} />
-        <InfoLink label="Heure" value={`${hourLabel(GAME_START)}, limite ${hourLabel(GAME_DEADLINE)}`} />
+        <InfoLink label="Heure" value={`${hourLabel(matchHours.start)}, limite ${hourLabel(matchHours.deadline)}`} to="/organiser/saison/heure" />
         <SetupRows />
         <InfoLink label="Prix du podium" value="À annoncer" />
       </div>

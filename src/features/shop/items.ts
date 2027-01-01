@@ -25,7 +25,7 @@ export const ITEMS: Record<ItemKey, Item> = {
   phrase: { key: 'phrase', title: 'Phrase de défi', price: 6, description: 'Ton adversaire la lit chaque fois que tu le défies, pendant tout le mois.' },
   frame: { key: 'frame', title: 'Cadre de photo', price: 8, description: 'Il entoure ta photo au classement, sur ton profil et sur ta fiche d’Ombre, pendant tout le mois.' },
   victory: { key: 'victory', title: 'Entrée de victoire', price: 12, description: 'Quand tu gagnes, ton adversaire voit cette animation avant son résultat.' },
-  joker: { key: 'joker', title: 'Joker de report', price: 15, description: 'Ton match passe au lendemain, 22 h. Un par mois, à utiliser avant 18 h.' },
+  joker: { key: 'joker', title: 'Joker de report', price: 15, description: 'Ton match passe au lendemain, à la même heure. Un par mois, à utiliser avant 18 h.' },
 }
 
 export const SMALL_ITEMS: ItemKey[] = ['phrase', 'frame', 'victory', 'joker']

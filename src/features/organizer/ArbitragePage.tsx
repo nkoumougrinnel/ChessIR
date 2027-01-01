@@ -6,7 +6,7 @@ import { admin, chesscom } from '../../lib/api'
 import { friendlyError } from '../../lib/supabase'
 import { useChampionship } from '../../state/championship'
 import { BigButton } from '../participation/ui'
-import { TIMEZONE } from '../tonight/clock'
+import { TIMEZONE, hourLabel, hoursOf } from '../tonight/clock'
 import { postponeMatch } from './api'
 import { dayLabel, decisionAction, decisions, stateLabel, type Decision } from './rules'
 import { useMatchStates } from './useMatchStates'
@@ -21,7 +21,7 @@ const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e
 export default function ArbitragePage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { loading, nameOf, challenges, gamesOfMatch, reload } = useChampionship()
+  const { loading, nameOf, challenges, gamesOfMatch, reload, roundById } = useChampionship()
   const row = useMatchStates().find((r) => r.match.id === id)
   const { toast, toastNode } = useToast()
   const [decision, setDecision] = useState<Decision | null>(null)
@@ -32,13 +32,14 @@ export default function ArbitragePage() {
   if (loading) return <PageLoader />
   if (!row) return <><PageHeader title="" back="/organiser/matchs" /><ErrorBox>Ce match n'existe pas.</ErrorBox></>
   const { match, playDate, state } = row
+  const deadline = hourLabel(hoursOf(roundById.get(match.round_id)).deadline)
   const W = nameOf(match.white_id)
   const B = nameOf(match.black_id)
   const games = gamesOfMatch(match.id)
   const game = games.find((g) => g.id === match.chesscom_game_id) ?? games[0]
   const tries = challenges.filter((c) => c.match_id === match.id).sort((a, b) => a.created_at.localeCompare(b.created_at))
   const challenger = tries[0] ? nameOf(tries[0].challenger_id) : null
-  const sub = state === 'late' ? `${dayLabel(playDate)}, limite de 22 h 45 passée` : `${dayLabel(playDate)}, ${stateLabel(state, match.result).text.toLowerCase()}`
+  const sub = state === 'late' ? `${dayLabel(playDate)}, limite de ${deadline} passée` : `${dayLabel(playDate)}, ${stateLabel(state, match.result).text.toLowerCase()}`
 
   async function search() {
     setBusy('search')

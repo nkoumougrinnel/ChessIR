@@ -9,11 +9,13 @@ import { TonightHeader } from '../tonight/parts'
 import { BigTicket } from './TicketCard'
 import { deadlineLabel, KIND_NAME, whenLabel, type TicketKind } from './rules'
 import { useDuelNight } from './useDuelNight'
+import { useHoursOn } from '../tonight/useHours'
 
 /** Le masque dessiné sur le ticket : la première place qu'il peut viser. */
 const CARD_MASK: Record<TicketKind, number> = { inter_low: 7, inter_high: 1, border: 4, awake: 7 }
 
 export default function TicketPage() {
+  const { startOn } = useHoursOn()
   const night = useDuelNight()
   const { profiles } = useChampionship()
   if (night.loading) return <PageLoader />
@@ -44,7 +46,7 @@ export default function TicketPage() {
               )
             }
             place={t.target_place ?? CARD_MASK[t.kind]}
-            left={[`Le duel, ${whenLabel(t.play_date, night.today)}`, '22 h']}
+            left={[`Le duel, ${whenLabel(t.play_date, night.today)}`, startOn(t.play_date)]}
             right={night.status === 'chosen' ? ['Pour la place', placeLabel(t.target_place!)] : ['À choisir avant', deadlineLabel(t.kind)]}
             foot={`Gagné avec ${t.wins} victoire${t.wins > 1 ? 's' : ''} sur ${t.played} matchs`}
           />
