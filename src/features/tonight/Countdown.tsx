@@ -1,4 +1,5 @@
 /** L'anneau du compte à rebours de l'heure du soir à sa limite (maquette CeSoir22h). */
+import { useNow } from '../../components/challenge'
 import { hourLabel, type Hours } from './clock'
 
 const SIZE = 240
@@ -7,7 +8,10 @@ const R = (SIZE - STROKE) / 2
 const C = 2 * Math.PI * R
 
 export function Countdown({ minutesLeft, hours, label }: { minutesLeft: number; hours: Hours; label: string }) {
-  const share = Math.min(1, Math.max(0, minutesLeft / (hours.deadline - hours.start)))
+  // L'anneau avance à la seconde : il se vide en douceur, sans saut chaque minute.
+  const seconds = new Date(useNow()).getSeconds()
+  const left = Math.max(0, minutesLeft * 60 - (minutesLeft > 0 ? seconds : 0))
+  const share = Math.min(1, left / ((hours.deadline - hours.start) * 60))
   return (
     <div className="relative mx-auto grid place-items-center" style={{ width: SIZE, height: SIZE }}>
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 -rotate-90" aria-hidden>

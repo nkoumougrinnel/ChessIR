@@ -134,7 +134,7 @@ export default function ResetPasswordPage() {
   const title = <h1 className="mt-8 font-display text-[clamp(40px,12vw,52px)] leading-[1.02] font-extrabold tracking-[-2px]">Choisis ton mot de passe</h1>
 
   return (
-    <div className="mx-auto min-h-dvh max-w-sm px-5 py-4 animate-rise">
+    <div className="mx-auto min-h-dvh max-w-sm px-5 py-4">
       {fromSettings ? (
         <button type="button" onClick={() => navigate(-1)} className="-ml-2 grid size-11 place-items-center rounded-full hover:bg-white/5" aria-label="Retour">
           <ChevronLeft size={26} />

@@ -90,7 +90,7 @@ export function ChallengeButton({ match, className, primary = false }: { match: 
       }}
       className={cx(
         'whitespace-nowrap px-3 text-[14px]',
-        incoming ? 'btn-gold animate-pulse-soft' : primary && state !== 'live' ? 'btn-gold' : 'btn-ghost',
+        incoming ? 'btn-gold' : primary && state !== 'live' ? 'btn-gold' : 'btn-ghost',
         className,
       )}
     >

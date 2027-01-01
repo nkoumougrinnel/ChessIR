@@ -5,7 +5,8 @@ import { Moon } from 'lucide-react'
 import { useChampionship } from '../../state/championship'
 import * as api from '../../lib/api'
 import { friendlyError } from '../../lib/supabase'
-import { ErrorBox, Spinner } from '../../components/ui'
+import { ErrorBox, Spinner, cx } from '../../components/ui'
+import { Rays, useMomentOnce } from '../../components/Moment'
 import { OUTCOME_POINTS, outcomeFor, type Outcome } from '../../lib/format'
 import { kFor, ratingStakes, signed } from '../../lib/rating'
 import { isDuel, maskMoment } from '../tickets/duel'
@@ -42,6 +43,7 @@ export function ToConfirm({ tm, game }: { tm: TonightMatch; game?: ChesscomGame 
   const theirs = participantById.get(tm.opponentId)?.rating
   const stake = mine != null && theirs != null ? ratingStakes(mine, theirs, kFor(weekById.get(tm.round.week_id)?.number))[outcome] : null
   const place = rows.find((r) => r.profile_id === profileOf(tm.opponentId)?.id)?.place
+  const moment = useMomentOnce(`result:${tm.match.id}`)
 
   async function answer(accept: boolean) {
     setBusy(true)
@@ -59,7 +61,9 @@ export function ToConfirm({ tm, game }: { tm: TonightMatch; game?: ChesscomGame 
   const after = stake !== null && mine != null ? mine + stake : null
   return (
     <>
-      <Band tone={outcome === 'win' ? 'gold' : 'night'}>
+      <Band tone={outcome === 'win' ? 'gold' : 'night'} {...momentBand(outcome, moment)}>
+        {moment.play && outcome === 'win' && <Rays className="fill-gold-300" />}
+        <div className="relative">
         <Kicker>Partie terminée</Kicker>
         <h1 className="mt-1 font-display text-[clamp(60px,20vw,80px)] leading-[.95] font-extrabold tracking-[-3px]">{WORD[outcome]}</h1>
         <p className="mt-2 text-[18px] font-semibold">
@@ -71,11 +75,12 @@ export function ToConfirm({ tm, game }: { tm: TonightMatch; game?: ChesscomGame 
         ) : isDuel(tm.match) ? (
           <p className="mt-4 text-[17px]">Un duel pour un masque : ni points ni note.</p>
         ) : (
-          <div className="mt-5 flex gap-8">
+          <div className={cx('mt-5 flex gap-8', moment.play && outcome === 'win' && 'animate-pop')}>
             <Stat value={pts(outcome)} label={Math.abs(OUTCOME_POINTS[outcome]) > 1 ? 'points' : 'point'} />
             {after !== null && <Stat value={String(after)} label={`ta note, ${signed(stake!)}`} />}
           </div>
         )}
+        </div>
       </Band>
       <p className="mt-6 text-[16px] leading-snug">
         {game
@@ -91,6 +96,12 @@ export function ToConfirm({ tm, game }: { tm: TonightMatch; game?: ChesscomGame 
       <LiveNow />
     </>
   )
+}
+
+/** Le bandeau d'un résultat : victoire marquée (rayons), défaite et nulle en simple fondu ; un toucher termine. */
+function momentBand(outcome: Outcome, moment: { play: boolean; skip: () => void }) {
+  if (!moment.play) return {}
+  return { className: outcome === 'win' ? 'relative overflow-hidden' : 'animate-calm', onClick: moment.skip }
 }
 
 function Stat({ value, label }: { value: string; label: string }) {
@@ -112,6 +123,7 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
   const outcome = result ? outcomeFor(result, tm.color) : null
   const duel = isDuel(tm.match)
   // Duel validé : nouveau masque pour le défiant, masque perdu ou gardé pour l'Ombre défiée.
+  const once = useMomentOnce(`result:${tm.match.id}`)
   const moment = waiting ? null : maskMoment(tm.match, tm.color)
   if (moment === 'won') return <NewMaskScreen opponentId={tm.opponentId} />
   if (moment === 'lost') return <MaskLostScreen opponentId={tm.opponentId} />
@@ -121,8 +133,9 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
     const [white, black] = tm.color === 'white' ? [me!.id, tm.opponentId] : [tm.opponentId, me!.id]
     return (
       <>
-        <Band>
-          <div className="flex items-start justify-between gap-4">
+        <Band {...momentBand('win', once)}>
+          {once.play && <Rays className="fill-gold-400 opacity-25" x={82} y={30} />}
+          <div className="relative flex items-start justify-between gap-4">
             <h1 className="font-display text-[clamp(52px,16vw,62px)] leading-[.92] font-extrabold tracking-[-2.5px]">
               Bien
               <br />
@@ -130,6 +143,7 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
             </h1>
             <Moon size={64} className="mt-2 shrink-0 fill-gold-400 text-gold-400" aria-hidden />
           </div>
+          <div className="relative">
           <Sub>Tu as battu {nameOf(tm.opponentId)}</Sub>
           {duel ? (
             <p className="mt-3 text-[17px] font-semibold">
@@ -137,9 +151,10 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
             </p>
           ) : (
             <p className="mt-3 text-[17px]">
-              <span className="font-display text-[30px] font-extrabold text-gold-400">+3</span> points{waiting ? ', dès qu’il confirme' : ''}
+              <span className={cx('inline-block font-display text-[30px] font-extrabold text-gold-400', once.play && 'animate-pop')}>+3</span> points{waiting ? ', dès qu’il confirme' : ''}
             </p>
           )}
+          </div>
         </Band>
         <div className="flex min-h-[56px] items-center justify-between gap-3 border-b border-line text-[16px]">
           <span className="min-w-0 truncate font-semibold">
@@ -158,7 +173,7 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
   }
   return (
     <>
-      <Band>
+      <Band {...momentBand(outcome ?? 'draw', once)}>
         <Kicker>C'est enregistré</Kicker>
         <h1 className="mt-1 font-display text-[clamp(56px,19vw,76px)] leading-[.95] font-extrabold tracking-[-3px]">
           {next ? `À ${nextWeekday(next.round.play_date)}` : 'À bientôt'}
