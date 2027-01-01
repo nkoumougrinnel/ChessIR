@@ -188,7 +188,7 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
       <NextMatchRows withRank />
       {all.length > 0 && (
         <Link to="/ce-soir/matchs" className="btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]">
-          Voir les {all.length} matchs du soir
+          {all.length === 1 ? 'Voir le match du soir' : `Voir les ${all.length} matchs du soir`}
         </Link>
       )}
       <LinkPair>
