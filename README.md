@@ -8,7 +8,7 @@
   <strong>Jouer. Progresser. Grimper.</strong><br />
   Le championnat d'échecs de la classe — application web mobile, installable sur le téléphone.<br />
   <a href="https://chessir.vercel.app"><strong>chessir.vercel.app</strong></a>
-  · <a href="docs/guide/guide-chess-ir.pdf">Guide du participant (PDF)</a>
+  · <a href="docs/guide/guide-organisateur.pdf">Guide de l’organisateur (PDF)</a>
 </p>
 
 ---
@@ -63,8 +63,8 @@ application native (PWA) et se met à jour toute seule à chaque déploiement.
 
 ## Règles du championnat
 
-Résumé (le détail, rédigé pour les participants, est dans le
-[guide du participant](docs/guide/guide-chess-ir.pdf)) :
+Résumé (le déroulé de la saison, côté organisation, est dans le
+[guide de l’organisateur](docs/guide/guide-organisateur.pdf)) :
 
 - **Un championnat = plusieurs semaines**, classement **cumulatif**, aucune élimination.
 - **Chaque semaine** : tirage publié par l'admin la veille du premier tour, 3 rondes connues à l'avance :
@@ -238,9 +238,9 @@ Production actuelle : front sur **Vercel** (`chessir.vercel.app`), backend sur u
 
 | Document | Contenu |
 |---|---|
-| [`docs/guide/guide-chess-ir.pdf`](docs/guide/guide-chess-ir.pdf) | Guide du participant : règles et utilisation de l'app (source LaTeX à côté) |
+| [`docs/guide/guide-organisateur.pdf`](docs/guide/guide-organisateur.pdf) | Guide de l'organisateur, saison de janvier : l'onglet Organiser pas à pas (source LaTeX à côté) |
 | [`docs/cahier-des-charges.md`](docs/cahier-des-charges.md) | Cahier des charges v1.1 (avec l'intégration Chess.com) |
 | [`docs/analyse-integration-chesscom.md`](docs/analyse-integration-chesscom.md) | Analyse de cohérence de l'intégration Chess.com |
 | [`docs/maquette.png`](docs/maquette.png), [`docs/icone.png`](docs/icone.png) | Références visuelles |
 
-Recompiler le guide : `cd docs/guide && latexmk -pdf guide-chess-ir.tex`.
+Recompiler le guide : `cd docs/guide && latexmk -pdf guide-organisateur.tex`.
