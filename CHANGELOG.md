@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- Animations : passages entre écrans, Ce soir (soleil, compte à rebours, défis), victoire, défaite et nulle.
 - Déclarer : on peut coller le lien de la partie sur Chess.com ; l'organisateur l'ouvre depuis l'arbitrage.
 - Me prévenir : chacun choisit ses notifications (défis, rappel une heure avant le match, direct des Ombres).
 - L'organisateur règle l'heure des matchs et la limite, dès le prochain tirage ; chaque écran affiche l'heure de son soir.
