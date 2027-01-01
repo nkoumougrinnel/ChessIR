@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/icone.png" alt="Icône Chess IR" width="140" height="140" />
+  <img src="public/icons/icon-512-2027.png" alt="Icône Chess IR" width="140" height="140" />
 </p>
 
 <h1 align="center">Chess IR</h1>
 
 <p align="center">
-  <strong>Jouer. Progresser. Grimper.</strong><br />
+  <strong>La Nuit des Ombres</strong> — saison de janvier 2027<br />
   Le championnat d'échecs de la classe — application web mobile, installable sur le téléphone.<br />
   <a href="https://chessir.vercel.app"><strong>chessir.vercel.app</strong></a>
   · <a href="docs/guide/guide-organisateur.pdf">Guide de l’organisateur (PDF)</a>
@@ -13,149 +13,146 @@
 
 ---
 
-Les parties se jouent sur **Chess.com** ; **Chess IR** organise tout le reste : inscriptions, tirage
-hebdomadaire (système suisse adapté), déclaration et validation des résultats, classement cumulatif,
-statistiques, récompenses et partage dans le groupe WhatsApp de la classe.
+Les parties se jouent sur **Chess.com** ; **Chess IR** organise tout le reste : inscriptions et cotisations,
+tirage de la semaine, défis à 22 h, détection et validation des résultats, classement, les 12 Ombres et leurs
+masques, tickets et duels, semaine des équipes, combats du Roi, podium et prix.
 
 L'application est pensée **d'abord pour le téléphone** : elle s'installe sur l'écran d'accueil comme une
-application native (PWA) et se met à jour toute seule à chaque déploiement.
+application native (PWA), envoie des notifications push et se met à jour toute seule à chaque déploiement.
 
 ## Sommaire
 
+- [La saison de janvier](#la-saison-de-janvier)
 - [Fonctionnalités](#fonctionnalités)
-- [Règles du championnat](#règles-du-championnat)
 - [Stack et architecture](#stack-et-architecture)
 - [Sécurité et cohérence](#sécurité-et-cohérence)
 - [Intégration Chess.com](#intégration-chesscom)
-- [Application installable et mises à jour](#application-installable-et-mises-à-jour)
+- [Application installable, notifications et mises à jour](#application-installable-notifications-et-mises-à-jour)
 - [Développement local](#développement-local)
 - [Tests](#tests)
 - [Déploiement](#déploiement)
-- [Administration du championnat](#administration-du-championnat)
 - [Documentation](#documentation)
+
+## La saison de janvier
+
+Du **dimanche 3 au dimanche 31 janvier 2027**. Le déroulé complet, côté organisation, est dans le
+[guide de l’organisateur](docs/guide/guide-organisateur.pdf).
+
+| Quand | Quoi |
+|---|---|
+| Dimanche, mardi, jeudi à 22 h | Matchs du classement général (limite 22 h 45, aucun forfait automatique) |
+| Mercredi et samedi, jusqu'au 16 | Duels pour un masque, avec les tickets envoyés la veille au soir |
+| 17 au 23 | Semaine des équipes : 6 équipes menées par les Ombres, 5 soirs, deux parties de blitz par échiquier |
+| 23 au 24 | Vote de l'élu de chaque équipe, puis duels des élus contre les Ombres basses |
+| 26 et 28 | Les deux derniers matchs du classement général |
+| 27 | Duels des Ombres basses contre les hautes |
+| 29 au 31 | Le Roi contre les 12 Ombres, quatre combats par soir, puis le podium |
+
+- **Barème** : victoire 3, nulle 1, défaite 0, sans adversaire 3. Égalités : points ▸ victoires ▸ Buchholz ▸
+  note. Un match non déclaré à la clôture est « non joué ».
+- **Les Ombres** : le Roi (place 0) et 12 Ombres (1 à 6 hautes, 7 à 12 basses). Le masque suit **la place**,
+  pas le joueur. Les autres joueurs sont les **Éveillés**.
+- **Tickets** : 2 victoires sur les 3 derniers matchs. L'app propose, l'organisateur vérifie et envoie.
+  Un duel ne compte ni au classement ni pour la note : il ne change que les masques.
+- **Jetons** : gagnés en jouant, dépensés en boutique (phrase de défi, cadre, décor d'affiche, entrée de
+  victoire, joker de report) ou misés sur les duels. Jamais convertis en argent.
+- **Distinctions** : Le Mur, La Série, Le Tombeur, L'Ascension, Le Régulier, Le Podium.
+
+Les saisons de novembre et décembre 2026 restent consultables (Classement ▸ Saisons précédentes).
 
 ## Fonctionnalités
 
-**Pour les joueurs**
-- **Accueil** : semaine en cours, rang et points, évolution, carte « Mon prochain match » avec
-  *Défier sur Chess.com* et *Déclarer* en un geste.
-- **Matchs** : les 3 confrontations de la semaine (adversaire, jour, couleur, statut) et l'historique ;
-  pastille sur l'onglet quand une action est attendue.
-- **Déclaration et validation** : détection automatique de la partie sur Chess.com ou déclaration manuelle,
-  confirmation par l'adversaire, contestation arbitrée par l'admin, journal complet.
-- **Classement** général et hebdomadaire, avec les places gagnées ou perdues depuis la semaine précédente.
-- **Profil** : statistiques du championnat, progression, distinctions, derniers matchs et un bloc séparé
-  « Sur Chess.com — hors championnat » (Elo, bilan, avatar).
-- **Récompenses** : distinctions hebdomadaires et badges qui valorisent aussi la participation.
-- **Notifications** internes en temps réel.
-- **Partage WhatsApp « à la Duolingo »** : image + message prêts à envoyer pour une annonce de match,
-  un résultat, un classement, un tirage ou une récompense.
+**Pour les joueurs** — quatre onglets : Ce soir, Ombres, Classement, Moi.
+- **Ce soir** : une seule page dont le contenu suit le moment (mon match, l'heure, défi envoyé ou reçu, en
+  direct, résultat à confirmer, repos, semaine des équipes, vote, duels de titres, Roi, podium). La fonction
+  qui décide de l'écran est pure et testée (`src/features/tonight/state.ts`).
+- **Inscription à la saison** en quelques gestes, avec le numéro WhatsApp ; cotisation par Mobile Money
+  validée par l'organisateur.
+- **Défier sur Chess.com** depuis l'app, **détection automatique** de la partie, déclaration manuelle
+  toujours possible, confirmation par l'adversaire, contestation arbitrée.
+- **Ombres** : les 13 masques, la fiche de chaque Ombre, mon ticket et le choix de mon Ombre.
+- **Classement** général, de la semaine et des équipes, avec les places gagnées ou perdues.
+- **Moi** : ma place, mes distinctions, mes matchs, mes jetons et la boutique, mes réglages de notifications.
+- **Partage** : affiches de match, de résultat, de classement, d'équipe et de podium, avec l'outil de partage
+  du téléphone.
+- **Grands moments** animés : victoire, nouveau masque, masque gardé ou perdu, élu, podium.
 
-**Pour l'administrateur** (espace distinct, protégé côté serveur)
-- Tableau de bord orienté « prochaine étape » : préparation, tirage, suivi et clôture de la semaine.
-- Joueurs : inscription (y compris groupée), suspension, modification, état du pseudo Chess.com.
-- Tirage : prévisualisation de l'appariement suisse, relance, publication verrouillée, partage.
-- Matchs : filtres, arbitrage avec motif obligatoire, liaison des parties Chess.com.
-- Classements avec **vérification indépendante des calculs**.
-- Récompenses : consultation, attribution exceptionnelle.
-- Réglages : lien du groupe WhatsApp, règles du championnat, suppression d'un championnat créé par erreur
-  (avant tout tirage) ou clôture finale.
-
-## Règles du championnat
-
-Résumé (le déroulé de la saison, côté organisation, est dans le
-[guide de l’organisateur](docs/guide/guide-organisateur.pdf)) :
-
-- **Un championnat = plusieurs semaines**, classement **cumulatif**, aucune élimination.
-- **Chaque semaine** : tirage publié par l'admin la veille du premier tour, 3 rondes connues à l'avance :
-  **dimanche, mardi et jeudi** depuis janvier 2027 (lundi, mercredi, vendredi en novembre et décembre 2026) ;
-  clôture le samedi.
-- **Barème** : victoire 3, nul 1, défaite 0. Un match non déclaré à la clôture est « non joué » (0 point
-  chacun, aucune victoire automatique).
-- **Appariement** (`src/lib/pairing.ts`) : semaine 1 aléatoire, puis rapprochement par points ; jamais deux
-  fois le même adversaire dans la semaine ; répétitions évitées (et signalées si inévitables) ; couleurs
-  équilibrées ; nombre impair → un exempt par ronde, sans faux match.
-- **Exempt** : 0, 1 ou 3 points, choisi par l'admin et figé au lancement.
-- **Égalités** : points ▸ victoires ▸ Buchholz ; égalité parfaite = même rang.
-- **Distinctions hebdomadaires** (à la clôture) : Champion de la semaine, Chevalier surprise, Meilleure
-  progression, Série gagnante. **Badges** (immédiats) : Premier pas, Première victoire, Semaine complète,
-  Cinq victoires, Trois d'affilée, Tombeur du leader, Première remontée.
+**Pour l'organisateur** — l'onglet Organiser, protégé côté serveur.
+- **La soirée** en chiffres, et des blocs qui apparaissent au moment où ils servent : matchs à régler,
+  tickets à envoyer, équipes à former, vote, combats du Roi, podium et prix.
+- **Tirage** de la semaine (un onglet par soir, échange de joueurs), **clôture**, **arbitrage** avec raison
+  visible des joueurs, historique des **décisions**.
+- **Joueurs** (comptes libres, mot de passe provisoire, suspension), **cotisations**, **Ombres**,
+  **fonctions** à allumer ou éteindre (jetons, boutique, mises, joker), **heure** des matchs.
+- **Super admin** (un seul compte) : nommer ou retirer un admin, supprimer un compte en double qui n'a
+  jamais joué.
+- **Vérifier les calculs** : le classement est refait indépendamment et chaque écart est signalé.
 
 ## Stack et architecture
 
 | Couche | Outils |
 |---|---|
 | Front | React 18, TypeScript, Vite, Tailwind CSS 4, Lucide, React Router — PWA (service worker, manifeste) |
-| Back | Supabase : PostgreSQL, Auth, Realtime, Row Level Security, fonctions SQL `security definer`, 1 Edge Function |
+| Back | Supabase : PostgreSQL, Auth, Realtime, Row Level Security, fonctions SQL `security definer`, pg_cron, 3 Edge Functions |
 | Tests | Vitest (unitaires + intégration sur Supabase local) |
 | Hébergement | Vercel (front statique) + Supabase |
 
-Pas de serveur Node/Django séparé : la logique sensible vit dans PostgreSQL, et l'unique Edge Function
-sert d'intermédiaire avec l'API Chess.com.
+Pas de serveur séparé : les règles sensibles vivent dans PostgreSQL, l'écran ne fait qu'aider.
 
 ```
 src/
-  lib/pairing.ts          Algorithme d'appariement (pur, testé)
-  lib/scoring.ts          Barème et classement (miroir TS de la vue SQL, vérification admin)
-  lib/api.ts              Accès Supabase (lectures + appels RPC)
-  lib/pwa.ts              Installation, service worker, mises à jour automatiques
-  lib/shareImage.ts       Images de partage dessinées en <canvas> (1080×1350)
-  lib/splash.ts           Écran de lancement
-  state/                  Authentification et données du championnat (temps réel)
-  hooks/                  Progression, contenus partageables
-  components/             Interface (cartes, partage, Chess.com, installation…)
-  pages/                  Accueil, Matchs, Match, Classement, Profil, Récompenses, Notifications…
-  admin/                  Espace administrateur (chargé à la demande)
-public/
-  sw.js                   Service worker
-  manifest.webmanifest    Manifeste PWA + icônes
+  features/<fonctionnalité>/  Une fonctionnalité par dossier : écrans, règles pures (rules.ts), appels à la base
+    tonight/                  Ce soir (état du soir, défis, résultats)
+    shadows/ tickets/         Les Ombres, les masques, les tickets et les duels
+    teams/ election/ titles/  Semaine des équipes, vote de l'élu, duels de titres
+    king/ podium/ finale/     Le Roi, le podium et les prix, la dernière semaine
+    standings/ me/ shop/ …    Classement, Moi, boutique, jetons, mises, partage, notifications…
+    organizer/                L'onglet Organiser
+  lib/                        Appariement (pairing.ts), barème (scoring.ts), accès Supabase, PWA, push
+  components/ state/          Interface commune, authentification et données du championnat (temps réel)
+public/                       Service worker, manifeste, icônes
 supabase/
-  migrations/             Schéma, fonctions, RLS, Chess.com, réglages (7 migrations)
-  functions/_shared/      Règles de correspondance Chess.com (pures, testées)
-  functions/chesscom-sync Edge Function : seul composant qui appelle l'API Chess.com
-scripts/seed-demo.ts      Données de démonstration (local uniquement)
-tests/                    Unitaires (tests/*.test.ts) et intégration (tests/db)
-docs/                     Cahier des charges, analyse Chess.com, guide du participant (LaTeX + PDF)
+  migrations/                 Schéma, fonctions, RLS (une migration par fonctionnalité)
+  functions/chesscom-sync     Seul composant qui appelle l'API Chess.com
+  functions/push-send         Envoi des notifications push (Web Push)
+  functions/admin-users       Mot de passe provisoire (réservé à l'organisateur)
+scripts/                      Données de démonstration (local uniquement), clés VAPID
+tests/                        Unitaires (tests/*.test.ts) et intégration (tests/db)
+docs/                         Guide de l'organisateur (LaTeX + PDF), cahier des charges, analyse Chess.com
 ```
 
 ## Sécurité et cohérence
 
-- **Aucune écriture directe** des participants dans les tables de jeu : la RLS n'autorise que la lecture.
-  Les actions passent par des fonctions SQL qui vérifient l'identité (`auth.uid()`) et le rôle. Un
-  participant ne modifie que quelques colonnes de son propre profil : ni son rôle, ni ses points, ni son
-  pseudo Chess.com (vérifié et tracé via l'Edge Function).
-- **Les points ne sont jamais stockés** : le classement (`standings`) est une vue calculée à partir des seuls
-  matchs `validated` et des exemptions. Une correction recalcule tout, sans double attribution.
-- **Concurrence** : verrou de ligne (`SELECT … FOR UPDATE`) à chaque déclaration ou réponse, verrou du
-  championnat pendant un tirage, une seule semaine ouverte (index unique).
-- **Tirage verrouillé** par trigger après publication ; **règles figées** au lancement.
-- **Traçabilité** : `match_results` journalise déclarations, confirmations, contestations, liaisons de
-  parties et décisions admin (motif obligatoire).
-- Les boutons admin ne sont jamais la seule barrière : chaque fonction sensible revérifie le rôle.
+- **Aucune écriture directe** des joueurs dans les tables de jeu : la RLS n'autorise que la lecture, et
+  chaque action passe par une fonction SQL qui vérifie l'identité (`auth.uid()`) et le rôle. Un joueur ne
+  modifie que quelques colonnes de son propre profil.
+- **Les points ne sont jamais stockés** : le classement (`standings`) est une vue calculée à partir des matchs
+  validés. Les duels et les combats du Roi en sont écartés. Une correction recalcule tout.
+- **Les jetons** sont un carnet : chaque mouvement est une ligne, le solde se calcule.
+- **Numéros de téléphone** dans une table à part : chacun lit le sien, l'adversaire seulement pendant le
+  match, l'organisateur tout. Les numéros de réception des cotisations sont des réglages, jamais dans le code.
+- **Concurrence** : verrous de ligne à chaque déclaration, réponse, choix de ticket ou envoi.
+- **Traçabilité** : déclarations, confirmations, contestations et décisions de l'organisateur sont journalisées,
+  avec leur raison.
+- Les boutons de l'organisateur ne sont jamais la seule barrière : chaque fonction revérifie le rôle.
 
 ## Intégration Chess.com
 
-- **Lecture seule** via l'API publique (PubAPI). Chess.com reste la seule plateforme de jeu.
-- **Pseudo vérifié** à la saisie (refusé s'il n'existe pas), **figé pendant un championnat en cours**.
-- **Profil synchronisé** (au plus 1×/24 h) ; **l'Elo vient de Chess.com** dans la cadence principale du
-  championnat (*rapid* par défaut), y compris l'Elo initial.
-- **Détection** des parties : une partie est *certaine* seulement si elle est unique dans la semaine, dans
-  une cadence acceptée et avec les couleurs du tirage ; sinon *incertaine* (les joueurs choisissent ou l'admin
-  tranche).
-- **Validation humaine obligatoire** : accepter une proposition = déclarer ; l'adversaire confirme.
-  Jamais de validation automatique, même à la clôture.
-- **Aucun effet sur le classement** : les vues de classement ne lisent aucune table Chess.com (testé).
-- Chess.com indisponible ou en retard → la déclaration manuelle reste toujours possible.
+- **Lecture seule** via l'API publique. Chess.com reste la seule plateforme de jeu.
+- **Pseudo vérifié** à l'inscription, **figé pendant une saison en cours**.
+- **Détection** des parties : une partie est retenue si elle correspond aux joueurs, aux couleurs, à la
+  cadence et au soir du match ; sinon les joueurs déclarent, ou l'organisateur tranche.
+- **Validation humaine obligatoire** : l'adversaire confirme toujours. Jamais de validation automatique.
+- Chess.com indisponible → la déclaration manuelle reste possible.
 
-## Application installable et mises à jour
+## Application installable, notifications et mises à jour
 
-- **Installation** : bouton « Installer l'application » (Chrome, Android) ou marche à suivre iPhone
-  (Safari → Partager → Sur l'écran d'accueil). La proposition disparaît une fois l'app installée.
-- **Écran de lancement** fidèle à la maquette (fond nuit, damier, logo, barre de chargement), défini dans
-  `index.html` pour s'afficher instantanément.
-- **Mises à jour automatiques** : chaque build publie `/version.json` (commit Vercel). L'app installée vérifie
-  la version au retour au premier plan (rechargement immédiat) et toutes les 10 minutes (bandeau
-  « Nouvelle version disponible »).
+- **Installation** : bouton « Installer l'application » (Android) ou marche à suivre iPhone
+  (Safari ▸ Partager ▸ Sur l'écran d'accueil).
+- **Notifications push** (Web Push, clés VAPID) : défi reçu, résultat à confirmer, ticket, rappel une heure
+  avant le match (pg_cron). Chaque joueur choisit ce qu'il reçoit.
+- **Mises à jour automatiques** : chaque build publie `/version.json` ; l'app installée vérifie la version au
+  retour au premier plan et toutes les 10 minutes.
 - Le service worker met en cache les fichiers du site, **jamais** les données Supabase ni Chess.com.
 
 ## Développement local
@@ -168,45 +165,49 @@ npx supabase start            # Postgres/Auth/Realtime/Edge Functions + migratio
 npx supabase status -o env    # affiche API_URL et ANON_KEY
 cp .env.example .env          # renseigner VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY
 npm run seed:demo             # (optionnel) données de démonstration
-npm run dev                   # http://localhost:5173 (ou --port 5180 si occupé)
+npm run dev                   # http://localhost:5173
 ```
 
-Comptes de démonstration (après `seed:demo`) : `admin@demo.chessir` et `joueur01@demo.chessir` …
-`joueur12@demo.chessir`, mot de passe `chessir-demo`. Les données Chess.com de la démo sont **fictives**.
+Comptes de démonstration (après `seed:demo`) : `admin@demo.chessir` (organisateur et super admin) et
+`joueur01@demo.chessir` … `joueur12@demo.chessir`, mot de passe `chessir-demo`. Les données Chess.com de la
+démo sont **fictives**.
 
-Pour repartir de zéro : `npx supabase db reset`. Pour appliquer de nouvelles migrations sans perdre les
-données locales : `npx supabase migration up`.
+Pour repartir de zéro : `npx supabase db reset`.
 
 ## Tests
 
 ```bash
-npm test          # 48 tests unitaires : appariement, barème, classement, correspondance Chess.com
-npm run test:db   # 27 tests d'intégration : RLS, tirage, déclaration/validation, contestation, arbitrage,
-                  # concurrence, clôture, classement, Chess.com, suppression, réglages
+npm run typecheck # TypeScript
+npm test          # 201 tests unitaires : Ce soir, appariement, barème, tickets, équipes, Roi, podium, partage…
+npm run test:db   # 191 tests d'intégration : RLS, inscription, cotisations, tirage, résultats, tickets et duels,
+                  # jetons et mises, équipes, vote, Roi, podium, super admin…
+npm run build
 ```
 
 ⚠️ `test:db` supprime les championnats de la base **locale** : relancez `npm run seed:demo` ensuite.
 
 ## Déploiement
 
-Production actuelle : front sur **Vercel** (`chessir.vercel.app`), backend sur un projet **Supabase**.
+Production : front sur **Vercel** (`chessir.vercel.app`), backend sur un projet **Supabase**.
 
 ### 1. Supabase
 
-1. Appliquer les migrations : `npx supabase link --project-ref <ref>` puis `npx supabase db push`.
-2. Déployer l'Edge Function :
+1. **Migrations : une par une**, jamais `supabase db push` sur la production. L'historique de production ne
+   correspond pas aux numéros des fichiers du dépôt, et `db push` pourrait tout rejouer. Appliquer chaque
+   nouveau fichier de `supabase/migrations/` dans une transaction, après avoir comparé les fonctions qu'il
+   remplace avec celles en place.
+2. Déployer les Edge Functions :
    ```bash
    npx supabase functions deploy chesscom-sync
-   npx supabase secrets set CHESSCOM_CONTACT="contact général du club"   # facultatif, inclus dans le User-Agent
+   npx supabase functions deploy push-send
+   npx supabase functions deploy admin-users
    ```
-   `verify_jwt` est désactivé dans `supabase/config.toml` : la fonction authentifie elle-même l'appelant
-   (`auth.getUser`), ce qui reste compatible avec les nouvelles clés de signature.
-3. **Authentication → URL Configuration** : *Site URL* = `https://chessir.vercel.app`.
-4. **Authentication → Sign In / Providers → Email** : désactiver « Confirm email » si aucun service d'envoi
-   d'e-mails (SMTP) n'est configuré — l'envoi par défaut de Supabase est très limité.
-5. Créer son compte dans l'application, puis se nommer administrateur (éditeur SQL) :
+3. Secrets Supabase : `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` (générées par `npm run push:keys`). La clé
+   privée ne va **jamais** dans Vercel ni dans Git.
+4. **Authentication ▸ URL Configuration** : *Site URL* = `https://chessir.vercel.app`.
+5. Créer son compte dans l'application, puis se nommer administrateur et super admin (éditeur SQL) :
    ```sql
-   update public.profiles set role = 'admin'
+   update public.profiles set role = 'admin', is_super_admin = true
    where id = (select id from auth.users where email = 'votre@email');
    ```
 
@@ -215,32 +216,24 @@ Production actuelle : front sur **Vercel** (`chessir.vercel.app`), backend sur u
 ### 2. Vercel
 
 1. Importer le dépôt (framework Vite, build `npm run build`, sortie `dist`).
-2. Variables : `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` (clé *publishable/anon*, **jamais** la clé
-   `service_role`).
+2. Variables : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (clé *publishable/anon*, **jamais** la clé
+   `service_role`) et `VITE_VAPID_PUBLIC_KEY`.
 3. `vercel.json` gère le routage côté client et l'absence de cache pour `sw.js`, `version.json` et le manifeste.
-4. Chaque `git push` sur `main` redéploie ; les applications installées se mettent à jour d'elles-mêmes.
+4. Chaque fusion sur `main` redéploie ; les applications installées se mettent à jour d'elles-mêmes.
 
-## Administration du championnat
+### 3. Lancer une saison
 
-1. **Tableau de bord** : créer le championnat (nom, points d'exempt, cadence Chess.com, fuseau horaire) et
-   renseigner le **lien du groupe WhatsApp**.
-2. **Joueurs** : chacun crée son compte (avec son pseudo Chess.com) ; l'admin l'inscrit, éventuellement en
-   groupe avec « Tout inscrire ».
-3. **Démarrer**, puis **Semaines & tirage** : prévisualiser, publier, **partager le tirage** dans le groupe.
-4. Pendant la semaine : suivre la progression, arbitrer les contestations, « Synchroniser la semaine »
-   avec Chess.com si besoin.
-5. Le samedi : **clôturer la semaine** (classement figé, distinctions), partager le classement, puis
-   publier le tirage suivant.
-6. **Classements → Vérifier** recalcule indépendamment le classement pour contrôler les calculs.
-7. Fin de saison : **Terminer le championnat** (zone sensible du tableau de bord).
+Dans l'onglet Organiser : remplir les réglages (numéro WhatsApp de l'organisateur, numéros MTN et Orange,
+lien du groupe), publier les Ombres et le Roi, ouvrir les inscriptions, lancer la saison, puis publier le
+premier tirage. Le détail est dans le [guide de l’organisateur](docs/guide/guide-organisateur.pdf).
 
 ## Documentation
 
 | Document | Contenu |
 |---|---|
 | [`docs/guide/guide-organisateur.pdf`](docs/guide/guide-organisateur.pdf) | Guide de l'organisateur, saison de janvier : l'onglet Organiser pas à pas (source LaTeX à côté) |
-| [`docs/cahier-des-charges.md`](docs/cahier-des-charges.md) | Cahier des charges v1.1 (avec l'intégration Chess.com) |
+| [`CHANGELOG.md`](CHANGELOG.md) | Une ligne par fonctionnalité livrée |
+| [`docs/cahier-des-charges.md`](docs/cahier-des-charges.md) | Cahier des charges v1.1 (novembre 2026) |
 | [`docs/analyse-integration-chesscom.md`](docs/analyse-integration-chesscom.md) | Analyse de cohérence de l'intégration Chess.com |
-| [`docs/maquette.png`](docs/maquette.png), [`docs/icone.png`](docs/icone.png) | Références visuelles |
 
 Recompiler le guide : `cd docs/guide && latexmk -pdf guide-organisateur.tex`.
