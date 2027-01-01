@@ -15,6 +15,7 @@ import { JANUARY } from '../distinctions/rules'
 import { monthRatingDelta } from '../share/rules'
 import { podiumGap, prizesLine, prizeStep } from './rules'
 import type { Podium } from './usePodium'
+import { useMomentOnce } from '../../components/Moment'
 
 const RAYS = 'repeating-conic-gradient(from 0deg at 50% 36%, var(--color-night-800) 0deg 9deg, var(--color-night-600) 9deg 18deg)'
 const gold = 'btn-gold mt-6 h-[58px] w-full rounded-[14px] font-display text-[20px]'
@@ -23,14 +24,17 @@ const points = (n: number) => `${n} point${n > 1 ? 's' : ''}`
 const STEP = { 1: 'h-[150px]', 2: 'h-[110px]', 3: 'h-[88px]' } as const
 const STEP_ORDER = [2, 1, 3] as const
 const MASK = { 1: 76, 2: 60, 3: 60 } as const
+/** Les marches montent l'une après l'autre : la 3e, puis la 2e, puis la 1re. */
+const STEP_DELAY_MS = { 3: 0, 2: 350, 1: 700 } as const
 
 /** Les 3 premiers sur leurs marches, puis les 5 distinctions et leur gagnant. */
 export function PodiumView({ p, action }: { p: Podium; action?: React.ReactNode }) {
   const { tournament } = useChampionship()
+  const { play, skip } = useMomentOnce(`podium:${tournament?.id ?? ''}`)
   if (!tournament) return null
   return (
     <>
-      <div className="-mx-4 bg-night-800 px-4 pt-1">
+      <div onClick={play ? skip : undefined} className="-mx-4 bg-night-800 px-4 pt-1">
         <h1 className="font-display text-[clamp(36px,11vw,44px)] leading-none font-extrabold tracking-[-1.5px]">
           {seasonTitle(tournament)}
         </h1>
@@ -39,7 +43,11 @@ export function PodiumView({ p, action }: { p: Podium; action?: React.ReactNode 
             const row = p.top[pos - 1]
             if (!row) return <span key={pos} />
             return (
-              <div key={pos} className="flex flex-col items-center text-center">
+              <div
+                key={pos}
+                className={cx('flex flex-col items-center text-center', play && 'animate-step-up')}
+                style={play ? { animationDelay: `${STEP_DELAY_MS[pos]}ms` } : undefined}
+              >
                 <ShadowMask place={pos} size={MASK[pos]} />
                 <span className="mt-2 mb-2 w-full truncate text-[16px] font-semibold">{row.display_name}</span>
                 <div className={cx('flex w-full flex-col items-center justify-center rounded-t-[10px]', STEP[pos], pos === 1 ? 'bg-gold-400 text-night-950' : 'bg-night-600')}>

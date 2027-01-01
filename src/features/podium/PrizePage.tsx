@@ -1,6 +1,6 @@
 /** /prix : où envoyer mes prix, puis l'envoi et ma confirmation (maquettes MesPrix, PrixEnvoye). */
 import { useEffect, useState } from 'react'
-import { Gift } from 'lucide-react'
+import { Check, Gift } from 'lucide-react'
 import { cx, EmptyState, ErrorBox, PageHeader, PageLoader, Spinner } from '../../components/ui'
 import { useChampionship } from '../../state/championship'
 import { supabase, friendlyError } from '../../lib/supabase'
@@ -10,6 +10,7 @@ import { BigButton, InfoRows, Note, TextLink } from '../participation/ui'
 import { confirmPrize, savePrizeAccount } from './api'
 import { cleanNumber, isMobileNumber, prizeDetail, prizeName, prizeStep, sentLine, sortPrizes } from './rules'
 import { usePodium, type Podium } from './usePodium'
+import { useMomentOnce } from '../../components/Moment'
 
 const title = 'font-display text-[clamp(44px,14vw,56px)] leading-[.98] font-extrabold tracking-[-2px]'
 const NAME_MIN = 2
@@ -119,6 +120,7 @@ export default function PrizePage() {
       ) : (
         <>
           <div className="-mx-4 bg-night-800 px-5 pt-10 pb-10">
+            {step === 'done' && <ReceivedCheck id={p.prizes.map((z) => z.id).join(',')} />}
             <h1 className={title}>{step === 'done' ? 'Bien reçu' : 'C’est envoyé'}</h1>
             <p className="mt-3 text-[17px] text-muted">{step === 'done' ? 'Merci, et bravo pour ton mois.' : 'Vérifie ton compte Mobile Money.'}</p>
           </div>
@@ -135,6 +137,17 @@ export default function PrizePage() {
           )}
         </>
       )}
+    </div>
+  )
+}
+
+/** Prix reçu : une coche qui se dessine, de gauche à droite (une bande qui glisse la découvre). Une fois. */
+function ReceivedCheck({ id }: { id: string }) {
+  const { play, skip } = useMomentOnce(`prize:${id}`)
+  return (
+    <div onClick={play ? skip : undefined} className="relative mb-5 grid size-16 place-items-center overflow-hidden rounded-full bg-win/15 text-win">
+      <Check size={36} strokeWidth={3} aria-hidden />
+      {play && <span aria-hidden className="absolute inset-0 bg-night-800 animate-check" />}
     </div>
   )
 }
