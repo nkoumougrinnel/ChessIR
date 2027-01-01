@@ -140,7 +140,7 @@ export function SoundSetting() {
   )
 }
 
-function Switch({ on, label, onChange, disabled }: { on: boolean; label: string; onChange: () => void; disabled?: boolean }) {
+export function Switch({ on, label, onChange, disabled }: { on: boolean; label: string; onChange: () => void; disabled?: boolean }) {
   return (
     <button
       role="switch"

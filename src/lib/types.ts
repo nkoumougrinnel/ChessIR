@@ -11,6 +11,9 @@ export interface Profile {
   declared_elo: number | null
   avatar_color: AvatarColor
   use_chesscom_avatar: boolean
+  notify_challenge: boolean
+  notify_reminder: boolean
+  notify_live: boolean
   role: 'participant' | 'admin'
   is_active: boolean
   created_at: string

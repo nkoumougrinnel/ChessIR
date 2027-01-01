@@ -6,6 +6,7 @@ import { useChampionship } from '../../state/championship'
 import { PageHeader } from '../../components/ui'
 import { PushCard, SoundSetting } from '../../components/PushCard'
 import { useMyPhone } from '../participation/useMyPhone'
+import { NotifySettings } from './NotifySettings'
 
 function Row({ to, label, value }: { to?: string; label: string; value?: string }) {
   // Sans lien : la ligne informe seulement (le pseudo Chess.com figé pendant la saison).
@@ -47,6 +48,7 @@ export default function SettingsPage() {
       <Row to="/profil/whatsapp" label="Numéro WhatsApp" value={!phone.loaded ? undefined : phone.value ? 'Ajouté' : 'À ajouter'} />
       <Row to="/nouveau-mot-de-passe" label="Mot de passe" value="Changer" />
       <h2 className="mt-8 mb-2 font-display text-[22px] font-bold">Me prévenir</h2>
+      <NotifySettings />
       <PushCard placement="settings" />
       <SoundSetting />
       <div className="mt-6 border-b border-line">

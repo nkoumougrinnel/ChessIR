@@ -126,9 +126,12 @@ export async function fetchNotifications(): Promise<Notification[]> {
 
 /* ----------------------------- Joueur ----------------------------- */
 
+/** Les réglages « Me prévenir », enregistrés sur le profil. */
+export type NotifyPref = 'notify_challenge' | 'notify_reminder' | 'notify_live'
+
 export async function updateMyProfile(
   id: string,
-  patch: Partial<Pick<Profile, 'display_name' | 'declared_elo' | 'avatar_color' | 'use_chesscom_avatar'>>,
+  patch: Partial<Pick<Profile, 'display_name' | 'declared_elo' | 'avatar_color' | 'use_chesscom_avatar' | NotifyPref>>,
 ) {
   unwrap(await supabase.from('profiles').update(patch).eq('id', id).select('id'))
 }
