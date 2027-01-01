@@ -21,6 +21,7 @@ import MePage from './features/me/MePage'
 import SettingsPage from './features/me/SettingsPage'
 import FeePage from './features/fee/FeePage'
 import StandingsPage from './features/standings/StandingsPage'
+import PastStandingsPage from './features/standings/PastStandingsPage'
 import PlayerPage from './features/players/PlayerPage'
 import { EditPhotoPage } from './features/me/EditPhoto'
 import NotificationsPage from './features/notifications/NotificationsPage'
@@ -153,6 +154,7 @@ export default function App() {
               <Route path="matchs/:id/declarer" element={<DeclarePage />} />
               <Route path="matchs/:id/contester" element={<ContestPage />} />
               <Route path="classement" element={<StandingsPage />} />
+              <Route path="classement/saison/:id" element={<PastStandingsPage />} />
               <Route path="profil" element={<MePage />} />
               <Route path="profil/reglages" element={<SettingsPage />} />
               <Route path="cotisation" element={<FeePage />} />

@@ -44,7 +44,7 @@ export function LiveNow({ title = 'En ce moment' }: { title?: string }) {
       <div className="mb-2 flex items-baseline justify-between">
         <h2 className="font-display text-[20px] font-bold">{title}</h2>
         <Link to="/ce-soir/matchs" className="text-[15px] font-semibold underline underline-offset-4">
-          Voir les {all.length} matchs
+          {all.length === 1 ? 'Voir le match' : `Voir les ${all.length} matchs`}
         </Link>
       </div>
       <ul>{rows.map((r) => <Row key={r.match.id} {...r} />)}</ul>

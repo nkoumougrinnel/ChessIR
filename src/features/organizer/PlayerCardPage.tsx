@@ -14,6 +14,7 @@ import { InfoLink, OrgaTitle } from './parts'
 import { usePlayers } from './usePlayers'
 import { reinstateParticipant } from './api'
 import { KING_PLACE } from '../shadows/rules'
+import { SuperAdminActions } from './SuperAdminActions'
 
 const MASK = 96
 const CC_STATUS = { verified: 'Vérifié', not_found: 'Introuvable', error: 'À revérifier' } as const
@@ -72,7 +73,7 @@ export default function PlayerCardPage() {
       <div className="flex items-end gap-3">
         <div className="min-w-0 flex-1">
           <OrgaTitle>{profile.display_name}</OrgaTitle>
-          <p className="mt-2 text-[17px] text-muted">{shadowTitle(place)}, {status}</p>
+          <p className="mt-2 text-[17px] text-muted">{profile.role === 'admin' ? 'Admin' : `${shadowTitle(place)}, ${status}`}</p>
         </div>
         {place != null && <ShadowMask place={place} size={MASK} />}
       </div>
@@ -105,6 +106,7 @@ export default function PlayerCardPage() {
           </>
         )}
       </div>
+      <SuperAdminActions target={profile} />
     </div>
   )
 }
