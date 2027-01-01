@@ -1,4 +1,4 @@
-/** Onglet « Classement » : la saison en cours, Général et Semaine (maquettes Classement, ClassementSemaine). */
+/** Onglet « Classement » : la saison en cours, Général et Semaine (maquettes Classement, ClassementSemaine), et les saisons précédentes. */
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Share, Trophy } from 'lucide-react'
@@ -8,7 +8,7 @@ import { fetchWeekSnapshots } from '../../lib/api'
 import { withoutSuspended } from '../../lib/ranking'
 import { EmptyState, PageLoader } from '../../components/ui'
 import { hasResults, myPlace, orderStandings } from './rules'
-import { seasonMonth } from './seasons'
+import { seasonMonth, seasonTitle, useSeasons } from './seasons'
 import { StandingsHero, UnderlineTabs } from './StandingsHero'
 import { StandingsTable } from './StandingsTable'
 import { WeekStandings } from './WeekStandings'
@@ -30,6 +30,28 @@ function usePreviousRanks() {
       .catch(() => setRanks(new Map()))
   }, [ref?.id, participants])
   return ranks
+}
+
+/** En bas du classement : les saisons terminées, pour revoir leur classement final. */
+function PastSeasons() {
+  const { tournament } = useChampionship()
+  const seasons = useSeasons()?.filter((s) => s.id !== tournament?.id && s.status === 'finished')
+  if (!seasons?.length) return null
+  return (
+    <section className="mt-8">
+      <h2 className="mb-1 text-[15px] font-semibold text-muted">Saisons précédentes</h2>
+      <ul>
+        {seasons.map((s) => (
+          <li key={s.id}>
+            <Link to={`/classement/saison/${s.id}`} className="flex min-h-[52px] items-center justify-between border-t border-line text-[17px] font-semibold">
+              {seasonTitle(s)}
+              <span className="text-[15px] font-normal text-muted">Voir le classement</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 type Tab = 'general' | 'week' | 'teams'
@@ -81,6 +103,7 @@ function CurrentStandings() {
           {rules}
         </>
       )}
+      <PastSeasons />
     </>
   )
 }
