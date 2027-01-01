@@ -125,9 +125,9 @@ export function Done({ tm, waiting }: { tm: TonightMatch; waiting: boolean }) {
   // Duel validé : nouveau masque pour le défiant, masque perdu ou gardé pour l'Ombre défiée.
   const once = useMomentOnce(`result:${tm.match.id}`)
   const moment = waiting ? null : maskMoment(tm.match, tm.color)
-  if (moment === 'won') return <NewMaskScreen opponentId={tm.opponentId} />
-  if (moment === 'lost') return <MaskLostScreen opponentId={tm.opponentId} />
-  if (moment === 'kept') return <MaskKeptScreen opponentId={tm.opponentId} />
+  if (moment === 'won') return <NewMaskScreen matchId={tm.match.id} opponentId={tm.opponentId} />
+  if (moment === 'lost') return <MaskLostScreen matchId={tm.match.id} opponentId={tm.opponentId} />
+  if (moment === 'kept') return <MaskKeptScreen matchId={tm.match.id} opponentId={tm.opponentId} />
   if (outcome === 'win') {
     const score = tm.color === 'white' ? '1 – 0' : '0 – 1'
     const [white, black] = tm.color === 'white' ? [me!.id, tm.opponentId] : [tm.opponentId, me!.id]
