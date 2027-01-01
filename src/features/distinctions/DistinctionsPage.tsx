@@ -1,5 +1,5 @@
 /** « Mes distinctions » : le masque porté, janvier, décembre et ce qui reste valable (maquette Distinctions). */
-import { useEffect, useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Share } from 'lucide-react'
 import { ErrorBox, PageHeader, PageLoader } from '../../components/ui'
@@ -8,7 +8,7 @@ import { useChampionship } from '../../state/championship'
 import { maskFor } from '../shadows/rules'
 import { ShadowMask } from '../shadows/ShadowMask'
 import { useShadows } from '../shadows/useShadows'
-import { fetchEarnedIds } from './api'
+import { useEarnedIds } from './useEarned'
 import { maskLine, shelves } from './rules'
 import { defensesOf } from '../tickets/duel'
 import { Medal, Shield } from './Shield'
@@ -29,11 +29,7 @@ function Distinctions() {
   const { profile } = useAuth()
   const { achievements, matches, me } = useChampionship()
   const { rows } = useShadows()
-  const [earned, setEarned] = useState<Set<string> | null>(null)
-  const [error, setError] = useState(false)
-  useEffect(() => {
-    if (profile) fetchEarnedIds(profile.id).then(setEarned, () => setError(true))
-  }, [profile])
+  const { earned, error } = useEarnedIds(profile?.id)
   if (error) return <><PageHeader title="" back="/profil" /><ErrorBox>Impossible de charger tes distinctions. Vérifie ta connexion.</ErrorBox></>
   if (!earned || !profile) return <PageLoader />
   const shadow = rows.find((r) => r.profile_id === profile.id)
