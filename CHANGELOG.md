@@ -4,6 +4,7 @@ Une ligne par fonctionnalité livrée, la plus récente en haut.
 
 ## Saison de janvier 2027
 
+- **Dernière semaine** : lundi 25, le programme et les points à prendre ; mardi 26 et jeudi 28, l'écran du soir dit ce qui reste ; après le dernier match, ta place et ton bilan du mois.
 - **Saisons précédentes** : en bas du Classement, le classement final de novembre et de décembre.
 - **Super admin** : depuis la fiche d'un joueur, il nomme ou retire un admin et supprime un compte en double (seulement s'il n'a jamais joué de saison).
 - Corrections avant lancement : l'entrée de victoire achetée s'affiche enfin chez le perdant ; « Voir le match » au singulier.

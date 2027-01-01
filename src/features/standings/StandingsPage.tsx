@@ -1,36 +1,18 @@
 /** Onglet « Classement » : la saison en cours, Général et Semaine (maquettes Classement, ClassementSemaine), et les saisons précédentes. */
-import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Share, Trophy } from 'lucide-react'
 import { useAuth } from '../../state/auth'
 import { useChampionship } from '../../state/championship'
-import { fetchWeekSnapshots } from '../../lib/api'
-import { withoutSuspended } from '../../lib/ranking'
 import { EmptyState, PageLoader } from '../../components/ui'
 import { hasResults, myPlace, orderStandings } from './rules'
 import { seasonMonth, seasonTitle, useSeasons } from './seasons'
 import { StandingsHero, UnderlineTabs } from './StandingsHero'
 import { StandingsTable } from './StandingsTable'
 import { WeekStandings } from './WeekStandings'
+import { usePreviousRanks } from './usePreviousRanks'
 import { TeamStandings } from '../teams/TeamStandings'
 import { SEASON } from '../participation/season'
 import { eveningClock } from '../tonight/clock'
-
-/** Places de la dernière semaine clôturée, pour les flèches ▲ ▼. */
-function usePreviousRanks() {
-  const { weeks, activeWeek, participants } = useChampionship()
-  const closed = weeks.filter((w) => w.status === 'closed')
-  const ref = activeWeek ? closed[0] : closed[1]
-  const [ranks, setRanks] = useState<Map<string, number>>(new Map())
-  useEffect(() => {
-    if (!ref) return setRanks(new Map())
-    const suspended = (id: string) => participants.find((p) => p.id === id)?.status === 'suspended'
-    fetchWeekSnapshots(ref.id)
-      .then((s) => setRanks(new Map(withoutSuspended(s, suspended).map((x) => [x.participant_id, x.rank]))))
-      .catch(() => setRanks(new Map()))
-  }, [ref?.id, participants])
-  return ranks
-}
 
 /** En bas du classement : les saisons terminées, pour revoir leur classement final. */
 function PastSeasons() {
